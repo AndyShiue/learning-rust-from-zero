@@ -50,7 +50,7 @@ async fn main() {
 
 `JoinSet` 還支援 `.abort_all()` 把所有工作一次取消，而且 `JoinSet` 被 `drop` 時會**自動取消**裡面所有還沒完成的 `Task`——這在做 graceful shutdown 時很方便（下一集會用到）。
 
-### 路線二：`FuturesUnordered`（join! 的動態版）
+### 路線二：`FuturesUnordered`（`join!` 的動態版）
 
 `futures::stream::FuturesUnordered` 則是「**`join!` 的動態版**」。它在**同一個 `Task` 內**輪流推進一堆 `Future`，**不**把它們變成獨立 `Task`，也**不一定**跨 `Thread`。代價和好處都從這裡來：
 

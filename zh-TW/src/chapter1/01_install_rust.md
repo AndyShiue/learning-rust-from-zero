@@ -21,7 +21,7 @@ https://rustup.rs
 ```
 
 - **Windows 使用者**：下載 `rustup-init.exe`，雙擊執行，然後一路按 enter 選預設就好。
-- **Mac / Linux 使用者**：打開終端機（Terminal），貼上這行指令：
+- **macOS / Linux 使用者**：打開終端機（Terminal），貼上這行指令：
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh

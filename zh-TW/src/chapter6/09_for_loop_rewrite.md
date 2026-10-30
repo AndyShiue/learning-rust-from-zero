@@ -55,7 +55,7 @@ trait IntoIterator {
 # fn main() {}
 ```
 
-任何實作了 `IntoIterator` 的型別都可以用 `for` 迴圈。`Vec`、陣列、字串切片的 `.chars()`⋯⋯背後都是因為實作了這個 `trait`。
+任何實作了 `IntoIterator` 的型別都可以用 `for` 迴圈。`Vec`、陣列、字串切片的 `.chars()`……背後都是因為實作了這個 `trait`。
 
 ### `Iterator` 也實作了 `IntoIterator`
 

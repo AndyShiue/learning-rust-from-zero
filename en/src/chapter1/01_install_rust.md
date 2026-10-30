@@ -21,7 +21,7 @@ https://rustup.rs
 ```
 
 - **Windows users**: Download `rustup-init.exe`, double-click to run it, and just keep pressing enter to accept the defaults.
-- **Mac / Linux users**: Open a terminal and paste in this command:
+- **macOS / Linux users**: Open a terminal and paste in this command:
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh

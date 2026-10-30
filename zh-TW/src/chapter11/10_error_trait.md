@@ -154,7 +154,7 @@ fn read_number(path: &str) -> Result<i32, AppError> {
 
 ### 問題：每次都要寫這麼多？
 
-自訂錯誤型別 + `impl Display` + `impl Error` + 每種 `From`... 很囉嗦。有沒有更簡單的方式？
+自訂錯誤型別 + `impl Display` + `impl Error` + 每種 `From`……很囉嗦。有沒有更簡單的方式？
 
 ### `Box<dyn Error>`
 

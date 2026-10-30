@@ -30,9 +30,9 @@
 
 > 網頁版：[https://andyshiue.github.io/learning-rust-from-zero/zh-TW/](https://andyshiue.github.io/learning-rust-from-zero/zh-TW/)
 
-最後提一下上面說的互動功能，不然怕沒人知道：你可以直接在網頁版教學裡面跑程式。文內程式原始碼的右上角有幾個按鈕，按了就知道會發生什麼事了。大概先這樣吧......
+最後提一下上面說的互動功能，不然怕沒人知道：你可以直接在網頁版教學裡面跑程式。文內程式原始碼的右上角有幾個按鈕，按了就知道會發生什麼事了。大概先這樣吧……
 
 本教學除大綱外，初稿由 AI 完成，並經人類修改：
 
-- 模型：Claude 4.5 ~ 5.5 / GPT-5.5 ~ 6
+- 模型：Claude 4.5 ~ 5.5 / GPT-5.5 ~ 6.1
 - 馬具：OpenClaw / Claude Code / ChatGPT (Codex)
