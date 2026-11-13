@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-26.04
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -152,15 +152,32 @@ jobs:
           name: github-pages-${{ github.run_attempt }}
           path: ./public
 
+      # The artifact API is eventually consistent: deploy-pages can query it a
+      # fraction of a second after the upload is finalized and see no artifact
+      # ("No artifacts named ... were found"). Retry once after a short wait.
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: Wait before retrying deployment
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Retry deploy to GitHub Pages
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
 
       - name: Submit changed URLs to IndexNow
         id: indexnow_submit
-        if: steps.indexnow_key.outputs.configured == 'true'
+        if: >-
+          steps.indexnow_key.outputs.configured == 'true'
+          && (steps.deployment.outcome == 'success' || steps.deployment_retry.outcome == 'success')
         continue-on-error: true
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
