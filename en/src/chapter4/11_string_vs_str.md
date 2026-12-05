@@ -48,7 +48,7 @@ fn count_chars(s: &str) -> i32 {
 # fn main() {}
 ```
 
-The `.chars()` used here is a method — implemented on both `String` and `&str`. It splits the string into individual characters for you to iterate over.
+The `.chars()` used here is a method — both `String` and `&str` can call it. It splits the string into individual characters for you to iterate over.
 
 The benefits of this approach:
 

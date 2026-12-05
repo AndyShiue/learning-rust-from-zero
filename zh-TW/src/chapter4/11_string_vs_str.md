@@ -48,7 +48,7 @@ fn count_chars(s: &str) -> i32 {
 # fn main() {}
 ```
 
-這裡用到的 `.chars()` 是一個 method——`String` 和 `&str` 都有實作。它會把字串拆成一個一個字元讓你走訪。
+這裡用到的 `.chars()` 是一個 method——`String` 和 `&str` 都能呼叫。它會把字串拆成一個一個字元讓你走訪。
 
 這樣做的好處是：
 
