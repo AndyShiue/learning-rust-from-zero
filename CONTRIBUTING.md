@@ -14,6 +14,8 @@ Unless otherwise noted, the text, images, and other non-code content of this tut
 
 The code examples in this tutorial are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). You are free to copy, modify, and use them in personal or commercial projects, with no attribution required.
 
+As an additional permission to CC BY-NC-ND 4.0, contributors may publicly share modified versions in GitHub forks for the purpose of submitting pull requests to this project. This permission does not extend to independently publishing modified versions of the tutorial.
+
 By submitting an issue, pull request, or any other contribution, you confirm that you have the right to provide that contribution, and you grant the author and maintainers of this project a perpetual, worldwide, royalty-free, non-exclusive license to use, reproduce, modify, arrange, combine, and publish your contribution, and to incorporate it into this project, derivative teaching materials, publications, courses, or other related works, whether for non-commercial or commercial purposes.
 
 Once merged, your contribution will be published under this project's licenses: CC BY-NC-ND 4.0 for text and non-code content, and CC0 1.0 for code examples.
@@ -37,6 +39,8 @@ Please do not submit content that you do not have the right to license.
 除非另有標示，本教學的文字、圖片與非程式碼內容以 [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) 授權。
 
 本教學中的程式碼範例以 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 釋出。你可以自由複製、修改、使用於個人或商業專案，不需要標示出處。
+
+作為 CC BY-NC-ND 4.0 的額外授權，允許貢獻者為了向本專案提交 Pull Request，而在 GitHub Fork 中公開必要的修改版本。此額外授權不包含將修改後的教材作為獨立作品公開發行。
 
 提交 issue、pull request 或其他貢獻，即表示你確認你有權提供該貢獻，並授權本專案作者與維護者得以永久、全球、免權利金、非專屬的方式，使用、複製、修改、整理、合併、發布你的貢獻，並將其作為本專案、衍生教材、出版品、課程或其他相關作品的一部分使用，無論該使用是非商業或商業形式。
 
