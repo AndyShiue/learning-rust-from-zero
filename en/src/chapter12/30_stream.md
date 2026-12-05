@@ -82,4 +82,4 @@ In practice, `Stream` is a great fit for "data that keeps arriving over time" â€
 - `Stream` is the `async` version of `Iterator`: a sequence of values taken one at a time, using `.next().await` to wait asynchronously for the next value.
 - Side by side: `iterator.next()` returns an `Option` synchronously; `stream.next().await` needs `.await` to return an `Option`; both end with `None`.
 - Walk it with **`while let Some(x) = stream.next().await`** (`for` doesn't work on a `Stream`).
-- `Stream` isn't in the standard library; it's defined in `futures`, and `tokio_stream::StreamExt` provides `next`, `map`, `filter`, etc. (used almost exactly like `Iterator`).
+- `Stream` isn't in the standard library; it's defined in `futures-core`, and `tokio_stream::StreamExt` provides `next`, `map`, `filter`, etc. (used almost exactly like `Iterator`).
