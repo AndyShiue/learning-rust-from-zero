@@ -77,7 +77,9 @@ let mut guard = mutex.lock().expect("lock failed");
 *guard += 1;
 // ... lots of work that doesn't need the lock ...
 // The guard only drops way down here
+```
 
+```rust,ignore
 // Good: release when done
 {
     let mut guard = mutex.lock().expect("lock failed");

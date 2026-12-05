@@ -77,7 +77,9 @@ let mut guard = mutex.lock().expect("鎖失敗");
 *guard += 1;
 // ... 做了很多不需要鎖的事情 ...
 // guard 到後面才被 drop
+```
 
+```rust,ignore
 // 好：用完就放
 {
     let mut guard = mutex.lock().expect("鎖失敗");
