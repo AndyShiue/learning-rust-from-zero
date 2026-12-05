@@ -40,7 +40,7 @@ fn main() {
     println!("x 座標是 {}", p.x);
     println!("y 座標是 {}", p.y);
 
-    // Point 是一個型別，就像 i32 一樣，可以用在型別標注上
+    // Point 是一個型別，就像 i32 一樣，可以用在型別標註上
     let p2: Point = Point { x: 100, y: 200 };
     println!("p2 的座標是 ({}, {})", p2.x, p2.y);
 

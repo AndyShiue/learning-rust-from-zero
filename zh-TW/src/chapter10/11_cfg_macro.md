@@ -47,7 +47,7 @@ if cfg!(target_os = "linux") {
 `#[cfg]` 和 `cfg!` 能用的條件一樣：
 
 - `target_os = "windows"` / `"linux"` / `"macos"`
-- `target_arch = "x86_64"` / `"aarch64"`。
+- `target_arch = "x86_64"` / `"aarch64"`
 - `debug_assertions` — debug 模式下為 `true`
 - `feature = "my_feature"` — Cargo feature
 - `test` — 在 `cargo test` 時為 `true`

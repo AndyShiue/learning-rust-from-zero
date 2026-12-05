@@ -37,9 +37,9 @@ fn main() {
 
 ### 浮點數的問題
 
-`f64` 沒有實作 `Ord`（第 5 章提過，因為 `NAN` 和任何值都比不出大小），所以不能直接用 `cmp::min`。
+`f64` 沒有實作 `Ord`（第 5 章提過，因為 `NaN` 和任何值都比不出大小），所以不能直接用 `cmp::min`。
 
-`f64` 只有 `PartialOrd`，它的方法是 `partial_cmp`，回傳 `Option<Ordering>` 而不是 `Ordering`——因為碰到 `NAN` 的時候沒辦法比大小，只能回傳 `None`。
+`f64` 只有 `PartialOrd`，它的方法是 `partial_cmp`，回傳 `Option<Ordering>` 而不是 `Ordering`——因為碰到 `NaN` 的時候沒辦法比大小，只能回傳 `None`。
 
 這時候可以用 `min_by` / `max_by`，自訂比較邏輯：
 
@@ -48,7 +48,7 @@ use std::cmp;
 
 fn main() {
     let smaller = cmp::min_by(3.0_f64, 2.5, |a, b| {
-        a.partial_cmp(b).unwrap() // 如果確定不會碰到 NAN，用 unwrap 取出 Ordering
+        a.partial_cmp(b).unwrap() // 如果確定不會碰到 NaN，用 unwrap 取出 Ordering
     });
     println!("{}", smaller); // 2.5
 

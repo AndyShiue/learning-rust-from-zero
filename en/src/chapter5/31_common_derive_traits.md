@@ -21,7 +21,7 @@ struct Point { x: i32, y: i32 }
 
 `Eq` builds on top of `PartialEq` — `PartialEq` is `Eq`'s supertrait (last episode's topic). What `Eq` adds is a guarantee of **reflexivity** — every value equals itself.
 
-"Wait, what value doesn't equal itself?" — `f64::NAN`! In the floating-point standard, `NAN != NAN`. That's why `f64` has only `PartialEq`, not `Eq`.
+"Wait, what value doesn't equal itself?" — `f64::NAN`! In the floating-point standard, `NaN != NaN`. That's why `f64` has only `PartialEq`, not `Eq`.
 
 If your type contains no floats, you can usually `derive` both `PartialEq` and `Eq`.
 
@@ -29,9 +29,9 @@ If your type contains no floats, you can usually `derive` both `PartialEq` and `
 
 `PartialOrd` lets your type be compared with `<`, `>`, `<=`, `>=`.
 
-`Ord` is a total ordering — guaranteeing any two values can be ranked. Because of `NAN`, `f64` has only `PartialOrd`, not `Ord`.
+`Ord` is a total ordering — guaranteeing any two values can be ranked. Because of `NaN`, `f64` has only `PartialOrd`, not `Ord`.
 
-`NAN` compared with anything using `<`, `>`, `<=` or `>=`, or with `==`, is `false` — itself included. Only `!=` is the exception: it is always `true`:
+`NaN` compared with anything using `<`, `>`, `<=` or `>=`, or with `==`, is `false` — itself included. Only `!=` is the exception: it is always `true`:
 
 ```rust,editable
 fn main() {
@@ -43,7 +43,7 @@ fn main() {
 }
 ```
 
-That's why `f64` can't have `Ord` — there's no way to place `NAN` in a sorted order, since it stands in no ordering relation to anything; no position makes sense for it.
+That's why `f64` can't have `Ord` — there's no way to place `NaN` in a sorted order, since it stands in no ordering relation to anything; no position makes sense for it.
 
 ### The Full Relationship among the Four `trait`s
 
@@ -64,7 +64,7 @@ Organized as an inheritance picture:
 
 Why does `PartialOrd` require `PartialEq`? Because "comparing sizes" implicitly involves "judging equality" — if `a <= b` and `b <= a`, then `a == b`.
 
-Why does `Ord` require `Eq`? Because a total ordering must compare any two values, equal ones included. And `Ord` guarantees every value a definite position, so values like `NAN` that "aren't equal to themselves" aren't allowed.
+Why does `Ord` require `Eq`? Because a total ordering must compare any two values, equal ones included. And `Ord` guarantees every value a definite position, so values like `NaN` that "aren't equal to themselves" aren't allowed.
 
 That's why `f64` can only walk one side (`PartialEq` + `PartialOrd`) and never reach the other (`Eq` + `Ord`).
 
@@ -124,11 +124,11 @@ fn main() {
         println!("{}: {}", s.name, s.grade);
     }
 
-    // f64's special case: NAN
+    // f64's special case: NaN
     let nan = f64::NAN;
-    println!("NAN == NAN: {}", nan == nan); // false!
-    println!("NAN < 1.0: {}", nan < 1.0);   // false!
-    println!("NAN > 1.0: {}", nan > 1.0);   // false!
+    println!("NaN == NaN: {}", nan == nan); // false!
+    println!("NaN < 1.0: {}", nan < 1.0);   // false!
+    println!("NaN > 1.0: {}", nan > 1.0);   // false!
 
     // f64 has no Ord, so .sort() won't work
     // let mut floats = vec![1.0, 2.0, f64::NAN];
@@ -143,8 +143,8 @@ fn main() {
 
 ## Recap
 
-- `PartialEq`: `==`, `!=` comparisons; `Eq`: guarantees reflexivity (`NAN` being the exception).
+- `PartialEq`: `==`, `!=` comparisons; `Eq`: guarantees reflexivity (`NaN` being the exception).
 - `PartialOrd`: `<`, `>`, `<=`, `>=` comparisons; `Ord`: guarantees a total ordering.
-- Because of `NAN`, `f64` has only the `Partial` versions, never the total ones.
+- Because of `NaN`, `f64` has only the `Partial` versions, never the total ones.
 - The derived `Ord` compares fields one by one in declaration order.
 - `Default`: provides default values (numbers `0`, `bool` `false`, `String` empty).

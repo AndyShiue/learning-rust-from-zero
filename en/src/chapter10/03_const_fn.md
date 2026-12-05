@@ -58,7 +58,7 @@ fn main() {
 You can't do everything inside a `const fn`. The basic principle: **the compiler must be able to simulate running this code inside itself**.
 
 What you can do:
-- Arithmetic, comparison, and logical operations
+- Arithmetic, comparison, and logical operations.
 - `if`, `match`, `loop`, `while`.
 - `let` bindings (including `let mut`).
 - Creating tuples, `struct`s, `enum`s.
@@ -68,8 +68,8 @@ What you can do:
 What you can't do:
 - Call non-`const` functions.
 - Input/output (`println!` and the like).
-- Interact with the operating system
-- inline assembly
+- Interact with the operating system.
+- Inline assembly.
 
 Every Rust release relaxes the restrictions a little more; the list of things you can do in a `const fn` keeps growing.
 

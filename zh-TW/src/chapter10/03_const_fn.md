@@ -58,7 +58,7 @@ fn main() {
 `const fn` 裡面不能做所有事情。基本原則是：**編譯器必須能在自己內部模擬執行這段程式碼**。
 
 能做的：
-- 算術、比較、邏輯運算
+- 算術、比較、邏輯運算。
 - `if`、`match`、`loop`、`while`。
 - `let` 綁定（包括 `let mut`）。
 - 建立 tuple、`struct`、`enum`。
@@ -68,8 +68,8 @@ fn main() {
 不能做的：
 - 呼叫非 `const` 的函數。
 - 輸入 / 輸出（`println!` 等）。
-- 與作業系統互動
-- inline assembly
+- 與作業系統互動。
+- inline assembly。
 
 Rust 每個版本都在放寬限制，能在 `const fn` 裡做的事越來越多。
 

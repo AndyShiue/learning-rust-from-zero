@@ -21,7 +21,7 @@ struct Point { x: i32, y: i32 }
 
 `Eq` 建立在 `PartialEq` 之上——`PartialEq` 是 `Eq` 的 supertrait（上一集學的）。`Eq` 額外保證**自反性**——每個值都等於自己。
 
-「等一下，什麼值不等於自己？」——`f64::NAN`！在浮點數規範裡，`NAN != NAN`。所以 `f64` 只有 `PartialEq`，沒有 `Eq`。
+「等一下，什麼值不等於自己？」——`f64::NAN`！在浮點數規範裡，`NaN != NaN`。所以 `f64` 只有 `PartialEq`，沒有 `Eq`。
 
 如果你的型別不包含浮點數，通常 `PartialEq` 和 `Eq` 都可以 `derive`。
 
@@ -29,9 +29,9 @@ struct Point { x: i32, y: i32 }
 
 `PartialOrd` 讓你的型別可以用 `<`、`>`、`<=`、`>=` 比較。
 
-`Ord` 是完整排序——保證任意兩個值都能比大小。`f64` 因為有 `NAN`，所以只有 `PartialOrd`，沒有 `Ord`。
+`Ord` 是完整排序——保證任意兩個值都能比大小。`f64` 因為有 `NaN`，所以只有 `PartialOrd`，沒有 `Ord`。
 
-`NAN` 和任何值做 `<`、`>`、`<=`、`>=`、`==` 都是 `false`——包括和它自己比。只有 `!=` 例外，一律是 `true`：
+`NaN` 和任何值做 `<`、`>`、`<=`、`>=`、`==` 都是 `false`——包括和它自己比。只有 `!=` 例外，一律是 `true`：
 
 ```rust,editable
 fn main() {
@@ -43,7 +43,7 @@ fn main() {
 }
 ```
 
-這就是為什麼 `f64` 不能有 `Ord`——你沒辦法把 `NAN` 放進一個排序裡，因為它和誰都沒有大小關係，沒有一個合理的位置可以放它。
+這就是為什麼 `f64` 不能有 `Ord`——你沒辦法把 `NaN` 放進一個排序裡，因為它和誰都沒有大小關係，沒有一個合理的位置可以放它。
 
 ### 四個 `trait` 的完整關係
 
@@ -64,7 +64,7 @@ pub trait Ord: PartialOrd + Eq { ... }
 
 為什麼 `PartialOrd` 要求 `PartialEq`？因為「比大小」本身隱含了「能判斷相等」——如果 `a <= b` 且 `b <= a`，那 `a == b`。
 
-為什麼 `Ord` 要求 `Eq`？因為完整排序必須能比較任意兩個值，包括相等的情況。而且 `Ord` 保證所有值都有確定的位置，所以不允許 `NAN` 這種「和自己不相等」的值。
+為什麼 `Ord` 要求 `Eq`？因為完整排序必須能比較任意兩個值，包括相等的情況。而且 `Ord` 保證所有值都有確定的位置，所以不允許 `NaN` 這種「和自己不相等」的值。
 
 這就是為什麼 `f64` 只能走一邊（`PartialEq` + `PartialOrd`），無法走到另一邊（`Eq` + `Ord`）。
 
@@ -124,11 +124,11 @@ fn main() {
         println!("{}: {}", s.name, s.grade);
     }
 
-    // f64 的特殊情況：NAN
+    // f64 的特殊情況：NaN
     let nan = f64::NAN;
-    println!("NAN == NAN: {}", nan == nan); // false！
-    println!("NAN < 1.0: {}", nan < 1.0);   // false！
-    println!("NAN > 1.0: {}", nan > 1.0);   // false！
+    println!("NaN == NaN: {}", nan == nan); // false！
+    println!("NaN < 1.0: {}", nan < 1.0);   // false！
+    println!("NaN > 1.0: {}", nan > 1.0);   // false！
 
     // f64 沒有 Ord，所以不能用 .sort()
     // let mut floats = vec![1.0, 2.0, f64::NAN];
@@ -143,8 +143,8 @@ fn main() {
 
 ## 重點整理
 
-- `PartialEq`：`==`、`!=` 比較；`Eq`：保證自反性（`NAN` 是例外）。
+- `PartialEq`：`==`、`!=` 比較；`Eq`：保證自反性（`NaN` 是例外）。
 - `PartialOrd`：`<`、`>`、`<=`、`>=` 比較；`Ord`：保證完整排序。
-- `f64` 因為 `NAN` 的存在，只有 `Partial` 版本，沒有完整版。
+- `f64` 因為 `NaN` 的存在，只有 `Partial` 版本，沒有完整版。
 - derive 的 `Ord` 按欄位宣告順序逐一比較。
 - `Default`：提供預設值（數字 `0`、`bool` `false`、`String` 空字串）。

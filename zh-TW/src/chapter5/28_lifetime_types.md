@@ -2,7 +2,7 @@
 
 ## 本集目標
 
-學會為包含參考的 `struct` 和 `enum` 標注生命週期，以及用 `'_` 匿名生命週期簡化標注。
+學會為包含參考的 `struct` 和 `enum` 標註生命週期，以及用 `'_` 匿名生命週期簡化標註。
 
 ## 概念說明
 
@@ -96,7 +96,7 @@ impl<'a> Excerpt<'a> {
 
 和泛型 `struct` 的 `impl` 一樣——`impl<'a>` 宣告生命週期參數，`Excerpt<'a>` 使用它。
 
-注意 `fn text(&self) -> &str` 不需要寫任何生命週期標注——上一集學的省略規則第三條在這裡生效了：method 有 `&self` 時，回傳值的生命週期自動等於 `self`。
+注意 `fn text(&self) -> &str` 不需要寫任何生命週期標註——上一集學的省略規則第三條在這裡生效了：method 有 `&self` 時，回傳值的生命週期自動等於 `self`。
 
 ### 帶 lifetime 的型別作為函數參數
 
@@ -135,7 +135,7 @@ fn into_text<'a>(e: Excerpt<'a>) -> &'a str {
 ## 範例程式碼
 
 ```rust,editable
-// struct 裡放參考，需要生命週期標注
+// struct 裡放參考，需要生命週期標註
 struct Excerpt<'a> {
     text: &'a str,
     page: i32,
@@ -183,7 +183,7 @@ fn main() {
 
 ## 重點整理
 
-- `struct` 裡放參考時，必須標注生命週期：`struct Excerpt<'a> { text: &'a str }`。
+- `struct` 裡放參考時，必須標註生命週期：`struct Excerpt<'a> { text: &'a str }`。
 - 生命週期保證 `struct` 不會活得比借用的資料更久。
 - `'_` 是匿名生命週期，讓編譯器自己推斷（生命週期版的 `_`）。
 - `impl` 帶生命週期的 `struct`：`impl<'a> Excerpt<'a> { ... }`。

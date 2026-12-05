@@ -37,9 +37,9 @@ fn main() {
 
 ### The Trouble with Floats
 
-`f64` doesn't implement `Ord` (Chapter 5 mentioned why: `NAN` compares as ordered against nothing at all), so you can't use `cmp::min` on it directly.
+`f64` doesn't implement `Ord` (Chapter 5 mentioned why: `NaN` compares as ordered against nothing at all), so you can't use `cmp::min` on it directly.
 
-`f64` only has `PartialOrd`, whose method `partial_cmp` returns `Option<Ordering>` instead of `Ordering` — when `NAN` shows up there's no way to compare, so it can only return `None`.
+`f64` only has `PartialOrd`, whose method `partial_cmp` returns `Option<Ordering>` instead of `Ordering` — when `NaN` shows up there's no way to compare, so it can only return `None`.
 
 In that case use `min_by` / `max_by` with custom comparison logic:
 
@@ -48,7 +48,7 @@ use std::cmp;
 
 fn main() {
     let smaller = cmp::min_by(3.0_f64, 2.5, |a, b| {
-        a.partial_cmp(b).unwrap() // if you're sure NAN can't appear, unwrap the Ordering
+        a.partial_cmp(b).unwrap() // if you're sure NaN can't appear, unwrap the Ordering
     });
     println!("{}", smaller); // 2.5
 

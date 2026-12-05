@@ -47,7 +47,7 @@ if cfg!(target_os = "linux") {
 `#[cfg]` and `cfg!` accept the same conditions:
 
 - `target_os = "windows"` / `"linux"` / `"macos"`
-- `target_arch = "x86_64"` / `"aarch64"`.
+- `target_arch = "x86_64"` / `"aarch64"`
 - `debug_assertions` — `true` in debug mode
 - `feature = "my_feature"` — Cargo features
 - `test` — `true` during `cargo test`

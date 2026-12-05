@@ -8,7 +8,7 @@ Learn type conversion with the standard library's `From` and `Into` `trait`s, an
 
 Last episode we defined our own `Convert<T>` `trait`. As it happens, Rust's standard library already has a more complete conversion mechanism: `From` and `Into`.
 
-### From
+### `From`
 
 The definition of `From<T>` (simplified):
 

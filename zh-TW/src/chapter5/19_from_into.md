@@ -8,7 +8,7 @@
 
 上一集我們自己定義了 `Convert<T>` `trait`。其實 Rust 標準庫已經有一套更完整的轉換機制：`From` 和 `Into`。
 
-### From
+### `From`
 
 `From<T>` 的定義（簡化版）：
 
