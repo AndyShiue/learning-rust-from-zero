@@ -119,7 +119,7 @@ fn main() {
 }
 ```
 
-這個閉包每次被呼叫都會修改 `removed_count`——它是 `FnMut`。注意它沒有 move 任何東西（只是透過 `&mut` 修改外部變數），所以可以被呼叫很多次。
+這個閉包被呼叫時有可能修改 `removed_count`——它是 `FnMut`。注意它沒有 move 任何東西（只是透過 `&mut` 修改外部變數），所以可以被呼叫很多次。
 
 ### 如果把 `FnOnce` 傳給 `retain`？
 
@@ -127,7 +127,7 @@ fn main() {
 
 ```rust,compile_fail
 # fn main() {
-    let mut items = vec![1, 2, 3];
+    let mut items = vec![0, 1, 2, 3];
     let header = String::from("剔除：");
     items.retain(|x| {
         if *x <= 1 {

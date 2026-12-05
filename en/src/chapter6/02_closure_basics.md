@@ -119,7 +119,7 @@ fn main() {
 }
 ```
 
-This closure modifies `removed_count` each time it's called — it's `FnMut`. Note it moves nothing (it only modifies the outer variable through `&mut`), so it can be called many times.
+This closure may modify `removed_count` when it's called — it's `FnMut`. Note it moves nothing (it only modifies the outer variable through `&mut`), so it can be called many times.
 
 ### What If a `FnOnce` Goes to `retain`?
 
@@ -127,7 +127,7 @@ Could the variable-moving closure we gave `Result`'s `map` be passed to `retain`
 
 ```rust,compile_fail
 # fn main() {
-    let mut items = vec![1, 2, 3];
+    let mut items = vec![0, 1, 2, 3];
     let header = String::from("Removing: ");
     items.retain(|x| {
         if *x <= 1 {
