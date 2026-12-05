@@ -107,7 +107,7 @@ src/
     └── advanced.rs
 ```
 
-在 `main.rs` 裡可以用 `crate` 名稱引用 `lib.rs` 裡的東西：
+在 `lib.rs` 裡寫 `pub mod math;` 公開 `math`，就可以在 `main.rs` 裡用 `crate` 名稱引用它：
 
 ```rust,ignore
 // main.rs

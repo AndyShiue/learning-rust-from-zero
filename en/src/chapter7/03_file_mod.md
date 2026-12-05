@@ -107,7 +107,7 @@ src/
     └── advanced.rs
 ```
 
-Inside `main.rs`, refer to things in `lib.rs` via the `crate`'s name:
+Write `pub mod math;` in `lib.rs` to make `math` public. Then you can refer to it in `main.rs` using the `crate`'s name:
 
 ```rust,ignore
 // main.rs

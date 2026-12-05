@@ -65,7 +65,7 @@ Common in library design — your library depends on some `crate`, and you want 
 
 ### Layered Re-exports
 
-You can also re-export at intermediate `mod` levels, building a more layered public library:
+You can also re-export items from an intermediate `mod`. To let users access these functions through `math`, change `mod math;` to `pub mod math;` in `lib.rs`. Then write the following in `math.rs`:
 
 ```rust,ignore
 // math.rs

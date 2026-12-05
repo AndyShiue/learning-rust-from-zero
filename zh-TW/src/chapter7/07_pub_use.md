@@ -65,7 +65,7 @@ pub use rand::RngExt; // 使用者 use your_crate::RngExt 就好，不用自己�
 
 ### 分層 re-export
 
-你也可以在中間層的 `mod` 做 re-export，建立更有層次的公開 library：
+你也可以在中間層的 `mod` 做 re-export。要讓外部能透過 `math` 存取這些函數，先把 `lib.rs` 裡的 `mod math;` 改成 `pub mod math;`，接著在 `math.rs` 裡寫：
 
 ```rust,ignore
 // math.rs
