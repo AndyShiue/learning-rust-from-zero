@@ -1433,7 +1433,7 @@ Grading criteria:
 Hint directions:
 1. First write `fn print_menu() { ... }` with the three `println!`s inside.
 2. Write `print_menu();` twice in `main`.
-3. A call needs `()` and a semicolon after the function name.
+3. A call needs `()` after the function name; to build the habit, end each call in this problem with a semicolon.
 
 Reference answer:
 
@@ -1618,7 +1618,7 @@ Status: available
 
 Practice goals:
 - Confirm the reader can use `return value;` to leave a function early.
-- Confirm the reader knows `return` takes a semicolon.
+- Confirm the reader gets in the habit of ending an early `return` with a semicolon.
 - Confirm the reader knows the ordinary last line still uses the semicolon-free natural return.
 - Confirm the reader understands what a guard clause is for.
 
@@ -1635,7 +1635,7 @@ The discounted price is 80 dollars
 
 Grading criteria:
 - The function must first check `price <= 0` and leave early with `return 0;`.
-- `return 0;` needs its semicolon.
+- To build the habit, this problem asks for a semicolon after an early `return` (`return 0;`). The final expression that returns a value still goes without one.
 - For valid prices, don't `return` all over the place; the end can use the natural return `if is_member { price * 8 / 10 } else { price }`.
 - The return type must be `-> i32`.
 - No floating-point discounts; integer arithmetic is fine for now.
