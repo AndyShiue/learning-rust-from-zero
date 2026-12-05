@@ -130,7 +130,7 @@ fn main() {
 }
 ```
 
-For now an `impl Trait` may have at most one `use<...>`, and every type and `const` generic parameter in scope must be listed. Furthermore, if another part of the return type already uses some lifetime, that must go into `use<...>` too. In `impl Iterator<Item = &'a str> + use<'a>`, for instance, `Item = &'a str` already uses `'a`, so it can't be rewritten as `use<>`. Lifetimes in the list come before type and `const` generic parameters. If the list is incomplete or misordered, the compiler will say so outright.
+For now an `impl Trait` may have at most one `use<...>`, and every type and `const` generic parameter in scope must be listed. Furthermore, if another bound of the same `impl Trait` already uses some lifetime, that must go into `use<...>` too. In `impl Iterator<Item = &'a str> + use<'a>`, for instance, `Item = &'a str` already uses `'a`, so it can't be rewritten as `use<>`. Lifetimes in the list come before type and `const` generic parameters. If the list is incomplete or misordered, the compiler will say so outright.
 
 ### `trait` Methods Can Return `impl Trait` Too: RPITIT
 
