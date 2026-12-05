@@ -246,7 +246,7 @@ Pass
 Grading criteria:
 - Must use `if score >= 60 { ... }`.
 - `println!("Pass");` must go inside the `if` braces.
-- Don't write `else`; `else` is taught in the next episode.
+- Don't write `else`; `else` is taught in Episode 10.
 - Rust's `if` condition needs no parentheses; if the reader adds them, you can suggest removing them to match the book's style.
 
 Hint directions:
