@@ -141,7 +141,7 @@ fn main() {
     let rect = Shape::Rectangle(3.0, 4.0);
     println!("矩形面積：{}", area(&rect));
 
-    // 如果取消下一行的註解，會 panic 並顯示 todo! 訊息
+    // 如果取消下面兩行的註解，會 panic 並顯示 todo! 訊息
     // let tri = Shape::Triangle(3.0, 4.0, 5.0);
     // println!("三角形面積：{}", area(&tri));
 

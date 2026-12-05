@@ -141,7 +141,7 @@ fn main() {
     let rect = Shape::Rectangle(3.0, 4.0);
     println!("Rectangle area: {}", area(&rect));
 
-    // Uncommenting the next line panics with the todo! message
+    // Uncommenting both lines below panics with the todo! message
     // let tri = Shape::Triangle(3.0, 4.0, 5.0);
     // println!("Triangle area: {}", area(&tri));
 
