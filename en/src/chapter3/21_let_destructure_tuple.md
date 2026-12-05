@@ -41,13 +41,13 @@ Since `let` destructuring is doing bindings, you can naturally put `mut` on indi
 
 Within one pattern, some variables can take `mut` and others not — each independent.
 
-This rule isn't limited to `let`: **anywhere a variable is bound, `mut` can be added**:
+This rule isn't limited to `let`: **most places where a variable is bound can take `mut`**:
 
 - match arms: `Some(mut x) => { x += 1; }`.
 - for loops: `for mut x in [1, 2, 3] { ... }`.
 - function parameters: `fn foo(mut x: i32) { x += 1; }`.
 
-The same goes for every binding construct we'll learn later. It's all one thing — `mut` modifies the binding, not the type.
+The same goes for most of the binding constructs we'll learn later. It's all one thing — `mut` modifies the binding, not the type.
 
 ## Example Code
 
@@ -93,5 +93,5 @@ fn min_max(a: i32, b: i32) -> (i32, i32) {
 - `let (x, y) = (1, 2);` breaks a tuple apart directly.
 - Destructuring a tuple sometimes reads better than `.0` and `.1`.
 - Combine with `_` to ignore single values, or `..` to ignore several.
-- `mut` modifies the binding, not the type — any binding position can take `mut`.
+- `mut` modifies the binding, not the type — most binding positions can take `mut`.
 - When a function returns a tuple, `let` destructuring extracts every value at once.
