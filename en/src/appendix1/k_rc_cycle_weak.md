@@ -133,7 +133,7 @@ You might wonder: "If I `upgrade` a `Weak`, get an `Rc`, and hold onto it, isn't
 
 Correct — an `upgrade`d `Rc` does add one to the strong count. But that `Rc` is an **independent variable** — its strong-count contribution is charged to "the variable holding that `Rc`," not to the original `Weak` field. The `Weak` field's contribution to the strong count is forever 0.
 
-The cycle question was settled — or not — the moment the data structure was built; how you `upgrade` afterward is entirely beside the point.
+If you only `upgrade` temporarily to walk the list and let that `Rc` go out of scope, the original `Weak` field never becomes a strong reference, and no cycle forms.
 
 ## Example Code
 
