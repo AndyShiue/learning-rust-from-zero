@@ -91,7 +91,7 @@ fn main() {
     let speed_of_light = 3.0e8;
     println!("光速約 {} m/s", speed_of_light);
 
-    let tiny = 1.6e-19;
+    let tiny = -1.6e-19;
     println!("電子電荷約 {} C", tiny);
 }
 ```

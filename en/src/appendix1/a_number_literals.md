@@ -91,7 +91,7 @@ fn main() {
     let speed_of_light = 3.0e8;
     println!("The speed of light is roughly {} m/s", speed_of_light);
 
-    let tiny = 1.6e-19;
+    let tiny = -1.6e-19;
     println!("The electron charge is roughly {} C", tiny);
 }
 ```
