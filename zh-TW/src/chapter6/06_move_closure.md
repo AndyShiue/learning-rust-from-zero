@@ -83,7 +83,7 @@ fn main() {
 
 ### `move` 不影響閉包是哪種 `Fn` `trait`
 
-很多人會搞混：`move` 閉包不代表它是 `FnOnce`！
+很多人會搞混：`move` 閉包不代表它只是 `FnOnce`！
 
 `move` 只影響**怎麼捕捉**，不影響**怎麼使用**：
 
@@ -146,13 +146,13 @@ fn main() {
     println!("計數：{}", counter());
     println!("計數：{}", counter());
 
-    // move 不代表 FnOnce
+    // move 不代表只是 FnOnce
     let name = String::from("Bob");
     let greet = move || {
         println!("Hi, {}!", name); // 只是讀取 name，所以是 Fn
     };
     greet();
-    greet(); // 可以多次呼叫，不是 FnOnce
+    greet(); // 可以多次呼叫，不只是 FnOnce
 
     // 捕捉 Copy 型別的閉包可以 Copy
     let factor = 3;

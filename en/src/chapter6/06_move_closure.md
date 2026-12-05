@@ -83,7 +83,7 @@ Here `text` is an `&'a str`. Since shared references are `Copy`, `move` copies t
 
 ### `move` Doesn't Affect Which `Fn` `trait` the Closure Gets
 
-A common confusion: a `move` closure is not automatically `FnOnce`!
+A common confusion: a `move` closure is not limited to `FnOnce`!
 
 `move` affects only **how it captures**, not **how it uses**:
 
@@ -146,13 +146,13 @@ fn main() {
     println!("Count: {}", counter());
     println!("Count: {}", counter());
 
-    // move doesn't mean FnOnce
+    // move doesn't mean FnOnce only
     let name = String::from("Bob");
     let greet = move || {
         println!("Hi, {}!", name); // Only reads name, so it's Fn
     };
     greet();
-    greet(); // Repeatable calls — not FnOnce
+    greet(); // Repeatable calls — not just FnOnce
 
     // A closure capturing Copy types can be Copied
     let factor = 3;
