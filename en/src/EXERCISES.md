@@ -852,7 +852,7 @@ Practice goals:
 
 Problems:
 1. Using `for`, ask the user for the last seat number `last`, then print from `1` to `last`, one line per seat, each in the format `Seat No. <n>`.
-2. Write a FizzBuzz program using `for`. Ask the user for a positive integer `n`, and print from `1` to `n`: if a number is a multiple of both `3` and `5`, print `FizzBuzz`; if it's only a multiple of `3`, print `Fizz`; if it's only a multiple of `5`, print `Buzz`; print every other number as-is.
+2. Write a FizzBuzz program using `for` and `&&`. Ask the user for a positive integer `n`, and print from `1` to `n`: if a number is a multiple of both `3` and `5`, print `FizzBuzz`; if it's only a multiple of `3`, print `Fizz`; if it's only a multiple of `5`, print `Buzz`; print every other number as-is.
 
 Sample runs:
 
