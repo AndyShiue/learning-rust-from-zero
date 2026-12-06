@@ -34,7 +34,7 @@ where
 
 回傳型別保留了兩段生命週期：第一個結果跟著 `first`，第二個結果跟著 `second`。因此不能只是把兩個輸入都縮短成同一段共同的生命週期。
 
-bound 裡的生命週期雖然被省略，完整概念其實是：`choose` 不論收到哪一段生命週期的 slice，都會回傳借用自該 slice 的元素。把完整形式寫出來，就是 HRTB：
+bound 裡的生命週期雖然被省略，完整概念其實是：不論傳進來的 slice 借多久，如果 `choose` 回傳 `Some`，裡面的參考都得在這段借用期間有效。把完整形式寫出來，就是 HRTB：
 
 ```rust,ignore
 F: for<'a> Fn(&'a [T]) -> Option<&'a T>
@@ -50,7 +50,7 @@ F: for<'a> Fn(&'a [T]) -> Option<&'a T>
 fn first<T>(values: &[T]) -> Option<&T>
 ```
 
-因為只有一個 input lifetime，編譯器知道 `Option` 裡的 `&T` 必須借用自這個 `&[T]`。完整寫法是：
+因為輸入只有一段生命週期，lifetime elision 會把輸出的 `&T` 也標上同一個 `'a`。完整寫法是：
 
 ```rust,ignore
 fn first<'a, T>(values: &'a [T]) -> Option<&'a T>

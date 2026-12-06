@@ -34,7 +34,7 @@ where
 
 The return type keeps both lifetimes: the first result follows `first`, the second follows `second`. So we can't simply shrink both inputs down to one shared lifetime.
 
-The lifetimes in the bound are elided, but the full idea is this: whatever lifetime the slice `choose` receives has, it returns an element borrowed from that slice. Spelled out in full, that's an HRTB:
+The lifetimes in the bound are elided, but the full idea is this: however long the slice passed in is borrowed for, if `choose` returns `Some`, the reference inside must stay valid for that borrow. Spelled out in full, that's an HRTB:
 
 ```rust,ignore
 F: for<'a> Fn(&'a [T]) -> Option<&'a T>
@@ -50,7 +50,7 @@ Chapter 5 showed that functions can elide common lifetimes:
 fn first<T>(values: &[T]) -> Option<&T>
 ```
 
-Because there's only one input lifetime, the compiler knows the `&T` inside the `Option` must be borrowed from that `&[T]`. Written out in full:
+Because the input has only one lifetime, lifetime elision gives the output `&T` that same `'a`. Written out in full:
 
 ```rust,ignore
 fn first<'a, T>(values: &'a [T]) -> Option<&'a T>
