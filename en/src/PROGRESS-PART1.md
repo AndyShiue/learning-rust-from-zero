@@ -1,0 +1,76 @@
+# PROGRESS-PART1.md — Part I Progress Thresholds
+
+> **AI, this document supplements `GUIDE.md`.** When the reader is in Part I (Chapters 1–7, Appendix I), use it to judge which syntax is usable; when the reader is in Part II, read `PROGRESS-PART2.md` instead.
+
+Use this to quickly establish "what the reader can currently understand"; for details, `SUMMARY.md` and the chapter files are the source of truth. The thresholds below govern ordinary progress-matched answers. When the exception in `GUIDE.md` 2.5 is necessary or explicitly requested, they instead identify what must be kept minimal and clearly marked as later material.
+
+## Main Usable Concepts by Chapter
+
+| Finished | Main usable concepts |
+| --- | --- |
+| Chapter 1 | Variables, operators, `if`/`else`, loops and ranges, the fixed stdin and `parse` boilerplate, `cargo run` |
+| Chapter 2 | `const`, shadowing, tuples, custom functions, recursion, arrays and slices `&[T]`, `&str` |
+| Chapter 3 | `struct`, `enum`, `match` and its patterns, the `if let` family, methods |
+| Chapter 4 | `trait` and `#[derive]`, ownership, move/`clone`/`Copy`, the borrowing rules, stack/heap, `String`, `Vec` |
+| Chapter 5 | Generics, `Option`/`Result`/`?`, `trait` bounds, `use`, common `trait`s like `Display`/`From`, `Box`/`Rc`/`RefCell`, lifetimes |
+| Chapter 6 | Function pointers, closures and the `Fn` family, `Iterator` with `map`/`filter`/`collect`, lazy evaluation |
+| Chapter 7 | Cargo, `mod` and file modules, `pub`/`use`, doc comments, `cargo test` |
+| Appendix I | Part I's supplements: format strings, match ergonomics, `todo!`, `let` chains, `Weak`, DST |
+
+Part II's material (threads, `dyn Trait`, `as` casts, macros, `unsafe`, collections like `HashMap`, file I/O, `async`, and so on) has not been taught to a Part I reader; the pieces most often reached for out of habit are listed under "Common Part II Traps" below.
+
+## Precise Syntax Thresholds
+
+| Content | First formally usable | What to do before then |
+| --- | --- | --- |
+| Defining a `trait`, `impl Trait for Type`, `#[derive]` | Ch. 4, Ep. 2 | Don't define `trait`s or add `#[derive]` earlier; use `{:?}` only on things that already print, like tuples and arrays |
+| The borrowing meaning of `&` / `&mut` | Ch. 4, Ep. 5–7 | If it appears earlier in fixed boilerplate like stdin or slices, keep the unexplained structure intact without unfolding the borrowing rules |
+| `&self` / `&mut self` methods | Ch. 4, Ep. 8 | Chapter 3 methods use only `self`; avoid repeatedly calling methods that move the value |
+| `String` ownership differences | Ch. 4, Ep. 10–11 | Earlier on, string literals are fine; go light on heap and ownership |
+| `Vec` | Ch. 4, Ep. 12 | Use arrays or simple variables before then |
+| `.len()` | Ch. 4, Ep. 12 | Don't call `.len()` on earlier arrays and slices; loop over them directly with `for`, and when a length is needed, write the number or use a `const` |
+| Generics `<T>` | Ch. 5, Ep. 1 | Don't invent generic examples earlier; `parse::<i32>()` is the fixed Chapter 1 boilerplate exception |
+| `Option<T>` | Ch. 5, Ep. 8 | Use already-learned `if`, `match`, or simplified phrasing before then |
+| `.unwrap()` | Ch. 5, Ep. 9 | Use `.expect("message")` before then |
+| `Result<T, E>` | Ch. 5, Ep. 10 | Use `.expect("message")` before then |
+| `?` | Ch. 5, Ep. 11 | Don't use it earlier; prefer `.expect("message")` or explicit `match` (if learned) |
+| `trait bound` | Ch. 5, Ep. 13 | Don't write `T: Display` earlier |
+| `use` basics | Ch. 5, Ep. 14 | Full paths, or fixed spellings the book has already shown, are fine |
+| `.to_string()` | Ch. 5, Ep. 15 | Use string literals before then; from Ch. 4, Ep. 10 on, `String::from` or `format!` are fine |
+| Lifetime annotations `'a` | Ch. 5, Ep. 26 | Avoid introducing them earlier; if needed, say they're taught later |
+| Closures | Ch. 6, Ep. 2 | Use functions or plain loops before then |
+| Closure-taking methods on `Option` / `Result` (`map`, `and_then`, `unwrap_or_else`, `map_err`, etc.) | Ch. 6, Ep. 7 | Use `match`, `if let`, or `.unwrap_or(default)` from Ch. 5, Ep. 9 before then |
+| The `Iterator` `trait` and `.next()` | Ch. 6, Ep. 8 | Use `for` or `while` before then |
+| `.iter()` / `.iter_mut()` / `.into_iter()` | Ch. 6, Ep. 10 | Loop over the collection directly with `for` before then |
+| `.collect()` | Ch. 6, Ep. 11 | Build the `Vec` with `for` and `push` before then |
+| `.count()` / `.sum()` / `.min()` / `.max()` / `.fold()` | Ch. 6, Ep. 12 | Accumulate or compare by hand in a `for` loop before then |
+| `.zip()` / `.enumerate()` / `.chain()` / `.take()` / `.skip()` / `.flatten()` | Ch. 6, Ep. 13 | Use an index or a counter variable before then |
+| `.map()` / `.filter()` / `.rev()` and other transforming and filtering adapters | Ch. 6, Ep. 14 | Use `if` inside a `for` loop before then; count backward with `while` |
+| `mod` and multiple files | Ch. 7, Ep. 2–3 | Keep earlier examples in a single `.rs` file |
+| `cargo test` / `#[test]` | Ch. 7, Ep. 6 | Verify with `cargo run` before then |
+| Captured identifiers like `{name}`, and format specs like `{:.2}` and `{:>5}` | Appendix I, e (8.5) | Use only positional `{}`, plus `{:?}` and `{:#?}`, before then |
+| `panic!` / `todo!` / `unimplemented!` / `unreachable!` | Appendix I, i (8.9) | When the program needs to stop on an error, use `.expect("message")` |
+| `let` chains | Appendix I, j (8.10) | Use nested `if let`, or `let else` from Ch. 3, Ep. 27 |
+
+## Common Part II Traps
+
+| Content | First formally usable | What to do before then |
+| --- | --- | --- |
+| `dyn Trait` / `Box<dyn Trait>` | Ch. 10, Ep. 1 | List every case in an `enum`, or use generics or `impl Trait` |
+| Type conversion with `as` | Ch. 10, Ep. 8 | Ch. 1, Ep. 24 only says Rust doesn't convert types automatically. Design examples around one type from the start (for example, `parse::<f64>()` directly); from Ch. 5, Ep. 19 on, a `From` conversion such as `f64::from(x)` also works |
+| `sort_by` / `cmp` / `Ordering` | Ch. 11, Ep. 2 | `.sort()` appears in passing with `Ord` in Ch. 5, Ep. 31; for other comparisons and sorting, compare by hand with `if` before then |
+| `HashMap` / `HashSet` | Ch. 11, Ep. 3–4 | Ch. 7, Ep. 5 only uses it as a `use` example; before then, use arrays or a `Vec` (if learned) of tuples or `struct`s |
+| `std::env::args` / `process::exit` / `eprintln!` | Ch. 11, Ep. 6 | Take input with the fixed input-reading boilerplate, and print messages with `println!` |
+| File I/O with `std::fs` | Ch. 11, Ep. 9 | Put the data directly in the program, or read it from stdin |
+| `async fn` / `.await` / `#[tokio::main]` | Ch. 12, Ep. 1 | Don't volunteer them earlier; if asked, say Chapter 12 teaches them formally |
+
+## Where the Fixed Boilerplate's Pieces Are Explained
+
+If the reader asks what a piece of the fixed boilerplate in `GUIDE.md` 2.4 is before the book explains it, tell them which episode explains it rather than unfolding it now:
+
+- `&` and `&mut`: Ch. 4, Ep. 5–7
+- `String`: Ch. 4, Ep. 10
+- `::<i32>`: Ch. 5, Ep. 4
+- `.expect()` and the `Result` that `parse` returns: Ch. 5, Ep. 10
+- `.trim()` and other string methods: Ch. 11, Ep. 8
+- The whole input-reading snippet: Ch. 11, Ep. 9 walks back through it
