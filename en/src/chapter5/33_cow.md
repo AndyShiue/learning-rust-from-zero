@@ -45,7 +45,7 @@ For `str`:
 - So `Cow<'a, str>` = `Borrowed(&'a str)` or `Owned(String)`.
 
 For `[T]`:
-- `[T]` implements `ToOwned` with `type Owned = Vec<T>`.
+- When `T: Clone`, `[T]` implements `ToOwned` with `type Owned = Vec<T>`.
 - So `Cow<'a, [T]>` = `Borrowed(&'a [T])` or `Owned(Vec<T>)`.
 
 ### `Cow` Implements `Deref`

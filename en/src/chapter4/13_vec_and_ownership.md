@@ -173,7 +173,7 @@ Throughout this episode we kept saying "a `Vec` of `i32`" — but you may have n
 
 ## Recap
 
-- **`Vec` and `String` have perfectly symmetric ownership behavior**: both keep their data mainly on the heap, both move, both can `clone`.
+- **`Vec` and `String` have perfectly symmetric ownership behavior**: both keep their data mainly on the heap, both move, both can `clone` (a `Vec` only if its elements can).
 - `String` ↔ `&str` mirrors `Vec` ↔ `&[T]` (own ↔ borrow).
 - `&Vec` auto-converts to `&[T]` (just like `&String` to `&str`).
 - Prefer slice parameters `&[T]` over `&Vec`.

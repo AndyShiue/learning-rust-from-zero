@@ -45,7 +45,7 @@ where
 - 所以 `Cow<'a, str>` = `Borrowed(&'a str)` 或 `Owned(String)`。
 
 對 `[T]` 來說：
-- `[T]` 實作了 `ToOwned`，`type Owned = Vec<T>`。
+- `T` 實作 `Clone` 時，`[T]` 才實作 `ToOwned`，`type Owned = Vec<T>`。
 - 所以 `Cow<'a, [T]>` = `Borrowed(&'a [T])` 或 `Owned(Vec<T>)`。
 
 ### `Cow` 實作了 `Deref`
