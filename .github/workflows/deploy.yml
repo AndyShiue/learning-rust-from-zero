@@ -15,7 +15,7 @@ concurrency:
 env:
   # Keep CI reproducible; update these pins deliberately when new releases
   # have been checked against both editions.
-  RUSTUP_TOOLCHAIN: "1.100.0"
+  RUSTUP_TOOLCHAIN: "1.100.1"
   MDBOOK_VERSION: "0.5.4"
   NOTO_CJK_REVISION: "f8d157532fbfaeda587e826d4cd5b21a49186f7c"
   NOTO_SANS_CJK_TC_REGULAR_SHA256: "dce08bd4fd91aa8aa76ed8fea4b694c2dfb8550f67871e326843212ddbeb88b4"
