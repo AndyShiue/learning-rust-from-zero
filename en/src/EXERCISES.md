@@ -1915,7 +1915,7 @@ Grading criteria:
 Hint directions:
 1. Start with `let mut expenses = [0; 5];`.
 2. Read input with `for i in 0..5`; the prompt can print `i + 1`.
-3. Store each number into `expenses[i]`.
+3. Once you have the number, store it into slot `i` with `expenses[i] = …;`, just like last episode's `a[1] = 7;`.
 4. Prepare `let mut total = 0;` before the iteration pass.
 5. Inside `for expense in expenses`, print the expense, check whether it's 100 or more, and add it to the total.
 

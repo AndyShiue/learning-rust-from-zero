@@ -1915,7 +1915,7 @@ fn main() {
 提示方向：
 1. 先寫 `let mut expenses = [0; 5];`。
 2. 用 `for i in 0..5` 讀取輸入，提示文字可以印出 `i + 1`。
-3. 讀到數字後，把它放進 `expenses[i]`。
+3. 讀到數字後，像上一集的 `a[1] = 7;` 一樣，用 `expenses[i] = …;` 把它放進第 `i` 格。
 4. 走訪前先準備 `let mut total = 0;`。
 5. 在 `for expense in expenses` 裡印出花費、判斷是否大於等於 100，並累加總花費。
 

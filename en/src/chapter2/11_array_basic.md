@@ -96,6 +96,20 @@ fn main() {
 }
 ```
 
+### Overwriting One Slot
+
+To change the second slot's 0 to 7, declare the array mutable first, then put that slot on the left of `=`. Indexing starts at 0, so the second slot's index is 1:
+
+```rust,editable
+fn main() {
+    let mut a = [0; 3];
+    a[1] = 7;
+    println!("{:?}", a); // [0, 7, 0]
+}
+```
+
+The left side of `=` says which slot to change; the right side is the value to put there.
+
 ## Recap
 
 - Create arrays with `[value1, value2, ...]`; all elements must share a type.
@@ -103,4 +117,5 @@ fn main() {
 - Accessing an out-of-range index panics (crashes the program).
 - Array types are written `[type; length]`, e.g. `[i32; 5]` (the length is part of the type).
 - `[value; count]` quickly creates a repeated array, e.g. `[0; 5]`.
+- Once an array is declared with `let mut`, you can overwrite one slot with `arr[1] = 7;`.
 - Print whole arrays with `{:?}`.
