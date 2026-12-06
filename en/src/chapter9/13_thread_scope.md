@@ -12,7 +12,7 @@ Using `thread::spawn` earlier, outside variables had to be `move`d into the clos
 
 ### Why `spawn` Can't Borrow
 
-Episode 3 examined `thread::spawn`'s type signature: the closure and return value both demand `'static` — living as long as the whole program. That's why local variables can't be borrowed: references to locals aren't `'static`.
+Episode 3 examined `thread::spawn`'s type signature: the closure and return value both demand `'static` — references inside them must live as long as the whole program. That's why local variables can't be borrowed: references to locals aren't `'static`.
 
 ### `thread::scope`
 
@@ -35,7 +35,7 @@ fn main() {
 }
 ```
 
-Since `scope` guarantees all `Thread`s finish before the `}`, `data` can't be discarded early — the closure borrows it safely, needing neither `move` nor `Arc`.
+`data` is created outside the `scope`. By the time `thread::scope` returns, every child `Thread` has been `join`ed, and `data` is still alive then — so it can safely be lent to them, needing neither `move` nor `Arc`.
 
 ### Compared with the `spawn` + `Arc` Style
 
