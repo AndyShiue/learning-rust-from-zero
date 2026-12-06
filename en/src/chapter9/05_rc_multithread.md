@@ -8,7 +8,7 @@ Understand why `Rc` can't cross `Thread`s at all — neither `Send` nor `Sync`.
 
 ### `Rc` Is Not `Sync`
 
-`Rc`'s reference count, like `RefCell`'s `borrow` count, is an ordinary integer — no atomic operations. If several `Thread`s `clone` or `drop` through `&Rc<T>` simultaneously, the count's increments and decrements can trample each other, corrupting the count — releasing the data early, or never releasing it.
+`Rc`'s reference count, like `RefCell`'s `borrow` count, is an ordinary integer — no atomic operations. If several `Thread`s simultaneously `drop`, or `clone` through `&Rc<T>`, the count's increments and decrements can trample each other, corrupting the count — releasing the data early, or never releasing it.
 
 So `Rc` isn't `Sync`, for the same reason as `RefCell`.
 
