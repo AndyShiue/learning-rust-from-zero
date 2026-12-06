@@ -76,7 +76,7 @@ async fn main() {
     let d = data.clone();
     tokio::spawn(async move {
         let mut guard = d.lock().await; // note that .lock() takes .await
-        do_io().await; // i32 is Send, so this guard is Send too and may be held across the .await
+        do_io().await; // i32 is Send, so this guard is Send too and can cross the .await
         *guard += 1;
     });
 }
