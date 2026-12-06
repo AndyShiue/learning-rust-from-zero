@@ -235,7 +235,7 @@ fn main() {
 3. executor 先 `poll` A 這個 `Task`。實際被 `poll` 的是外層 `task_future`；它跑到 `let value = future.await`，才開始 `poll` 內層真正的 A。內層 A 跑到 `Delay::new(...).await`，開始 `poll` `Delay`；`Delay` 還沒完成，所以回 `Pending`。這個 `Pending` 一路傳回外層 `task_future`，A 這次 `poll` 就結束了。
 4. A 回 `Pending` 後，executor 沒有睡覺，因為 ready queue 裡還有 B。它立刻 `poll` B 這個 `Task`。同樣地，先被 `poll` 的是 B 外面的 `task_future`；它跑到 `let value = future.await`，才開始 `poll` 傳給 `block_on` 的那個 `async` block。
 5. B 內層的 `async` block 跑到 `handle.await`，於是 `poll` A 的 `JoinHandle`。這時 A 的結果還沒好，`JoinHandle` 把 B 的 `Waker` 存進 `Shared<T>`，回 `Pending`。這個 `Pending` 一路傳回 B 外面的 `task_future`，B 也先停住。
-6. ready queue 空了，executor 用 `thread::park()` 睡著。
+6. ready queue 空了，但還有 `Task` 沒完成，executor 就呼叫 `thread::park()` 嘗試等待。先前若留下 permit，這次會直接返回。executor 再查一次 ready queue，若仍然沒事可做，就再等。
 7. 約一秒後，A 的計時 `Thread` 呼叫 A 的 `Waker`，A 被排回 ready queue，executor 被 `unpark` 叫醒。
 8. executor 再 `poll` A。這次還是先 `poll` A 外面的 `task_future`，它繼續 `poll` 內層 A；`Delay` 已經完成，所以 A 從 `.await` 後面繼續跑，先印出 `背景 task：算好了`，再算出 `42`。
 9. A 外面的 `task_future` 拿到 `42`，把它放進 `Shared<T>`，再取出剛剛存著的 B 的 `Waker` 並 `wake` 它。這不是直接繼續執行 B，而是把 B 排回 ready queue。
