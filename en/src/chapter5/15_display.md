@@ -6,12 +6,12 @@ Learn to implement the `Display` `trait` for custom types, the difference betwee
 
 ## Concept
 
-In Chapter 2 we learned `{:?}` for printing tuples, arrays, and `struct`s with `#[derive(Debug)]`. But `{:?}` is the developer-facing "`Debug` format." To print a custom type with `{}`, you need to implement the `Display` `trait`.
+In Chapter 2 we learned `{:?}` for printing tuples and arrays, and in Chapter 4 we added `#[derive(Debug)]` to `struct`s. But `{:?}` is the developer-facing "`Debug` format." To print a custom type with `{}`, you need to implement the `Display` `trait`.
 
 ### `Display` vs `Debug`
 
 - **`Debug`** (`{:?}`): a format for developers, auto-generated with `#[derive(Debug)]`.
-- **`Display`** (`{}`): a format for end users, which **must be implemented by hand** — it can't be `derive`d.
+- **`Display`** (`{}`): a format for end users. The standard library has no built-in `derive` for it, so **you implement it yourself**.
 
 Why keep them separate? Developers need to see all the fields and type information (the `Debug` format), while users just need readable text. Different needs, so one `trait` can't serve both.
 
@@ -116,6 +116,6 @@ fn main() {
 ## Recap
 
 - The `Display` `trait` lets your type print with the `{}` format.
-- `Debug` (`{:?}`) is for developers and can be `derive`d; `Display` (`{}`) is for users and must be hand-implemented.
+- `Debug` (`{:?}`) is for developers and can be `derive`d; `Display` (`{}`) is for users; the standard library has no built-in `derive` for it, so you implement it yourself.
 - How: `impl Display for MyType`, writing the format with `write!` inside `fmt`.
 - Implementing `Display` grants `.to_string()` automatically (a blanket implementation).
