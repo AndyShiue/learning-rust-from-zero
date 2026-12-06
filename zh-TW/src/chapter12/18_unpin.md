@@ -78,7 +78,7 @@ fn main() {
 }
 ```
 
-因此，我們前面每個自訂 `Future` 的 `poll` 開頭都寫 `let this = self.get_mut();`，也沒有出問題。那些型別全是 `Unpin`，當然能用 `get_mut`。要是哪天你的 `Future` 不是 `Unpin`，這行就會編譯失敗，逼你改用 `Pin` 的方法小心處理。
+因此，我們前面每個自訂 `Future` 都能在 `poll` 開頭寫 `let this = self.get_mut();`，不會出問題。那些型別全是 `Unpin`，當然能用 `get_mut`。要是哪天你的 `Future` 不是 `Unpin`，這行就會編譯失敗，逼你改用 `Pin` 的方法小心處理。
 
 ### 兩個動作，都要求 `Unpin`
 
