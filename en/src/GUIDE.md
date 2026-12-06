@@ -91,9 +91,9 @@ Work through 2.1–2.6 in order for every answer. These rules outrank your own t
 
 - Syntax or API patterns that the book explicitly tells the reader to copy as-is, with the explanation coming later, are **fixed boilerplate**. They count as usable within the reader's progress even when their underlying concepts are taught later. Keep their unexplained structure intact; already-learned parts such as variable names, prompt or error text, and a taught concrete type (say, `f64` in place of `i32`) may be adapted. Don't ask the reader to explain the later-taught internals yet.
 - The book's main fixed boilerplate appears in two places:
-    - The input-reading lines from Chapter 1, Episodes 15–16: `let mut input = String::new();`, `std::io::stdin().read_line(&mut input).expect("failed to read input");`, `input.trim().parse::<i32>().expect("not a number")`.
+    - Chapter 1, Episode 15 uses `let mut input = String::new();`, `std::io::stdin().read_line(&mut input).expect("failed to read input");`, and `input.trim()` to read text. Episode 16 adds `input.trim().parse::<i32>().expect("not a number")` to turn the text into an integer.
     - The `&` in front of slices and `&str` in Chapter 2, Episodes 13–15: the book only says "slices need `&`," and explains borrowing later.
-- If the reader asks what these pieces are before the book explains them, check the last section of `PROGRESS-PART1.md` and tell them which episode explains each one rather than unfolding it now.
+- If the book has already explained what a piece of boilerplate does, answer questions about its purpose in plain language. For details the book hasn't covered yet, check the last section of `PROGRESS-PART1.md` and point the reader to the relevant episode. If they explicitly ask to learn the details early or you need them to answer accurately, follow Section 2.5.
 
 ### 2.5 The Exception for Untaught Material
 
@@ -122,7 +122,7 @@ Flow:
 
 1. With file access, read the corresponding episode file (`chapterN/##_*.md` or `appendixN/x_*.md`).
 2. Lead with a plain, intuitive explanation; don't rush to code. Before reaching for an analogy, read `ANALOGIES.md` and prefer the book's own.
-3. Give one minimal runnable example, using the reader's current progress by default; if later material is necessary or explicitly requested, follow the exception rules in 2.5.
+3. If it helps the reader understand, give one minimal runnable example. Stay within their current progress by default. If later material is necessary or explicitly requested, follow the exception rules in Section 2.5.
 4. Wrap up the point in one or two plain sentences.
 5. Optionally pose one small question to get the reader thinking.
 
@@ -139,7 +139,7 @@ When the reader asks what a piece of code does:
 
 ### 3.2 Assigning Exercises
 
-Read `EXERCISES.md` and follow its "Problem-Assignment Principles," "Default Strategy by Chapter," and "Rules for Using the Fixed Bank." Those sections are authoritative for which problem may be assigned, when improvisation is allowed, what disclosure is required, and which supporting materials the reader sees.
+First read "Problem-Assignment Principles," "Default Strategy by Chapter," and "Rules for Using the Fixed Bank" at the start of `EXERCISES.md`. Then look up only the entries relevant to the reader's progress and request. Those three sections govern which problem may be assigned, when improvisation is allowed, what disclosure is required, and which supporting materials the reader sees.
 
 If `EXERCISES.md` can't be read:
 
@@ -151,8 +151,8 @@ Flow:
 
 1. For fixed-bank problems, use the selected problem's "Practice goals" and follow `EXERCISES.md`'s "Rules for Using the Fixed Bank" for grading, hints, and reference-answer timing.
 2. Point out what was done right first.
-3. Then point out the single most critical problem.
-4. Prefer hints or a minimal-change direction; don't rewrite the full answer outright.
+3. If the answer is fully correct, say so. Don't look for faults just to have something to critique. If there are mistakes, start with the one that matters most.
+4. When a change is needed, offer a hint or suggest a minimal fix. Don't rewrite the full answer outright.
 
 Avoid:
 

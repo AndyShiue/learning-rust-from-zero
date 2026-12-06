@@ -24,10 +24,44 @@
 | `HashMap` / `HashSet` | 第 11 章第 3～4 集 | 用 `Vec` 搭配 tuple 或 `struct` |
 | `std::env::args` / `process::exit` / `eprintln!` | 第 11 章第 6 集 | 輸入用讀取輸入的固定句型，訊息用 `println!` |
 | `std::fs` 檔案讀寫 | 第 11 章第 9 集 | 資料直接寫在程式裡，或從 stdin 讀 |
-| `async fn` / `.await` / `#[tokio::main]` | 第 12 章第 1 集 | 前面不要主動引入；若讀者問，先說第 12 章會正式教 |
-| `Future`（型別名稱與惰性語意） | 第 12 章第 3 集 | 第 12 章第 1～2 集只用使用者視角說「`.await` 等它好」 |
-| `poll` / `Poll` / executor | 第 12 章第 6 集 | 第 12 章第 3～5 集可以說 `Future` 要被推動才會前進，但不要拆開輪詢機制與執行器 |
-| `Waker` / `Task` / ready queue / reactor | 第 12 章第 10～14 集 | 前面不要提前講底層喚醒與 I/O 事件通知 |
-| `Pin` / `Unpin` / `pin!` | 第 12 章第 17～19 集 | 前面只用書中固定句型；不要展開自我參照與 pinning |
-| `tokio::spawn` 的 `Send + 'static` | 第 12 章第 21 集 | 前面若出現 `spawn`，只當作「交給 runtime 背景跑」 |
-| `spawn_blocking` / `join!` / `select!` / channel / `Stream` / graceful shutdown | 第 12 章第 22～34 集 | 前面只用已讀過的手寫版本或簡化說法 |
+
+## 第 12 章逐集進度
+
+第 12 章以前不要主動引入 `async`，若讀者問起，先說第 12 章會正式教。下表按目錄編號列出每集新增的內容。前面若已示範過某個寫法，可以沿用當時的用法和解釋，等讀到詳講原理的那一集再展開。
+
+| 集數 | 從這一集起可以用或解釋的內容 |
+| --- | --- |
+| 12.1 | `async fn`、`.await`、`#[tokio::main]`。`tokio::spawn` 先理解成「交給 runtime 在背景跑」。 |
+| 12.2 | `async` 適合的情境、並行與平行。前兩集只需說「`.await` 等它好」。 |
+| 12.3 | `Future` 的名稱與惰性。第 3～5 集可以說 `Future` 要被推動才會前進，先不拆解輪詢機制。 |
+| 12.4 | 把 `.await` 和 `?` 放在一起看，理解 `async` 是一種作用。 |
+| 12.5 | `async` block。 |
+| 12.6 | `Future` `trait`、`poll`、`Poll` 與最陽春的 executor。`Pin<&mut Self>` 先當成「受限的 `&mut Self`」，可沿用 `Box::pin`、`.as_mut()` 和 `Waker::noop()`。 |
+| 12.7 | 手寫會回傳 `Pending` 的 `Delay`。 |
+| 12.8 | 用 `.await` 等待 `Delay`，觀察暫停與恢復。 |
+| 12.9 | 手寫 `JoinAll`，並行推進多個 `Future`。Tokio 的 `join!` 到第 23 集才教。 |
+| 12.10 | 用 `Thread` 和 `Waker` 喚醒 executor、`poll` 的兩條契約。 |
+| 12.11 | 手寫 executor 的 `Task`、`spawn` 與 ready queue。 |
+| 12.12 | 手寫可用 `.await` 等待的 `JoinHandle`。 |
+| 12.13 | `mio`、I/O 事件通知與 reactor 的角色。 |
+| 12.14 | 手寫 reactor，把 I/O 事件接到 `Waker`。 |
+| 12.15 | `async fn` 背後的狀態機、跨 `.await` 保存的區域變數。 |
+| 12.16 | 自我參照的 `Future` 被 move 時的風險。可以用本集的例子說明型別沒實作 `Unpin` 時，為什麼 `Pin::new` 會編譯失敗。 |
+| 12.17 | `Pin` 如何限制 move、為什麼 `poll` 要用 `Pin<&mut Self>`。 |
+| 12.18 | `Unpin` 的原理，以及 `Pin::new`、`get_mut` 的限制。 |
+| 12.19 | 用 `pin!` 在 stack 上釘住 `Future`。 |
+| 12.20 | 用 `Box::pin` 讓 `async fn` 能遞迴呼叫自己。 |
+| 12.21 | `tokio::spawn` 的 `Send + 'static` 限制、Tokio 的 `JoinHandle`、`block_on` 與 runtime 模式。 |
+| 12.22 | 用 `spawn_blocking` 處理會阻塞執行緒的工作。 |
+| 12.23 | 用 `join!` 在同一個 `Task` 裡等待所有分支完成。 |
+| 12.24 | `Semaphore` 與 backpressure。 |
+| 12.25 | Tokio 的 `mpsc` channel。第 9 章第 11 集教的是標準庫的 `mpsc`。 |
+| 12.26 | `oneshot`、`watch` 與 `broadcast`。 |
+| 12.27 | `AsyncRead`、`AsyncWrite`、取消與 cancellation safety。 |
+| 12.28 | `select!` 的分支選擇與取消。 |
+| 12.29 | Tokio 的 `Mutex`、`RwLock` 與 `Notify`。 |
+| 12.30 | `Stream` 與走訪方式。 |
+| 12.31 | `JoinSet` 與 `FuturesUnordered`。 |
+| 12.32 | graceful shutdown、收尾期限與 `CancellationToken`。 |
+| 12.33 | `#[tokio::test]` 與虛擬時間。 |
+| 12.34 | Tokio 以外的 runtime、如何分辨程式碼是否依賴特定 runtime。 |

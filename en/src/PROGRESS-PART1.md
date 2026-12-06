@@ -39,13 +39,15 @@ Part II's material (threads, `dyn Trait`, `as` casts, macros, `unsafe`, collecti
 | `.to_string()` | Ch. 5, Ep. 15 | Use string literals before then; from Ch. 4, Ep. 10 on, `String::from` or `format!` are fine |
 | Lifetime annotations `'a` | Ch. 5, Ep. 26 | Avoid introducing them earlier; if needed, say they're taught later |
 | Closures | Ch. 6, Ep. 2 | Use functions or plain loops before then |
-| Closure-taking methods on `Option` / `Result` (`map`, `and_then`, `unwrap_or_else`, `map_err`, etc.) | Ch. 6, Ep. 7 | Use `match`, `if let`, or `.unwrap_or(default)` from Ch. 5, Ep. 9 before then |
-| The `Iterator` `trait` and `.next()` | Ch. 6, Ep. 8 | Use `for` or `while` before then |
-| `.iter()` / `.iter_mut()` / `.into_iter()` | Ch. 6, Ep. 10 | Loop over the collection directly with `for` before then |
+| `Result::map` | Ch. 6, Ep. 2 | Use `match` to handle `Ok` and `Err` before then |
+| `Option::map` and other closure-taking methods on `Option` / `Result` (`and_then`, `unwrap_or_else`, `map_err`, etc.) | Ch. 6, Ep. 7 | Use `match`, `if let`, or `.unwrap_or(default)` from Ch. 5, Ep. 9 before then |
+| The `Iterator` `trait`, `.iter()`, and `.next()` | Ch. 6, Ep. 8 | Use `for` or `while` before then |
+| `.into_iter()` | Ch. 6, Ep. 9 | Loop over the collection directly with `for` before then |
+| `.iter_mut()`, `for x in &mut v`, and how the three iteration methods differ in ownership | Ch. 6, Ep. 10 | Stick to the forms of iteration already taught |
 | `.collect()` | Ch. 6, Ep. 11 | Build the `Vec` with `for` and `push` before then |
 | `.count()` / `.sum()` / `.min()` / `.max()` / `.fold()` | Ch. 6, Ep. 12 | Accumulate or compare by hand in a `for` loop before then |
 | `.zip()` / `.enumerate()` / `.chain()` / `.take()` / `.skip()` / `.flatten()` | Ch. 6, Ep. 13 | Use an index or a counter variable before then |
-| `.map()` / `.filter()` / `.rev()` and other transforming and filtering adapters | Ch. 6, Ep. 14 | Use `if` inside a `for` loop before then; count backward with `while` |
+| Iterator adapters such as `.map()`, `.filter()`, and `.rev()` | Ch. 6, Ep. 14 | Use `if` inside a `for` loop before then. Count backward with `while` |
 | `mod` and multiple files | Ch. 7, Ep. 2–3 | Keep earlier examples in a single `.rs` file |
 | `cargo test` / `#[test]` | Ch. 7, Ep. 6 | Verify with `cargo run` before then |
 | Captured identifiers like `{name}`, and format specs like `{:.2}` and `{:>5}` | Appendix I, e (8.5) | Use only positional `{}`, plus `{:?}` and `{:#?}`, before then |
@@ -66,11 +68,11 @@ Part II's material (threads, `dyn Trait`, `as` casts, macros, `unsafe`, collecti
 
 ## Where the Fixed Boilerplate's Pieces Are Explained
 
-If the reader asks what a piece of the fixed boilerplate in `GUIDE.md` 2.4 is before the book explains it, tell them which episode explains it rather than unfolding it now:
+As explained in `GUIDE.md` Section 2.4, you can describe any purpose the book has already covered. The list below shows where the book goes into detail. If the reader explicitly asks to go ahead or an accurate answer requires it, follow Section 2.5.
 
 - `&` and `&mut`: Ch. 4, Ep. 5–7
 - `String`: Ch. 4, Ep. 10
 - `::<i32>`: Ch. 5, Ep. 4
-- `.expect()` and the `Result` that `parse` returns: Ch. 5, Ep. 10
-- `.trim()` and other string methods: Ch. 11, Ep. 8
+- `.expect()`: Ch. 1, Ep. 16 explains that a failed conversion prints an error message and stops the program. Ch. 5, Ep. 10 explains the `Result` returned by `parse` and its `.expect()` method.
+- `.trim()`: Ch. 1, Ep. 15 explains that it strips whitespace, including newlines, from both ends. Ch. 11, Ep. 8 revisits it alongside other string methods.
 - The whole input-reading snippet: Ch. 11, Ep. 9 walks back through it
