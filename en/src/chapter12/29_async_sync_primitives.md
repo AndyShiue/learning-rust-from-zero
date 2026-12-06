@@ -10,7 +10,7 @@ Figure out why you sometimes need Tokio's locks, when the standard library's are
 
 Back to the multithreading chapter's `Send` / `Sync`. Everyday types follow a pattern: if a type is `Sync` (borrowable by many `Thread`s at once), it's usually also `Send` (movable to another `Thread`).
 
-But there are rare exceptions: the **guards** of `std::sync::Mutex` and `RwLock` (the `MutexGuard` / `RwLockReadGuard` / `RwLockWriteGuard` returned by `.lock()`) are **`Sync` but not `Send`**. Why? Because on some operating systems, a lock **must be unlocked by the same `Thread` that locked it**; moving the guard to another `Thread` before `drop`ping it (unlocking) would misbehave. So the standard library simply forbids these guards from being `Send`.
+But there are rare exceptions: the **guards** of `std::sync::Mutex` and `RwLock` (the `MutexGuard` returned by `.lock()`, and the `RwLockReadGuard` / `RwLockWriteGuard` returned by `.read()` / `.write()`) are all **not `Send`**; when the protected data is `Sync` (an `i32`, say), the guard is **`Sync` but not `Send`**. Why not `Send`? Because on some operating systems, a lock **must be unlocked by the same `Thread` that locked it**; moving the guard to another `Thread` before `drop`ping it (unlocking) would misbehave. So the standard library simply forbids these guards from being `Send`.
 
 ### These Exceptions Reach into `async`
 
@@ -68,13 +68,16 @@ But sometimes you truly **need** to hold a lock across an `.await` (say, perform
 use std::sync::Arc;
 use tokio::sync::Mutex; // note: tokio's Mutex
 
+async fn do_io() {}
+
 #[tokio::main]
 async fn main() {
     let data = Arc::new(Mutex::new(0));
     let d = data.clone();
     tokio::spawn(async move {
         let mut guard = d.lock().await; // note that .lock() takes .await
-        *guard += 1; // this guard is Send and may cross .awaits
+        do_io().await; // i32 is Send, so this guard is Send too and may be held across the .await
+        *guard += 1;
     });
 }
 ```
@@ -119,7 +122,7 @@ async fn main() {
 
 ## Recap
 
-- The standard library's `Mutex` / `RwLock` guards are `Sync` but not `Send` (some OSes require unlocking on the locking `Thread`); holding one across an `.await` makes the `Future` non-`Send` and unspawnable.
+- The standard library's `Mutex` / `RwLock` guards are never `Send` (some OSes require unlocking on the locking `Thread`), and are `Sync` only when the data is; holding one across an `.await` makes the `Future` non-`Send` and unspawnable.
 - That compile error is a useful warning: keep `Mutex` lock scopes short; don't hold a lock while waiting on I/O — usually just shorten the scope (`drop` the guard before the `.await`).
 - Use `tokio::sync::Mutex` only when holding a lock across an `.await` is a must (its guard is `Send`; `.lock().await`), but prefer the faster std locks.
 - Tokio's `RwLock` splits reads and writes: `.read().await` for many readers, `.write().await` for one writer.

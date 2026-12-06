@@ -10,7 +10,7 @@
 
 先回到多執行緒一章的 `Send` / `Sync`。日常的型別有個規律：一個型別只要是 `Sync`（能被多條 `Thread` 同時借用），通常它也是 `Send`（能搬到別條 `Thread`）。
 
-但有些少數的例外：`std::sync::Mutex` 和 `RwLock` 的 **guard**（`.lock()` 回傳的那個 `MutexGuard` / `RwLockReadGuard` / `RwLockWriteGuard`）是 **`Sync` 但不是 `Send`**。為什麼？因為在某些作業系統上，一把鎖**必須由當初上鎖的那條 `Thread` 來解鎖**；如果把 guard 搬到別條 `Thread` 才 `drop`（解鎖），就會出錯。所以標準庫乾脆禁止這些 guard 被 `Send`。
+但有些少數的例外：`std::sync::Mutex` 和 `RwLock` 的 **guard**（`.lock()` 回傳的 `MutexGuard`，以及 `.read()` / `.write()` 回傳的 `RwLockReadGuard` / `RwLockWriteGuard`）都**不是 `Send`**；保護的資料是 `Sync` 時（例如 `i32`），guard 就是 **`Sync` 但不是 `Send`**。為什麼不是 `Send`？因為在某些作業系統上，一把鎖**必須由當初上鎖的那條 `Thread` 來解鎖**；如果把 guard 搬到別條 `Thread` 才 `drop`（解鎖），就會出錯。所以標準庫乾脆禁止這些 guard 被 `Send`。
 
 ### 這些例外會影響到 `async`
 
@@ -68,13 +68,16 @@ async fn main() {
 use std::sync::Arc;
 use tokio::sync::Mutex; // 注意是 tokio 的 Mutex
 
+async fn do_io() {}
+
 #[tokio::main]
 async fn main() {
     let data = Arc::new(Mutex::new(0));
     let d = data.clone();
     tokio::spawn(async move {
         let mut guard = d.lock().await; // 注意 .lock() 要 .await
-        *guard += 1; // 這個 guard 是 Send，可以跨 .await
+        do_io().await; // i32 是 Send，所以這個 guard 也是 Send，可以抓著它跨 .await
+        *guard += 1;
     });
 }
 ```
@@ -119,7 +122,7 @@ async fn main() {
 
 ## 重點整理
 
-- 標準庫的 `Mutex` / `RwLock` guard 是 `Sync` 但非 `Send`（某些作業系統規定上鎖的 `Thread` 上才能解鎖），抓著它跨 `.await` 會讓 `Future` 非 `Send`、不能 `spawn`。
+- 標準庫的 `Mutex` / `RwLock` guard 都非 `Send`（某些作業系統規定上鎖的 `Thread` 上才能解鎖），資料是 `Sync` 時才是 `Sync`；抓著它跨 `.await` 會讓 `Future` 非 `Send`、不能 `spawn`。
 - 這個編譯錯誤是有益的警告：`Mutex` 的 lock 作用域要短，別抓著鎖等 I/O；通常縮短作用域（`.await` 前就 `drop` guard）即可。
 - 一定要抓著鎖跨 `.await` 時才用 `tokio::sync::Mutex`（guard 是 `Send`，`.lock().await`），但優先用標準庫更快的鎖。
 - Tokio `RwLock` 把讀寫分開：`.read().await` 多讀、`.write().await` 一寫。
