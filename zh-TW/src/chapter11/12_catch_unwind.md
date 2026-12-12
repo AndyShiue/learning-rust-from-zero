@@ -104,17 +104,17 @@ fn library_task(mode: i32) -> i32 {
 extern "C" fn ffi_entry(mode: i32) -> i32 {
     match panic::catch_unwind(|| library_task(mode)) {
         Ok(value) => value,
-        Err(_) => -1, // 把 panic 轉成錯誤碼
+        Err(_) => -101, // 把 panic 轉成錯誤碼
     }
 }
 
 fn main() {
     println!("成功：{}", ffi_entry(4)); // 25
-    println!("失敗：{}", ffi_entry(0)); // -1，程式會繼續執行
+    println!("失敗：{}", ffi_entry(0)); // -101，程式會繼續執行
 }
 ```
 
-這裡的 panic 會在 `ffi_entry` 裡被攔下來，不會離開 `extern "C"` 函數。這個函數最後會正常回傳 `-1`。
+這裡的 panic 會在 `ffi_entry` 裡被攔下來，不會離開 `extern "C"` 函數。這個函數最後會正常回傳 `-101`。
 
 ## 重點整理
 

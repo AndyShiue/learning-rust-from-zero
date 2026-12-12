@@ -104,17 +104,17 @@ fn library_task(mode: i32) -> i32 {
 extern "C" fn ffi_entry(mode: i32) -> i32 {
     match panic::catch_unwind(|| library_task(mode)) {
         Ok(value) => value,
-        Err(_) => -1, // Turn the panic into an error code
+        Err(_) => -101, // Turn the panic into an error code
     }
 }
 
 fn main() {
     println!("success: {}", ffi_entry(4)); // 25
-    println!("failure: {}", ffi_entry(0)); // -1; the program continues
+    println!("failure: {}", ffi_entry(0)); // -101; the program continues
 }
 ```
 
-Here the panic is caught inside `ffi_entry`, so it never escapes the `extern "C"` function. The function returns `-1` normally instead.
+Here the panic is caught inside `ffi_entry`, so it never escapes the `extern "C"` function. The function returns `-101` normally instead.
 
 ## Recap
 
