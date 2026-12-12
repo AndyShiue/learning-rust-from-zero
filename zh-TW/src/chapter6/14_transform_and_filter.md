@@ -148,7 +148,7 @@ fn main() {
         .into_iter()
         .filter(|w| w.len() >= 4)
         .collect();
-    println!("4 字以上的：{:?}", long_words);
+    println!("4 字母以上的：{:?}", long_words);
 
     // filter + map 組合
     let words = vec!["hello", "hi", "hey", "howdy", "greetings"];
@@ -157,7 +157,7 @@ fn main() {
         .filter(|w| w.len() >= 4)
         .map(|w| w.to_uppercase())
         .collect();
-    println!("\n4 字以上轉大寫：{:?}", long_upper);
+    println!("\n4 字母以上轉大寫：{:?}", long_upper);
 }
 ```
 
