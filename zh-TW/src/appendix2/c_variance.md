@@ -49,7 +49,7 @@ fn main() {
 *slot = short;
 ```
 
-`short` 的型別是 `&'short str`。要讓賦值成立，左邊的 `*slot` 也必須是 `&'short str`。而 `slot` 解參考後會得到 `*slot`，所以 `slot` 的型別必須是：
+`short` 的型別是 `&'short str`。賦值時，右邊的共享參考可以先縮短，所以它只要活得過左邊要求的生命週期就行，兩邊不必原本就相同。這裡先看最直接的情況：左邊的 `*slot` 也是 `&'short str`。`slot` 解參考後會得到 `*slot`，所以這時 `slot` 的型別是：
 
 ```rust,ignore
 &mut &'short str

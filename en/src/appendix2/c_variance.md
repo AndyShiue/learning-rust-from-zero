@@ -49,7 +49,7 @@ Suppose we want to perform this assignment:
 *slot = short;
 ```
 
-`short`'s type is `&'short str`. For the assignment to work, the `*slot` on the left must also be an `&'short str`. And dereferencing `slot` gives `*slot`, so `slot`'s type must be:
+`short`'s type is `&'short str`. In an assignment, the shared reference on the right can be shortened first, so it only has to outlive the lifetime the left side asks for; the two needn't be the same to begin with. Here we take the most direct case, where the `*slot` on the left is also an `&'short str`. Dereferencing `slot` gives `*slot`, so `slot`'s type is then:
 
 ```rust,ignore
 &mut &'short str
