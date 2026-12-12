@@ -48,7 +48,7 @@ impl Compare for Dog {
 
 要確保不搞混，編譯器就需要在執行時期檢查「傳進來的 `y` 的具體型別跟 `x` 的具體型別一樣」。但 `dyn` 的重點就是把具體型別抹掉了，編譯器已經不知道原本是什麼型別，沒辦法做這個檢查。所以 Rust 直接禁止這樣做。
 
-### 限制二：方法不能有泛型參數
+### 限制二：方法不能有型別參數
 
 ```rust,noplayground
 trait Converter {
@@ -170,6 +170,6 @@ fn main() {
 - 不是所有 `trait` 都能用 `dyn`——必須是 `dyn` compatible 的。
 - 核心概念：編譯器自動生成 `impl Trait for dyn Trait`，`Self` = `dyn Trait`（DST）。
 - `Self` 不能出現在 `self` 之外的型別中——具體型別已被抹掉。
-- 方法不能有泛型參數——vtable 固定大小，放不下無限多版本。
+- 方法不能有型別參數——vtable 固定大小，放不下無限多版本。
 - `trait` 不能要求 `Self: Sized`——`dyn Trait` 是 DST，不是 `Sized`。
 - 個別方法加 `where Self: Sized` 可以讓它退出 `dyn`，`trait` 本身仍然 `dyn` compatible。

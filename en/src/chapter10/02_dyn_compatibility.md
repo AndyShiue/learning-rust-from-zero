@@ -48,7 +48,7 @@ If someone passes in a `Dog`, but the function found through the vtable is `Cat:
 
 To guarantee no mix-up, the compiler would need a runtime check that "the concrete type of the `y` being passed in matches the concrete type of `x`." But the whole point of `dyn` is that the concrete type has been erased — the compiler no longer knows what it originally was, so it can't do that check. So Rust simply forbids it.
 
-### Restriction 2: Methods Can't Have Generic Parameters
+### Restriction 2: Methods Can't Have Type Parameters
 
 ```rust,noplayground
 trait Converter {
@@ -170,6 +170,6 @@ fn main() {
 - Not every `trait` can be used with `dyn` — it must be `dyn` compatible.
 - The core idea: the compiler auto-generates `impl Trait for dyn Trait`, where `Self` = `dyn Trait` (a DST).
 - `Self` can't appear in types other than `self` — the concrete type has been erased.
-- Methods can't have generic parameters — the vtable is fixed-size and can't hold infinitely many versions.
+- Methods can't have type parameters — the vtable is fixed-size and can't hold infinitely many versions.
 - The `trait` can't require `Self: Sized` — `dyn Trait` is a DST, not `Sized`.
 - Adding `where Self: Sized` to individual methods opts them out of `dyn`, keeping the `trait` itself `dyn` compatible.
