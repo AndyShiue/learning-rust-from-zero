@@ -151,7 +151,36 @@ Chapter 5 also introduced the `Deref` `trait`. `String` and `Vec<T>` implement `
 - `String` implements `Deref`; `Deref::deref(&String)` returns `&str`.
 - `Vec<T>` implements `Deref`; `Deref::deref(&Vec<T>)` returns `&[T]`.
 
-That is, `String`'s target is `str`, and `Vec<T>`'s target is `[T]`. DSTs can't live in variables directly, but `deref` coercion happens at the **reference level**: `&String` becomes `&str`, `&Vec<T>` becomes `&[T]`. The result of the conversion is a fat pointer carrying address and length — no need to know the DST's actual size.
+That is, `String`'s target is `str`, and `Vec<T>`'s target is `[T]`.
+
+However, when Chapter 5 taught associated types, the `Deref` we used was a simplified definition too:
+
+```rust,noplayground
+// The simplified version from Chapter 5
+pub trait Deref {
+    type Target;
+    fn deref(&self) -> &Self::Target;
+}
+#
+# fn main() {}
+```
+
+Like generic parameters, associated types carry a default `Sized` bound. So under this definition, writing `type Target = str;` when implementing `Deref` for `String` wouldn't compile, because `str` isn't `Sized`.
+
+The fix is the same as for `Cow` — add `?Sized`:
+
+```rust,noplayground
+pub trait Deref {
+    type Target: ?Sized;
+    fn deref(&self) -> &Self::Target;
+}
+#
+# fn main() {}
+```
+
+`deref` returns `&Self::Target`, so `Target` already sits behind a reference, and `Target` being a DST is fine.
+
+DSTs can't live in variables directly, but `deref` coercion happens at the **reference level**: `&String` becomes `&str`, `&Vec<T>` becomes `&[T]`. The result of the conversion is a fat pointer carrying address and length — no need to know the DST's actual size.
 
 That's why a function accepting `&str` takes an `&String` directly, and one accepting `&[T]` takes an `&Vec<T>` — the mechanism underneath is exactly DSTs + `Deref` combined.
 
@@ -224,4 +253,5 @@ fn main() {
 - **`?Sized`**: loosens the bound so generics can accept DSTs.
 - A `trait`'s `Self` defaults to `?Sized`. `Clone` adds `Sized` to the whole `trait`; a method can instead add `where Self: Sized` so the restriction applies only to that method.
 - The `B: ?Sized` in `Cow<'a, B>` exists precisely so `B` can be a DST like `str` or `[T]`.
+- Associated types also default to a `Sized` bound. The `type Target: ?Sized` in `Deref` exists precisely so `Target` can be a DST.
 - `String`'s and `Vec<T>`'s `Deref` targets are the DSTs `str` and `[T]`; `deref` coercion makes `&String` → `&str` and `&Vec<T>` → `&[T]` possible.

@@ -151,7 +151,36 @@ DST 也可以拿可變參考。`&mut [T]` 很實用——你可以修改切片�
 - `String` 實作了 `Deref`，`Deref::deref(&String)` 回傳 `&str`。
 - `Vec<T>` 實作了 `Deref`，`Deref::deref(&Vec<T>)` 回傳 `&[T]`。
 
-也就是說 `String` 的 target 是 `str`，`Vec<T>` 的 target 是 `[T]`。雖然 DST 沒辦法直接放在變數裡，但 `deref` coercion 發生在**參考的層級**：`&String` 轉成 `&str`，`&Vec<T>` 轉成 `&[T]`。轉換的結果就是一個胖指標，帶著位址和長度，不需要知道 DST 的實際大小。
+也就是說 `String` 的 target 是 `str`，`Vec<T>` 的 target 是 `[T]`。
+
+不過，第 5 章教 associated type 的時候，我們用的 `Deref` 也是簡化版的定義：
+
+```rust,noplayground
+// 第 5 章提供的簡化版
+pub trait Deref {
+    type Target;
+    fn deref(&self) -> &Self::Target;
+}
+#
+# fn main() {}
+```
+
+associated type 和泛型參數一樣，預設有 `Sized` bound。所以照這個定義，`String` 實作 `Deref` 時如果寫 `type Target = str;`，會編譯不過，因為 `str` 不是 `Sized`。
+
+解法和 `Cow` 一樣，加上 `?Sized`：
+
+```rust,noplayground
+pub trait Deref {
+    type Target: ?Sized;
+    fn deref(&self) -> &Self::Target;
+}
+#
+# fn main() {}
+```
+
+`deref` 回傳的是 `&Self::Target`，`Target` 已經在參考後面，所以即使 `Target` 是 DST 也沒問題。
+
+雖然 DST 沒辦法直接放在變數裡，但 `deref` coercion 發生在**參考的層級**：`&String` 轉成 `&str`，`&Vec<T>` 轉成 `&[T]`。轉換的結果就是一個胖指標，帶著位址和長度，不需要知道 DST 的實際大小。
 
 這就是為什麼一個接受 `&str` 的函數可以直接傳 `&String` 進去，接受 `&[T]` 的函數可以直接傳 `&Vec<T>` 進去——背後的機制正是 DST + `Deref` 的組合。
 
@@ -224,4 +253,5 @@ fn main() {
 - **`?Sized`**：放寬限制，讓泛型參數可以接受 DST。
 - `trait` 裡的 `Self` 預設是 `?Sized`。`Clone` 對整個 `trait` 加上 `Sized`；也可以改在方法加上 `where Self: Sized`，讓限制只套用於該方法。
 - `Cow<'a, B>` 中的 `B: ?Sized` 就是為了讓 `B` 可以是 `str` 或 `[T]` 等 DST。
+- associated type 也預設有 `Sized` bound。`Deref` 的 `type Target: ?Sized` 就是為了讓 `Target` 可以是 DST。
 - `String` 和 `Vec<T>` 的 `Deref` target 分別是 DST `str` 和 `[T]`，`deref` coercion 讓 `&String` → `&str`、`&Vec<T>` → `&[T]` 成為可能。
