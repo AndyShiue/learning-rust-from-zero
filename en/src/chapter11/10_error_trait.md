@@ -202,6 +202,25 @@ If the `Box` directly contains a `std::io::Error`, `.downcast_ref::<std::io::Err
 
 `Box<dyn Error>` by itself does not guarantee that the error can cross `Thread` boundaries. If an error must be sent to another `Thread`, or an API requires thread-safe errors, a common type is `Box<dyn Error + Send + Sync>`; the contained error must implement `Send + Sync` as well.
 
+### No Ready-Made Error Type: `ok_or` and Strings
+
+Some failures have no ready-made error type — "the file is empty," for example. `content.lines().next()` returns an `Option<&str>`, which is `None` when the content is empty, but our function needs to return a `Result`.
+
+This is where `Option`'s `.ok_or(error)` comes in: it turns `Some(x)` into `Ok(x)`, and `None` into `Err(error)`:
+
+```rust,noplayground
+# use std::error::Error;
+#
+fn first_line(content: &str) -> Result<&str, Box<dyn Error>> {
+    let line = content.lines().next().ok_or("the file is empty")?;
+    Ok(line)
+}
+#
+# fn main() {}
+```
+
+The error produced by `.ok_or("the file is empty")` is a `&str`, and `&str` doesn't implement `Error`. The `?` works here because the standard library separately implements `From<&str>` for `Box<dyn Error>`, so the message can be converted automatically into `Box<dyn Error>` too. `String` works the same way, with a corresponding `From<String>`.
+
 ### Which One When
 
 - **Quick prototypes, scripts, the `main` function**: `Box<dyn Error>` is the least effort.
@@ -236,5 +255,7 @@ fn main() {
 - Custom errors: define an `enum` → `impl Display` → `impl Error` (preserving causes with `.source()`) → `impl From` for each underlying error.
 - With `From` in place, `?` automatically converts underlying errors into your custom error.
 - `Box<dyn Error>` erases the concrete error's static type, but errors remain inspectable through `.source()` or downcasting.
+- `.ok_or(error)` turns an `Option` into a `Result`: `Some(x)` becomes `Ok(x)`, and `None` becomes `Err(error)`.
+- `&str` and `String` don't implement `Error`, but the standard library provides the corresponding `From` implementations, so `?` can convert them into `Box<dyn Error>` too.
 - To send errors across `Thread` boundaries, `Box<dyn Error + Send + Sync>` is commonly used.
 - `Box<dyn Error>` suits rapid development; custom error `enum`s suit libraries.

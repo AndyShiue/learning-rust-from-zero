@@ -202,6 +202,25 @@ fn main() {
 
 `Box<dyn Error>` 本身不保證錯誤可以跨執行緒傳遞。如果錯誤需要送到其他執行緒，或 API 要求可跨執行緒的錯誤，常見的型別是 `Box<dyn Error + Send + Sync>`；放進去的錯誤也必須實作 `Send + Sync`。
 
+### 沒有現成的錯誤型別：`ok_or` 和字串
+
+有些失敗沒有現成的錯誤型別，例如「檔案是空的」。`content.lines().next()` 回傳的是 `Option<&str>`，內容是空的就會得到 `None`，但我們的函數要回傳 `Result`。
+
+這時可以用 `Option` 的 `.ok_or(錯誤)`：它把 `Some(x)` 變成 `Ok(x)`，把 `None` 變成 `Err(錯誤)`：
+
+```rust,noplayground
+# use std::error::Error;
+#
+fn first_line(content: &str) -> Result<&str, Box<dyn Error>> {
+    let line = content.lines().next().ok_or("檔案是空的")?;
+    Ok(line)
+}
+#
+# fn main() {}
+```
+
+`.ok_or("檔案是空的")` 得到的錯誤是 `&str`，而 `&str` 並沒有實作 `Error`。這裡的 `?` 之所以能用，是因為標準庫另外為 `Box<dyn Error>` 實作了 `From<&str>`，所以訊息也能自動轉成 `Box<dyn Error>`。`String` 也一樣，有對應的 `From<String>`。
+
 ### 什麼時候用哪個
 
 - **快速原型、腳本、`main` 函數**：`Box<dyn Error>` 最省事。
@@ -236,5 +255,7 @@ fn main() {
 - 自訂錯誤：定義 `enum` → `impl Display` → `impl Error`（用 `.source()` 保留原因）→ 為每種底層錯誤 `impl From`。
 - 有了 `From`，`?` 就能自動把底層錯誤轉成你的自訂錯誤。
 - `Box<dyn Error>`：會抹除具體錯誤的靜態型別，但仍可透過 `.source()` 或 downcast 檢查錯誤。
+- `.ok_or(錯誤)` 把 `Option` 轉成 `Result`：`Some(x)` 變成 `Ok(x)`，`None` 變成 `Err(錯誤)`。
+- `&str` 和 `String` 沒有實作 `Error`，但標準庫提供了對應的 `From`，所以 `?` 也能把它們轉成 `Box<dyn Error>`。
 - 需要跨執行緒傳遞錯誤時，常用 `Box<dyn Error + Send + Sync>`。
 - `Box<dyn Error>` 適合快速開發；自訂錯誤 `enum` 適合函式庫。
