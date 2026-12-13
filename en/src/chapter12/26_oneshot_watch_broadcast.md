@@ -36,7 +36,7 @@ Note that `oneshot`'s receiving end `rx` is itself a `Future`; just `rx.await`.
 
 ### `watch`: Only the "Latest State" Matters
 
-`watch` is "**many senders, many receivers, with only the latest value retained**." Its `Sender` can be cloned, so multiple tasks can update the same channel. It's not a queue delivering every message — it's more like a "bulletin board": senders can update what's on it at any time, and receivers only care about "what does the board say now." Old values missed in between are not made up to you.
+`watch` is "**many senders, many receivers, with only the latest value retained**." Its `Sender` can be cloned, so multiple `Task`s can update the same channel. It's not a queue delivering every message — it's more like a "bulletin board": senders can update what's on it at any time, and receivers only care about "what does the board say now." Old values missed in between are not made up to you.
 
 It's best for broadcasting state like "what's the current configuration."
 

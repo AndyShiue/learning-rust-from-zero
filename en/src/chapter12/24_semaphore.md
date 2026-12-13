@@ -42,7 +42,7 @@ async fn main() {
 }
 ```
 
-We spawned 10 tasks, but with only 3 permits, at most 3 are working at any moment; the rest queue up dutifully waiting for a permit.
+We spawned 10 `Task`s, but with only 3 permits, at most 3 are working at any moment; the rest queue up dutifully waiting for a permit.
 
 ### Permits Return Themselves via `Drop`
 
