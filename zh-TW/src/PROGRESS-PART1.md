@@ -32,6 +32,7 @@
 | 泛型 `<T>` | 第 5 章第 1 集 | 前面不要自創泛型範例；`parse::<i32>()` 是第 1 章已學固定句型例外 |
 | `Option<T>` | 第 5 章第 8 集 | 前面用已學的 `if`、`match` 或簡化說法 |
 | `.unwrap()` | 第 5 章第 9 集 | 前面用 `.expect("訊息")` |
+| `Option::flatten`（把 `Option<Option<T>>` 壓成 `Option<T>`） | 第 5 章第 9 集 | 第 5 章第 8 集可用 `match` 處理外層的 `Option` |
 | `Result<T, E>` | 第 5 章第 10 集 | 前面用 `.expect("訊息")` |
 | `?` | 第 5 章第 11 集 | 前面不要用；改用 `.expect("訊息")` 或明確 `match`（若已學） |
 | `trait bound` | 第 5 章第 13 集 | 前面不要寫 `T: Display` |
@@ -46,7 +47,8 @@
 | `.iter_mut()`、`for x in &mut v` 與三種迭代方式的所有權差異 | 第 6 章第 10 集 | 前面只用已教過的走訪方式 |
 | `.collect()` | 第 6 章第 11 集 | 前面用 `for` 搭配 `push` 組出 `Vec` |
 | `.count()` / `.sum()` / `.min()` / `.max()` / `.fold()` | 第 6 章第 12 集 | 前面用 `for` 迴圈手動累加或比較 |
-| `.zip()` / `.enumerate()` / `.chain()` / `.take()` / `.skip()` / `.flatten()` | 第 6 章第 13 集 | 前面用索引或計數變數 |
+| `.zip()` / `.enumerate()` / `.chain()` / `.take()` / `.skip()` | 第 6 章第 13 集 | 前面用索引或計數變數 |
+| `Iterator::flatten` | 第 6 章第 13 集 | 前面用巢狀 `for` 走訪巢狀 `Vec`，用 `if let` 取出 `Some` 裡的值 |
 | 迭代器的 `.map()` / `.filter()` / `.rev()` 等轉換與過濾 | 第 6 章第 14 集 | 前面在 `for` 迴圈裡用 `if` 處理；倒著數用 `while` |
 | `mod` 與多檔案 | 第 7 章第 2～3 集 | 前面範例放在單一 `.rs` 檔 |
 | `cargo test` / `#[test]` | 第 7 章第 6 集 | 前面用 `cargo run` 驗證 |

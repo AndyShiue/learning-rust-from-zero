@@ -32,6 +32,7 @@ Part II's material (threads, `dyn Trait`, `as` casts, macros, `unsafe`, collecti
 | Generics `<T>` | Ch. 5, Ep. 1 | Don't invent generic examples earlier; `parse::<i32>()` is the fixed Chapter 1 boilerplate exception |
 | `Option<T>` | Ch. 5, Ep. 8 | Use already-learned `if`, `match`, or simplified phrasing before then |
 | `.unwrap()` | Ch. 5, Ep. 9 | Use `.expect("message")` before then |
+| `Option::flatten` (turns `Option<Option<T>>` into `Option<T>`) | Ch. 5, Ep. 9 | In Ch. 5, Ep. 8, use `match` on the outer `Option` |
 | `Result<T, E>` | Ch. 5, Ep. 10 | Use `.expect("message")` before then |
 | `?` | Ch. 5, Ep. 11 | Don't use it earlier; prefer `.expect("message")` or explicit `match` (if learned) |
 | `trait bound` | Ch. 5, Ep. 13 | Don't write `T: Display` earlier |
@@ -46,7 +47,8 @@ Part II's material (threads, `dyn Trait`, `as` casts, macros, `unsafe`, collecti
 | `.iter_mut()`, `for x in &mut v`, and how the three iteration methods differ in ownership | Ch. 6, Ep. 10 | Stick to the forms of iteration already taught |
 | `.collect()` | Ch. 6, Ep. 11 | Build the `Vec` with `for` and `push` before then |
 | `.count()` / `.sum()` / `.min()` / `.max()` / `.fold()` | Ch. 6, Ep. 12 | Accumulate or compare by hand in a `for` loop before then |
-| `.zip()` / `.enumerate()` / `.chain()` / `.take()` / `.skip()` / `.flatten()` | Ch. 6, Ep. 13 | Use an index or a counter variable before then |
+| `.zip()` / `.enumerate()` / `.chain()` / `.take()` / `.skip()` | Ch. 6, Ep. 13 | Use an index or a counter variable before then |
+| `Iterator::flatten` | Ch. 6, Ep. 13 | Use nested `for` loops for nested `Vec`s and `if let` to extract values from `Some` before then |
 | Iterator adapters such as `.map()`, `.filter()`, and `.rev()` | Ch. 6, Ep. 14 | Use `if` inside a `for` loop before then. Count backward with `while` |
 | `mod` and multiple files | Ch. 7, Ep. 2–3 | Keep earlier examples in a single `.rs` file |
 | `cargo test` / `#[test]` | Ch. 7, Ep. 6 | Verify with `cargo run` before then |
