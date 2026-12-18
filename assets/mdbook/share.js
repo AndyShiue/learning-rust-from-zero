@@ -34,6 +34,11 @@
         const source = new URL(canonical?.href || window.location.href);
         let pathname = source.pathname;
 
+        if (pathname.startsWith(GITHUB_PROJECT_PATH + "/beta/")) {
+            // The short domain serves the stable editions only.
+            return source.origin + publicPath(pathname).replace(/\/index\.html$/, "/") + window.location.hash;
+        }
+
         if (pathname === GITHUB_PROJECT_PATH) {
             pathname = "/";
         } else if (pathname.startsWith(`${GITHUB_PROJECT_PATH}/`)) {
