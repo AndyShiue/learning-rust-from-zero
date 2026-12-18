@@ -242,6 +242,9 @@ def parse_summary(summary: Path) -> list[tuple[str, str | None, int | None]]:
         link = SUMMARY_LINK_RE.match(raw_line)
         if not link:
             continue
+        if link.group("path") == "reading-paths.md":
+            # The interactive navigator and its bridge are web and tutor resources.
+            continue
 
         indent = len(link.group("indent").replace("\t", "    "))
         events.append(("file", link.group("path"), indent))

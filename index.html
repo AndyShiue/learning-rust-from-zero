@@ -33,6 +33,8 @@
     }
     h1 { font-size: 1.5rem; font-weight: 600; text-align: center; margin: 0; }
     .langs { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+    .edition { display: grid; gap: .85rem; text-align: center; }
+    .paths { color: inherit; font-size: .93rem; text-underline-offset: .2em; }
     a.lang {
       display: block; padding: 1rem 2rem; min-width: 8rem; text-align: center;
       text-decoration: none; border: 1px solid #ddd; border-radius: 12px;
@@ -50,8 +52,14 @@
 <body>
   <h1><span lang="en">Learning Rust from Zero</span><br>從零開始學 Rust</h1>
   <div class="langs">
-    <a class="lang" href="./en/" hreflang="en" lang="en">English<small lang="zh-TW">英文</small></a>
-    <a class="lang" href="./zh-TW/" hreflang="zh-TW">繁體中文<small lang="en">Traditional Chinese</small></a>
+    <div class="edition" lang="en">
+      <a class="lang" href="./en/" hreflang="en">English<small lang="zh-TW">英文</small></a>
+      <a class="paths" href="./en/reading-paths.html" hreflang="en">Reading paths</a>
+    </div>
+    <div class="edition">
+      <a class="lang" href="./zh-TW/" hreflang="zh-TW">繁體中文<small lang="en">Traditional Chinese</small></a>
+      <a class="paths" href="./zh-TW/reading-paths.html" hreflang="zh-TW">閱讀路線</a>
+    </div>
   </div>
 </body>
 </html>

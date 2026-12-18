@@ -7,6 +7,7 @@ import shutil
 from pathlib import Path
 
 from edition_config import EDITION_CODES
+from reading_paths import generate
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
@@ -15,6 +16,8 @@ SHARED_ASSETS = {
     REPOSITORY_ROOT / "assets" / "mdbook" / "code-fix.css": "code-fix.css",
     REPOSITORY_ROOT / "assets" / "mdbook" / "share.css": "share.css",
     REPOSITORY_ROOT / "assets" / "mdbook" / "share.js": "share.js",
+    REPOSITORY_ROOT / "assets" / "mdbook" / "reading-paths.css": "reading-paths.css",
+    REPOSITORY_ROOT / "assets" / "mdbook" / "reading-paths.js": "reading-paths.js",
 }
 
 
@@ -29,6 +32,7 @@ def copy_if_changed(source: Path, destination: Path) -> bool:
 
 
 def main() -> None:
+    generate(check=True)
     missing = [str(path) for path in SHARED_ASSETS if not path.is_file()]
     if missing:
         raise FileNotFoundError("Missing shared mdBook assets: " + ", ".join(missing))

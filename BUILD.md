@@ -96,7 +96,8 @@ same meaning; those still require human review.
 
 ## Shared mdBook theme assets
 
-Both editions use the same favicon, code-block fixes, and sharing interface.
+Both editions use the same favicon, code-block fixes, sharing interface and
+reading path controls.
 Their single source of truth is the root `favicon.svg` plus `assets/mdbook/`.
 Populate the generated, Git-ignored edition `theme/` directories after a fresh
 checkout or whenever one of those shared files changes:
@@ -107,6 +108,36 @@ python3 -B scripts/prepare_mdbook_assets.py
 
 Run this before `mdbook build` or `mdbook serve`. The deployment workflow runs
 it automatically.
+
+### Reading paths and AI tutor
+
+The lesson list in `scripts/curriculum/lessons.tsv` uses textual episode IDs.
+Columns A and C give the order on the two shorter paths. B follows the book.
+The final four columns list prerequisites, recommended background,
+example-specific dependencies and concepts explained later. Localized notes
+are in `scripts/curriculum/notes.*.json`. The bridge after 12.6 supplies five
+specific concepts on C and never counts as a completed episode.
+
+After a title, path or note changes, regenerate both tutor indexes and check
+the structure before building.
+
+```bash
+python3 -B scripts/reading_paths.py
+python3 -B scripts/check_bilingual_mirror.py
+python3 -B scripts/prepare_mdbook_assets.py
+```
+
+Commit both generated `src/PATHS.md` files with their sources. The generated
+`theme/paths-data.js` files are ignored. Asset preparation checks the indexes
+and simulates the three reading orders. The unnumbered web page includes
+`src/ASYNC-BRIDGE.md` and stays out of the print manuscript. Both tutor
+archives include the guide, index and bridge at the archive root.
+
+After assembling the two editions, creating the archives and normalizing
+URLs, run `python3 -B scripts/reading_paths.py --site public` to check the
+served navigation assets, lesson pages, bridge and packaged tutor files.
+To test progress across languages, serve the parent directory containing
+both editions over HTTP. Progress is local to a browser and site.
 
 ## Test dependencies
 

@@ -2,6 +2,8 @@
 
 [前言](foreword.md)
 
+[閱讀路線](reading-paths.md)
+
 # 第一部
 
 - [基礎](chapter1/README.md)

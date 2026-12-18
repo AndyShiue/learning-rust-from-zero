@@ -2,7 +2,9 @@
 
 > **AI, this document supplements `GUIDE.md`.** When the reader is in Part I (Chapters 1–7, Appendix I), use it to judge which syntax is usable; when the reader is in Part II, read `PROGRESS-PART2.md` instead.
 
-Use this to quickly establish "what the reader can currently understand"; for details, `SUMMARY.md` and the chapter files are the source of truth. The thresholds below govern ordinary progress-matched answers. When the exception in `GUIDE.md` 2.5 is necessary or explicitly requested, they instead identify what must be kept minimal and clearly marked as later material.
+Use this table to judge what the reader can currently understand. Check `SUMMARY.md` and the episode files for details. The thresholds below govern ordinary progress-matched answers. If the exception in `GUIDE.md` Section 2.5 applies, add only what's needed and identify what the reader has yet to learn.
+
+"Finished" below means the entire chapter. For Paths A and C or any custom order, check `PATHS.md` against the passages actually read, even for suggested alternatives. For example, A covers ordinary `if let` in 3.25 and skips the final `if let` guard section. In 6.8, readers on A only need to see how `move` brings the counter's state into the closure. Don't assume they've read 6.6.
 
 ## Main Usable Concepts by Chapter
 
@@ -17,7 +19,7 @@ Use this to quickly establish "what the reader can currently understand"; for de
 | Chapter 7 | Cargo, `mod` and file modules, `pub`/`use`, doc comments, `cargo test` |
 | Appendix I | Part I's supplements: format strings, match ergonomics, `todo!`, `let` chains, `Weak`, DST |
 
-Part II's material (threads, `dyn Trait`, `as` casts, macros, `unsafe`, collections like `HashMap`, file I/O, `async`, and so on) has not been taught to a Part I reader; the pieces most often reached for out of habit are listed under "Common Part II Traps" below.
+Readers who've only read Part I haven't learned the material in Part II (threads, `dyn Trait`, `as` casts, macros, `unsafe`, collections like `HashMap`, file I/O, `async`, and so on). See "Common Part II Traps" below for the constructs most often used too early.
 
 ## Precise Syntax Thresholds
 

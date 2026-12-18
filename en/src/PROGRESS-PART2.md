@@ -2,7 +2,9 @@
 
 > **AI, this document supplements `GUIDE.md`.** When the reader is in Part II (Chapters 9–12, Appendix II), use it to judge which syntax is usable; when the reader is in Part I, read `PROGRESS-PART1.md` instead.
 
-Part II assumes the reader has finished Part I and Appendix I, so everything taught in Part I is usable. For details, `SUMMARY.md` and the chapter files are the source of truth. The thresholds below govern ordinary progress-matched answers. When the exception in `GUIDE.md` 2.5 is necessary or explicitly requested, they instead identify what must be kept minimal and clearly marked as later material.
+Assume the reader has finished Part I and Appendix I only when they follow the table of contents (B). For Path C or a custom order, use `GUIDE.md` Section 2.2 and `PATHS.md` to check the episodes and sections actually read. Refer back to `PROGRESS-PART1.md` as needed. "Finished" below means the whole chapter. C covers selected episodes of Chapter 11 before Chapter 9. At 11.9, don't assume familiarity with threads, sorting in 11.2, or `HashSet` in 11.4.
+
+Check `SUMMARY.md` and the episode files for details. The thresholds below govern ordinary progress-matched answers. If the exception in `GUIDE.md` Section 2.5 applies, add only what's needed and identify what the reader has yet to learn.
 
 ## Main Usable Concepts by Chapter
 
@@ -27,7 +29,15 @@ Part II assumes the reader has finished Part I and Appendix I, so everything tau
 
 ## Chapter 12 by Episode
 
-Before Chapter 12, don’t bring up `async` on your own. If asked, point the reader to Chapter 12. Each row below lists what the episode adds, using the numbering in the table of contents. If an earlier episode already showed a construct, you can reuse it and explain it at that level. Save the details for the episode that teaches them.
+If the reader hasn't started Chapter 12, don't bring up `async` on your own. If asked, point the reader to Chapter 12. Each row below lists what the episode adds, using the numbering in the table of contents. Reuse constructs at the level shown in passages the reader has read. Save the details for the episode that teaches them.
+
+**The bridge on Path C** covers only the five prerequisites below, once the reader has finished 12.6 and then read `ASYNC-BRIDGE.md`. "I'm on 12.21" alone doesn't establish that they've read the bridge. If a question depends on one of these points, check for the original episode or the completed bridge. Ask if unclear. Point to the relevant passage if they've missed it.
+
+- 12.21 draws on task scheduling and polling again (12.11), when each `block_on` returns and what each `JoinHandle` yields (12.12), and how suspended state and captured values affect `Send` and `'static` (12.15).
+- 12.22 draws on arranging a wakeup when returning `Pending` and letting a waiting task yield control (12.10).
+- 12.34 draws on the division of work in 12.13. The reactor watches for I/O readiness and the executor schedules tasks.
+
+Track the bridge separately. It adds no episode and doesn't mark 12.7–12.20 as read. In 12.23, the reading note supports comparing `JoinAll` with `join!`, without expecting the reader to implement `JoinAll`. Credit any extra reading only to the extent actually covered.
 
 | Episode | What you can use or explain from this point on |
 | --- | --- |

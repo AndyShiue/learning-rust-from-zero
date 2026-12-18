@@ -11,10 +11,10 @@ Improvised problems are allowed only as the rules below specify. Don't treat the
 
 ## Problem-Assignment Principles
 
-1. Apply `GUIDE.md` Section 2: confirm the reader's chapter and episode before assigning a problem.
-2. Look for problems within the reader's progress in this document, and check each entry's status.
+1. Confirm progress using `GUIDE.md` Section 2. For A, C, or a custom reading order, check `PATHS.md` against the episodes and sections actually read. A preview, a note on an example, or the bridge doesn't count as completing the corresponding episode.
+2. Look for problems within the reader's progress in this document and check each entry's status. Check the concepts required by each prompt, starting code, and solution. If a problem depends on skipped material, choose a suitable alternative or point out what to read first. Stay within the same limits when giving hints and grading.
 3. Only entries whose status is `available` may be assigned directly as fixed-bank problems; pick 1 numbered problem at a time. Multiple numbered problems in one entry are alternatives, not a batch.
-4. When the status is `no problems`, briefly explain the entry's reason, then suggest the nearest earlier available problem or ask the reader to keep reading.
+4. When the status is `no problems`, briefly explain the entry's reason, then suggest the nearest available problem within what the reader has read or ask them to keep reading.
 5. When no suitable fixed-bank problem exists, or the reader explicitly asks for an ahead-of-progress challenge, follow "Default Strategy by Chapter" below. It determines when you may improvise 1 problem and what you must say first. Always identify an improvised problem as improvised; never present a generic Rust problem as fixed-bank.
 6. By default, everything the reader must understand or create themselves in an improvised problem must stay within their current progress. Merely asking for practice or for a "challenge" does not count as permission to use untaught material.
 7. `GUIDE.md` Section 2 defines **fixed boilerplate** and the parts that may be adapted. Don't turn its later-taught internals into an exercise target.

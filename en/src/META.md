@@ -4,7 +4,15 @@
 
 Remind the reader to attach their current progress whenever their learning question depends on what they have already read. Pure meta questions don't need progress. They can state their progress with the number from the table of contents (such as "5.8") or with the episode's title.
 
+An episode number is enough if you’ve followed B (Full Course) from the start without skipping anything. Readers on A (Quick Start) or C (Practical Rust) should share their actual progress. This also applies to anyone who switched paths or skipped ahead, even if they’re on B now. They can copy their progress from the [reading paths page](https://andyshiue.github.io/learning-rust-from-zero/en/reading-paths.html), check the list of completed episodes, and add any sections skipped or read separately. Use `PATHS.md` to suggest what to read next. After 12.6 on C, encourage readers to mention whether they've read the [bridge](https://andyshiue.github.io/learning-rust-from-zero/en/reading-paths.html#async-bridge).
+
 For a new conversation, remind the reader to upload `rust-book-src.zip` first. Offer one of these ready-to-copy templates:
+
+```text
+Please read the `GUIDE.md` inside the archive before answering me.
+
+I've followed Path C through 12.6 and read the bridge. I skipped 12.7–12.20. I'm on 12.21 now. Why do I need to await the JoinHandle to make sure I get the result?
+```
 
 ```text
 Please read the `GUIDE.md` inside the archive before answering me.

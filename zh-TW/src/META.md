@@ -4,7 +4,15 @@
 
 提醒讀者在問題會受閱讀進度影響時附上目前進度；純後設問題本身不需要提供進度。進度可以用目錄上的編號（例如「5.8」）或集名來說。
 
+從頭照原目錄（B「完整理解」）閱讀且沒有跳過內容，報集號就夠了。選 A「快速入門」、C「實務應用」或曾經跳讀、換過路線的讀者，即使現在走 B，也請說明實際讀過的內容。可以從[閱讀路線頁](https://andyshiue.github.io/learning-rust-from-zero/zh-TW/reading-paths.html)複製進度，核對已讀集號，再補上略過或另外讀過的段落。想知道下一步讀哪一集，查 `PATHS.md`。走 C 到 12.6 後，記得另外說有沒有讀過[銜接說明](https://andyshiue.github.io/learning-rust-from-zero/zh-TW/reading-paths.html#async-bridge)。
+
 讀者要在新對話中提問時，提醒他先上傳 `rust-book-src.zip`。可提供以下範本，讓他選一個直接貼上：
+
+```text
+請先閱讀壓縮檔裡的 `GUIDE.md` 再回答我。
+
+我照 C 路線一路讀完 12.6，也讀過銜接說明，沒讀 12.7～12.20。現在看 12.21，想知道為什麼要等 JoinHandle 才能確定拿到結果。
+```
 
 ```text
 請先閱讀壓縮檔裡的 `GUIDE.md` 再回答我。

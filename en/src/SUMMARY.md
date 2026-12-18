@@ -2,6 +2,8 @@
 
 [Foreword](foreword.md)
 
+[Reading paths](reading-paths.md)
+
 # Part I
 
 - [The Basics](chapter1/README.md)
