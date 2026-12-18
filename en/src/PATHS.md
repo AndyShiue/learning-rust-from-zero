@@ -3,17 +3,17 @@
 
 Use GUIDE.md and the reader’s reported progress. These paths suggest an order. Count only confirmed completions. 8.x and 13.x denote Appendices 1 and 2. IDs are chapter and episode pairs, so 1.10 and 1.1 are distinct.
 
-## A · Quick Start (115)
+## A · Quick Start (117)
 
 Add 1.1 first if the reader needs to install Rust.
 
-- 1–23 → 1.2–1.5, 1.7–1.16, 1.18–1.21, 1.23–1.27
-- 24–36 → 2.2–2.9, 2.11–2.15
-- 37–60 → 3.1–3.12, 3.14–3.16, 3.21–3.26, 3.28–3.30
-- 61–73 → 4.1–4.13
-- 74–95 → 5.1–5.5, 5.7–5.18, 5.26–5.28, 5.30, 5.32
-- 96–109 → 6.1–6.5, 6.7–6.15
-- 110–115 → 7.1–7.6
+- 1–25 → 1.2–1.21, 1.23–1.27
+- 26–38 → 2.2–2.9, 2.11–2.15
+- 39–62 → 3.1–3.12, 3.14–3.16, 3.21–3.26, 3.28–3.30
+- 63–75 → 4.1–4.13
+- 76–97 → 5.1–5.5, 5.7–5.18, 5.26–5.28, 5.30, 5.32
+- 98–111 → 6.1–6.5, 6.7–6.15
+- 112–117 → 7.1–7.6
 
 ## B · Full Course (242)
 
@@ -62,7 +62,6 @@ After confirming both 12.6 and the bridge, assume only the specific ideas below 
 ## Path-specific reading tips
 
 - A · 1.2 ← 1.1 · If you want to follow along on your computer and don’t have Cargo yet, complete 1.1 first. If Cargo is already set up, you can start here.
-- A · 3.10 ← 1.6 · In the perimeter formula 2 * (w + h), add the width and height inside the parentheses first, then multiply by two.
 - A/C · 3.16 ← 3.13 · Start with tuples and structs. You can save the section on arrays and slices for later. For now, .. skips a group of elements.
 - C · 3.20 ← 3.17 · Check whether the pattern matches before evaluating the if condition. A range written a..=b includes both endpoints.
 - A/C · 3.24 ← 3.13 · In the last section, [head, ..] needs a first element to match. An array of length 3 always has one, but a slice can be empty.

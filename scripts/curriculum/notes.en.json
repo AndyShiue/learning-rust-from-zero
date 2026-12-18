@@ -41,7 +41,6 @@
   },
   "tip": {
     "1.2/1.1": "If you want to follow along on your computer and don’t have Cargo yet, complete 1.1 first. If Cargo is already set up, you can start here.",
-    "3.10/1.6": "In the perimeter formula 2 * (w + h), add the width and height inside the parentheses first, then multiply by two.",
     "3.16/3.13": "Start with tuples and structs. You can save the section on arrays and slices for later. For now, .. skips a group of elements.",
     "3.20/3.17": "Check whether the pattern matches before evaluating the if condition. A range written a..=b includes both endpoints.",
     "3.24/3.13": "In the last section, [head, ..] needs a first element to match. An array of length 3 always has one, but a slice can be empty.",

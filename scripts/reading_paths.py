@@ -14,7 +14,7 @@ from normalize_public_urls import public_alias
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "scripts" / "curriculum"
-LENGTHS = {"A": 115, "B": 242, "C": 183}
+LENGTHS = {"A": 117, "B": 242, "C": 183}
 EDGES = ("requires", "recommends", "example_requires", "preview")
 BRIDGE = {"12.21/12.11", "12.21/12.12", "12.21/12.15", "12.22/12.10", "12.34/12.13"}
 NAMES = {
@@ -225,7 +225,7 @@ def generate(check=True, site=None):
         file = theme / "paths-data.js"
         if not file.is_file() or file.read_text(encoding="utf-8") != data:
             file.write_text(data, encoding="utf-8", newline="\n")
-    print("Reading paths validated for both editions (A 115, B 242, C 183 + bridge).")
+    print(f"Reading paths validated for both editions (A {LENGTHS['A']}, B {LENGTHS['B']}, C {LENGTHS['C']} + bridge).")
 
 
 if __name__ == "__main__":

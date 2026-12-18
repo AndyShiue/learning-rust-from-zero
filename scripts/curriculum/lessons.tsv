@@ -4,104 +4,104 @@ id	source	A	C	requires	recommends	example_requires	preview
 1.3	chapter1/03_variables_and_output.md	2	3	1.2	-	-	-
 1.4	chapter1/04_comments.md	3	4	1.2	1.3	-	-
 1.5	chapter1/05_arithmetic_operators.md	4	5	1.3	1.4	-	-
-1.6	chapter1/06_operator_precedence.md	-	6	1.5	-	-	-
-1.7	chapter1/07_comparison_operators.md	5	7	1.3	-	-	-
-1.8	chapter1/08_if.md	6	8	1.7	-	-	-
-1.9	chapter1/09_scope.md	7	9	1.3	1.8	-	-
-1.10	chapter1/10_else.md	8	10	1.8	-	-	-
-1.11	chapter1/11_else_if.md	9	11	1.10	-	-	-
-1.12	chapter1/12_logical_operators.md	10	12	1.7 1.8	-	-	-
-1.13	chapter1/13_let_mut.md	11	13	1.3	-	-	-
-1.14	chapter1/14_compound_assignment.md	12	14	1.5 1.13	-	-	-
-1.15	chapter1/15_stdin.md	13	15	1.13	-	-	4.6 4.10 5.10 11.9
-1.16	chapter1/16_parse.md	14	16	1.15	-	1.5	5.4 5.10
-1.17	chapter1/17_practice.md	-	17	1.11 1.15 1.16	-	1.12	-
-1.18	chapter1/18_loop_break.md	15	18	1.8 1.14	-	-	-
-1.19	chapter1/19_while.md	16	19	1.18	-	-	-
-1.20	chapter1/20_for_range.md	17	20	1.3 1.18	1.19	-	-
-1.21	chapter1/21_nested_loops.md	18	21	1.18 1.20	-	1.5	-
+1.6	chapter1/06_operator_precedence.md	5	6	1.5	-	-	-
+1.7	chapter1/07_comparison_operators.md	6	7	1.3	-	-	-
+1.8	chapter1/08_if.md	7	8	1.7	-	-	-
+1.9	chapter1/09_scope.md	8	9	1.3	1.8	-	-
+1.10	chapter1/10_else.md	9	10	1.8	-	-	-
+1.11	chapter1/11_else_if.md	10	11	1.10	-	-	-
+1.12	chapter1/12_logical_operators.md	11	12	1.7 1.8	-	-	-
+1.13	chapter1/13_let_mut.md	12	13	1.3	-	-	-
+1.14	chapter1/14_compound_assignment.md	13	14	1.5 1.13	-	-	-
+1.15	chapter1/15_stdin.md	14	15	1.13	-	-	4.6 4.10 5.10 11.9
+1.16	chapter1/16_parse.md	15	16	1.15	-	1.5	5.4 5.10
+1.17	chapter1/17_practice.md	16	17	1.11 1.15 1.16	-	1.12	-
+1.18	chapter1/18_loop_break.md	17	18	1.8 1.14	-	-	-
+1.19	chapter1/19_while.md	18	19	1.18	-	-	-
+1.20	chapter1/20_for_range.md	19	20	1.3 1.18	1.19	-	-
+1.21	chapter1/21_nested_loops.md	20	21	1.18 1.20	-	1.5	-
 1.22	chapter1/22_continue.md	-	22	1.8 1.18 1.20	-	1.5 1.21	-
-1.23	chapter1/23_basic_types.md	19	23	1.3	1.7	-	-
-1.24	chapter1/24_number_types.md	20	24	1.5 1.23	-	-	-
-1.25	chapter1/25_char.md	21	25	1.3 1.23	-	1.5	-
-1.26	chapter1/26_escape_characters.md	22	26	1.3 1.25	-	1.21	-
-1.27	chapter1/27_if_expression.md	23	27	1.3 1.10 1.23	1.13	-	-
+1.23	chapter1/23_basic_types.md	21	23	1.3	1.7	-	-
+1.24	chapter1/24_number_types.md	22	24	1.5 1.23	-	-	-
+1.25	chapter1/25_char.md	23	25	1.3 1.23	-	1.5	-
+1.26	chapter1/26_escape_characters.md	24	26	1.3 1.25	-	1.21	-
+1.27	chapter1/27_if_expression.md	25	27	1.3 1.10 1.23	1.13	-	-
 2.1	chapter2/01_const.md	-	28	1.13 1.23	1.2	-	-
-2.2	chapter2/02_shadowing.md	24	29	1.9 1.13 1.23	1.5	1.16	-
-2.3	chapter2/03_underscore.md	25	30	1.3 1.20	1.4	1.10 1.16 1.18	-
-2.4	chapter2/04_tuple.md	26	31	1.13 1.23	2.3	1.5	-
-2.5	chapter2/05_debug_format.md	27	32	1.3 2.4	-	1.5	-
-2.6	chapter2/06_function_basic.md	28	33	1.2	1.3	-	-
-2.7	chapter2/07_function_params.md	29	34	1.23 2.6	1.5	-	-
-2.8	chapter2/08_function_return.md	30	35	1.5 2.4 2.7	-	1.27	-
-2.9	chapter2/09_early_return.md	31	36	1.8 1.27 2.8	-	1.24	-
+2.2	chapter2/02_shadowing.md	26	29	1.9 1.13 1.23	1.5	1.16	-
+2.3	chapter2/03_underscore.md	27	30	1.3 1.20	1.4	1.10 1.16 1.18	-
+2.4	chapter2/04_tuple.md	28	31	1.13 1.23	2.3	1.5	-
+2.5	chapter2/05_debug_format.md	29	32	1.3 2.4	-	1.5	-
+2.6	chapter2/06_function_basic.md	30	33	1.2	1.3	-	-
+2.7	chapter2/07_function_params.md	31	34	1.23 2.6	1.5	-	-
+2.8	chapter2/08_function_return.md	32	35	1.5 2.4 2.7	-	1.27	-
+2.9	chapter2/09_early_return.md	33	36	1.8 1.27 2.8	-	1.24	-
 2.10	chapter2/10_recursion.md	-	37	1.5 1.27 2.8	1.24	2.9	-
-2.11	chapter2/11_array_basic.md	32	38	1.13 1.23 2.5	2.4	-	-
-2.12	chapter2/12_array_iteration.md	33	39	1.20 2.11	-	1.10 1.14	6.13
-2.13	chapter2/13_slice.md	34	40	1.20 2.4 2.11	2.12	-	4.5
-2.14	chapter2/14_slice_as_param.md	35	41	1.14 2.8 2.12 2.13	-	-	-
-2.15	chapter2/15_str.md	36	42	2.7 2.13	1.25 2.14	-	4.11
-3.1	chapter3/01_struct_named_fields.md	37	43	1.13 1.23	2.4 2.6	-	-
-3.2	chapter3/02_tuple_struct_unit_struct.md	38	44	2.4 3.1	-	2.3	-
-3.3	chapter3/03_enum_c_style.md	39	45	1.23	3.1	2.3	-
-3.4	chapter3/04_match_c_style_enum.md	40	46	3.3	1.11	-	-
-3.5	chapter3/05_match_as_expression.md	41	47	1.27 3.4	2.15	-	-
-3.6	chapter3/06_block_expression.md	42	48	1.9 3.5	2.8	1.5	-
-3.7	chapter3/07_enum_tuple_data.md	43	49	2.4 3.3	3.2	-	3.9
-3.8	chapter3/08_enum_struct_data.md	44	50	3.1 3.3 3.7	-	1.25	3.10
-3.9	chapter3/09_match_extract_tuple_variant.md	45	51	3.4 3.7	3.6	1.5	-
-3.10	chapter3/10_match_extract_struct_variant.md	46	52	3.8 3.9	3.6	1.5 1.6	-
-3.11	chapter3/11_field_shorthand.md	47	53	3.1 3.10	-	-	-
-3.12	chapter3/12_tuple_pattern.md	48	54	2.4 3.2 3.4	3.9 3.10	1.5	-
+2.11	chapter2/11_array_basic.md	34	38	1.13 1.23 2.5	2.4	-	-
+2.12	chapter2/12_array_iteration.md	35	39	1.20 2.11	-	1.10 1.14	6.13
+2.13	chapter2/13_slice.md	36	40	1.20 2.4 2.11	2.12	-	4.5
+2.14	chapter2/14_slice_as_param.md	37	41	1.14 2.8 2.12 2.13	-	-	-
+2.15	chapter2/15_str.md	38	42	2.7 2.13	1.25 2.14	-	4.11
+3.1	chapter3/01_struct_named_fields.md	39	43	1.13 1.23	2.4 2.6	-	-
+3.2	chapter3/02_tuple_struct_unit_struct.md	40	44	2.4 3.1	-	2.3	-
+3.3	chapter3/03_enum_c_style.md	41	45	1.23	3.1	2.3	-
+3.4	chapter3/04_match_c_style_enum.md	42	46	3.3	1.11	-	-
+3.5	chapter3/05_match_as_expression.md	43	47	1.27 3.4	2.15	-	-
+3.6	chapter3/06_block_expression.md	44	48	1.9 3.5	2.8	1.5	-
+3.7	chapter3/07_enum_tuple_data.md	45	49	2.4 3.3	3.2	-	3.9
+3.8	chapter3/08_enum_struct_data.md	46	50	3.1 3.3 3.7	-	1.25	3.10
+3.9	chapter3/09_match_extract_tuple_variant.md	47	51	3.4 3.7	3.6	1.5	-
+3.10	chapter3/10_match_extract_struct_variant.md	48	52	3.8 3.9	3.6	1.5 1.6	-
+3.11	chapter3/11_field_shorthand.md	49	53	3.1 3.10	-	-	-
+3.12	chapter3/12_tuple_pattern.md	50	54	2.4 3.2 3.4	3.9 3.10	1.5	-
 3.13	chapter3/13_slice_pattern.md	-	-	2.11 2.13 3.4	3.12	2.14	3.15
-3.14	chapter3/14_nested_pattern_matching.md	49	55	3.9 3.12	-	3.11	-
-3.15	chapter3/15_wildcard.md	50	56	3.4 3.12	2.3	3.14	-
-3.16	chapter3/16_dot_dot_ignore.md	51	57	3.11 3.12 3.15	-	3.13	-
+3.14	chapter3/14_nested_pattern_matching.md	51	55	3.9 3.12	-	3.11	-
+3.15	chapter3/15_wildcard.md	52	56	3.4 3.12	2.3	3.14	-
+3.16	chapter3/16_dot_dot_ignore.md	53	57	3.11 3.12 3.15	-	3.13	-
 3.17	chapter3/17_range_pattern.md	-	-	1.20 1.25 3.15	3.16	-	-
 3.18	chapter3/18_multiple_values.md	-	-	3.4 3.15	-	1.26 3.5 3.17	-
 3.19	chapter3/19_at_binding.md	-	-	3.9 3.17	3.14	3.11 3.18	-
 3.20	chapter3/20_match_guard.md	-	58	1.8 3.4 3.11	3.17	-	-
-3.21	chapter3/21_let_destructure_tuple.md	52	59	1.13 3.12 3.15 3.16	1.14	1.27 2.8	5.8
-3.22	chapter3/22_let_destructure_struct.md	53	60	3.2 3.11 3.16 3.21	-	1.5	-
-3.23	chapter3/23_for_destructure.md	54	61	2.12 3.21 3.22	-	-	-
-3.24	chapter3/24_function_param_destructure.md	55	62	2.7 3.8 3.21 3.22	3.23	1.11 1.12 2.8 3.13	-
-3.25	chapter3/25_if_let.md	56	63	1.10 3.9 3.15	3.24	2.8 2.12 3.20	-
-3.26	chapter3/26_while_let.md	57	64	1.19 2.8 3.25	1.14	-	-
+3.21	chapter3/21_let_destructure_tuple.md	54	59	1.13 3.12 3.15 3.16	1.14	1.27 2.8	5.8
+3.22	chapter3/22_let_destructure_struct.md	55	60	3.2 3.11 3.16 3.21	-	1.5	-
+3.23	chapter3/23_for_destructure.md	56	61	2.12 3.21 3.22	-	-	-
+3.24	chapter3/24_function_param_destructure.md	57	62	2.7 3.8 3.21 3.22	3.23	1.11 1.12 2.8 3.13	-
+3.25	chapter3/25_if_let.md	58	63	1.10 3.9 3.15	3.24	2.8 2.12 3.20	-
+3.26	chapter3/26_while_let.md	59	64	1.19 2.8 3.25	1.14	-	-
 3.27	chapter3/27_let_else.md	-	65	1.9 2.9 3.25	3.24	1.18 1.22 2.12	-
-3.28	chapter3/28_associated_function.md	58	66	2.8 3.1 3.3 3.11	-	3.5 3.15	-
-3.29	chapter3/29_method.md	59	67	2.7 3.28	1.5	1.12 3.5	-
-3.30	chapter3/30_capital_self.md	60	68	3.28 3.29	-	3.5	-
-4.1	chapter4/01_ownership.md	61	69	-	1.3	-	4.3 5.22
-4.2	chapter4/02_trait.md	62	70	2.5 3.1 3.29	-	3.2	-
-4.3	chapter4/03_move_and_clone.md	63	71	2.7 3.1 4.1 4.2	-	-	-
-4.4	chapter4/04_copy.md	64	72	2.4 2.11 4.2 4.3	1.24 1.25	2.8	-
-4.5	chapter4/05_borrowing.md	65	73	2.7 4.3 4.4	2.13	2.14 2.15	-
-4.6	chapter4/06_mutable_borrowing.md	66	74	1.13 1.14 4.5	3.1	-	-
-4.7	chapter4/07_borrowing_rules.md	67	75	1.9 4.3 4.4 4.5 4.6	4.1	2.8 2.13	-
-4.8	chapter4/08_ref_self.md	68	76	3.29 3.30 4.3 4.5 4.6	4.7	-	-
-4.9	chapter4/09_stack_and_heap.md	69	77	2.6 4.1 4.3 4.4	1.9 2.11	-	-
-4.10	chapter4/10_string.md	70	78	1.13 2.15 3.28 4.3 4.5 4.9	4.8	1.5	-
-4.11	chapter4/11_string_vs_str.md	71	79	2.15 4.5 4.10	4.8	1.14 1.20 1.25	5.23
-4.12	chapter4/12_vec.md	72	80	1.13 2.11 2.12 3.28 4.5	4.8 4.9	1.14	5.1
-4.13	chapter4/13_vec_and_ownership.md	73	81	2.14 4.3 4.5 4.11 4.12	4.7	1.10 1.21	5.1
-5.1	chapter5/01_generic_function.md	74	82	2.8 4.12	2.3	2.4 2.5	-
-5.2	chapter5/02_generic_struct.md	75	83	3.1 5.1	-	4.2	-
-5.3	chapter5/03_generic_enum.md	76	84	3.7 3.9 5.1	5.2	4.2	-
-5.4	chapter5/04_turbofish.md	77	85	1.16 5.1	5.2	3.28	-
-5.5	chapter5/05_placeholder_type.md	78	86	5.4	2.3	2.2	-
+3.28	chapter3/28_associated_function.md	60	66	2.8 3.1 3.3 3.11	-	3.5 3.15	-
+3.29	chapter3/29_method.md	61	67	2.7 3.28	1.5	1.12 3.5	-
+3.30	chapter3/30_capital_self.md	62	68	3.28 3.29	-	3.5	-
+4.1	chapter4/01_ownership.md	63	69	-	1.3	-	4.3 5.22
+4.2	chapter4/02_trait.md	64	70	2.5 3.1 3.29	-	3.2	-
+4.3	chapter4/03_move_and_clone.md	65	71	2.7 3.1 4.1 4.2	-	-	-
+4.4	chapter4/04_copy.md	66	72	2.4 2.11 4.2 4.3	1.24 1.25	2.8	-
+4.5	chapter4/05_borrowing.md	67	73	2.7 4.3 4.4	2.13	2.14 2.15	-
+4.6	chapter4/06_mutable_borrowing.md	68	74	1.13 1.14 4.5	3.1	-	-
+4.7	chapter4/07_borrowing_rules.md	69	75	1.9 4.3 4.4 4.5 4.6	4.1	2.8 2.13	-
+4.8	chapter4/08_ref_self.md	70	76	3.29 3.30 4.3 4.5 4.6	4.7	-	-
+4.9	chapter4/09_stack_and_heap.md	71	77	2.6 4.1 4.3 4.4	1.9 2.11	-	-
+4.10	chapter4/10_string.md	72	78	1.13 2.15 3.28 4.3 4.5 4.9	4.8	1.5	-
+4.11	chapter4/11_string_vs_str.md	73	79	2.15 4.5 4.10	4.8	1.14 1.20 1.25	5.23
+4.12	chapter4/12_vec.md	74	80	1.13 2.11 2.12 3.28 4.5	4.8 4.9	1.14	5.1
+4.13	chapter4/13_vec_and_ownership.md	75	81	2.14 4.3 4.5 4.11 4.12	4.7	1.10 1.21	5.1
+5.1	chapter5/01_generic_function.md	76	82	2.8 4.12	2.3	2.4 2.5	-
+5.2	chapter5/02_generic_struct.md	77	83	3.1 5.1	-	4.2	-
+5.3	chapter5/03_generic_enum.md	78	84	3.7 3.9 5.1	5.2	4.2	-
+5.4	chapter5/04_turbofish.md	79	85	1.16 5.1	5.2	3.28	-
+5.5	chapter5/05_placeholder_type.md	80	86	5.4	2.3	2.2	-
 5.6	chapter5/06_type_alias.md	-	87	2.4 5.1	-	4.10 4.12	-
-5.7	chapter5/07_generic_impl.md	79	88	3.28 4.2 4.8 5.2	3.29	3.11	-
-5.8	chapter5/08_option.md	80	89	3.9 5.3	4.5	2.9 2.14 4.13	-
-5.9	chapter5/09_option_methods.md	81	90	3.25 5.8	3.14	2.14 4.5	-
-5.10	chapter5/10_result.md	82	91	3.9 4.10 5.3 5.8	5.4 5.9	5.5	-
-5.11	chapter5/11_question_mark.md	83	92	2.9 3.5 5.8 5.10	5.4	2.14 3.14 4.5	-
-5.12	chapter5/12_trait_default_impl.md	84	93	4.2 4.8 4.10	4.3	4.11	-
-5.13	chapter5/13_trait_bound.md	85	94	4.2 4.3 5.1 5.7	4.5	2.4	-
-5.14	chapter5/14_use.md	86	95	1.9 2.8	4.2 4.12 5.8 5.10	-	-
-5.15	chapter5/15_display.md	87	96	2.5 4.8 5.13 5.14	5.6 5.10	1.24	-
-5.16	chapter5/16_multiple_bounds_where.md	88	97	5.13 5.15	5.7	2.4	-
-5.17	chapter5/17_impl_trait.md	89	98	5.13 5.15	5.16	4.11	-
-5.18	chapter5/18_multi_param_trait.md	90	99	4.2 4.8 5.1	5.7	2.4 5.15	-
+5.7	chapter5/07_generic_impl.md	81	88	3.28 4.2 4.8 5.2	3.29	3.11	-
+5.8	chapter5/08_option.md	82	89	3.9 5.3	4.5	2.9 2.14 4.13	-
+5.9	chapter5/09_option_methods.md	83	90	3.25 5.8	3.14	2.14 4.5	-
+5.10	chapter5/10_result.md	84	91	3.9 4.10 5.3 5.8	5.4 5.9	5.5	-
+5.11	chapter5/11_question_mark.md	85	92	2.9 3.5 5.8 5.10	5.4	2.14 3.14 4.5	-
+5.12	chapter5/12_trait_default_impl.md	86	93	4.2 4.8 4.10	4.3	4.11	-
+5.13	chapter5/13_trait_bound.md	87	94	4.2 4.3 5.1 5.7	4.5	2.4	-
+5.14	chapter5/14_use.md	88	95	1.9 2.8	4.2 4.12 5.8 5.10	-	-
+5.15	chapter5/15_display.md	89	96	2.5 4.8 5.13 5.14	5.6 5.10	1.24	-
+5.16	chapter5/16_multiple_bounds_where.md	90	97	5.13 5.15	5.7	2.4	-
+5.17	chapter5/17_impl_trait.md	91	98	5.13 5.15	5.16	4.11	-
+5.18	chapter5/18_multi_param_trait.md	92	99	4.2 4.8 5.1	5.7	2.4 5.15	-
 5.19	chapter5/19_from_into.md	-	100	3.30 5.10 5.18	4.10	1.24 5.15	-
 5.20	chapter5/20_drop.md	-	101	1.9 4.2 4.3 4.8	4.4	4.10	-
 5.21	chapter5/21_box.md	-	102	3.7 4.3 4.9 5.1	5.20	2.2 2.10 3.9 4.5	-
@@ -109,35 +109,35 @@ id	source	A	C	requires	recommends	example_requires	preview
 5.23	chapter5/23_deref.md	-	104	4.4 4.7 4.8 5.21 5.22	4.11	4.12	5.32
 5.24	chapter5/24_cell.md	-	-	4.4 4.7 4.8 5.14	5.1	3.11 5.22	-
 5.25	chapter5/25_refcell.md	-	-	1.9 4.7 5.22 5.24	5.20 5.23	4.12	-
-5.26	chapter5/26_lifetime_basics.md	91	105	1.9 4.7 4.11 5.1	2.8	2.13	5.27
-5.27	chapter5/27_lifetime_elision.md	92	106	4.8 5.26	-	2.13 3.11	-
-5.28	chapter5/28_lifetime_types.md	93	107	3.7 5.7 5.26 5.27	5.5	5.15	-
+5.26	chapter5/26_lifetime_basics.md	93	105	1.9 4.7 4.11 5.1	2.8	2.13	5.27
+5.27	chapter5/27_lifetime_elision.md	94	106	4.8 5.26	-	2.13 3.11	-
+5.28	chapter5/28_lifetime_types.md	95	107	3.7 5.7 5.26 5.27	5.5	5.15	-
 5.29	chapter5/29_lifetime_bound.md	-	108	5.7 5.28	5.13	-	-
-5.30	chapter5/30_supertrait.md	94	109	4.4 5.12 5.15	5.13	4.11 4.12 5.23	-
+5.30	chapter5/30_supertrait.md	96	109	4.4 5.12 5.15	5.13	4.11 4.12 5.23	-
 5.31	chapter5/31_common_derive_traits.md	-	110	1.7 4.2 5.30	1.24 5.16	4.13	-
-5.32	chapter5/32_associated_type.md	95	111	3.30 5.8 5.13 5.18	5.15	5.16 5.23 5.30	-
+5.32	chapter5/32_associated_type.md	97	111	3.30 5.8 5.13 5.18	5.15	5.16 5.23 5.30	-
 5.33	chapter5/33_cow.md	-	-	4.11 5.16 5.23 5.29 5.32	5.19	3.9	-
-6.1	chapter6/01_function_pointer.md	96	112	1.9 2.8	-	1.27 4.13 5.1	-
-6.2	chapter6/02_closure_basics.md	97	113	3.6 4.3 4.5 4.12 5.10 6.1	4.7	1.14 5.15	6.5 6.7
-6.3	chapter6/03_manual_closure.md	98	114	4.8 5.28 6.2	4.7	1.21 2.9	-
-6.4	chapter6/04_closure_inference.md	99	115	4.3 4.8 6.3	6.1	5.28	-
-6.5	chapter6/05_fn_traits.md	100	116	5.17 5.30 6.1 6.4	5.13	4.10	-
+6.1	chapter6/01_function_pointer.md	98	112	1.9 2.8	-	1.27 4.13 5.1	-
+6.2	chapter6/02_closure_basics.md	99	113	3.6 4.3 4.5 4.12 5.10 6.1	4.7	1.14 5.15	6.5 6.7
+6.3	chapter6/03_manual_closure.md	100	114	4.8 5.28 6.2	4.7	1.21 2.9	-
+6.4	chapter6/04_closure_inference.md	101	115	4.3 4.8 6.3	6.1	5.28	-
+6.5	chapter6/05_fn_traits.md	102	116	5.17 5.30 6.1 6.4	5.13	4.10	-
 6.6	chapter6/06_move_closure.md	-	117	4.4 4.7 5.17 6.5	5.26	5.16 5.29	-
-6.7	chapter6/07_option_result_closure_methods.md	101	118	5.9 5.10 6.2	5.4	2.14 6.5	-
-6.8	chapter6/08_iterator_trait.md	102	119	4.8 5.8 5.12 5.32	4.13	1.24 6.2 6.6	6.15
-6.9	chapter6/09_for_loop_rewrite.md	103	120	1.20 3.26 6.8	4.13 5.32	1.21	-
-6.10	chapter6/10_into_iter_iter_mut_iter.md	104	121	4.6 4.13 6.9	4.7	1.21 5.7 5.26	-
-6.11	chapter6/11_collect.md	105	122	1.25 5.4 5.8 6.9	6.10	-	6.15
-6.12	chapter6/12_aggregation.md	106	123	5.8 6.2 6.9	6.11	3.21 3.24 5.15 6.5	-
-6.13	chapter6/13_combine_and_slice.md	107	124	3.23 5.8 6.10 6.11	5.9	3.24 5.5 6.2 6.12	6.14
-6.14	chapter6/14_transform_and_filter.md	108	125	4.3 4.4 6.2 6.10 6.11 6.13	6.7	3.24 4.11 5.10 6.12	6.15
-6.15	chapter6/15_lazy_evaluation.md	109	126	5.11 6.5 6.8 6.13 6.14	6.11	6.6 6.12	-
-7.1	chapter7/01_cargo_and_crates_io.md	110	127	1.2	4.2	1.20 1.24 5.14	8.14
-7.2	chapter7/02_mod.md	111	128	2.8	5.14	1.20 3.28 4.8	7.4
-7.3	chapter7/03_file_mod.md	112	129	1.2 7.2	7.1	1.20 5.14	-
-7.4	chapter7/04_pub.md	113	130	3.1 3.2 3.3 4.2 4.8 5.14 7.2 7.3	3.28	5.26	-
-7.5	chapter7/05_use.md	114	131	1.9 5.14 7.1 7.2 7.3	2.2 7.4	3.4 5.10 5.26	11.2 11.3 11.9
-7.6	chapter7/06_cargo_test.md	115	132	1.7 2.8 7.1 7.4 7.5	4.12	1.27 5.25	10.10
+6.7	chapter6/07_option_result_closure_methods.md	103	118	5.9 5.10 6.2	5.4	2.14 6.5	-
+6.8	chapter6/08_iterator_trait.md	104	119	4.8 5.8 5.12 5.32	4.13	1.24 6.2 6.6	6.15
+6.9	chapter6/09_for_loop_rewrite.md	105	120	1.20 3.26 6.8	4.13 5.32	1.21	-
+6.10	chapter6/10_into_iter_iter_mut_iter.md	106	121	4.6 4.13 6.9	4.7	1.21 5.7 5.26	-
+6.11	chapter6/11_collect.md	107	122	1.25 5.4 5.8 6.9	6.10	-	6.15
+6.12	chapter6/12_aggregation.md	108	123	5.8 6.2 6.9	6.11	3.21 3.24 5.15 6.5	-
+6.13	chapter6/13_combine_and_slice.md	109	124	3.23 5.8 6.10 6.11	5.9	3.24 5.5 6.2 6.12	6.14
+6.14	chapter6/14_transform_and_filter.md	110	125	4.3 4.4 6.2 6.10 6.11 6.13	6.7	3.24 4.11 5.10 6.12	6.15
+6.15	chapter6/15_lazy_evaluation.md	111	126	5.11 6.5 6.8 6.13 6.14	6.11	6.6 6.12	-
+7.1	chapter7/01_cargo_and_crates_io.md	112	127	1.2	4.2	1.20 1.24 5.14	8.14
+7.2	chapter7/02_mod.md	113	128	2.8	5.14	1.20 3.28 4.8	7.4
+7.3	chapter7/03_file_mod.md	114	129	1.2 7.2	7.1	1.20 5.14	-
+7.4	chapter7/04_pub.md	115	130	3.1 3.2 3.3 4.2 4.8 5.14 7.2 7.3	3.28	5.26	-
+7.5	chapter7/05_use.md	116	131	1.9 5.14 7.1 7.2 7.3	2.2 7.4	3.4 5.10 5.26	11.2 11.3 11.9
+7.6	chapter7/06_cargo_test.md	117	132	1.7 2.8 7.1 7.4 7.5	4.12	1.27 5.25	10.10
 7.7	chapter7/07_pub_use.md	-	133	7.3 7.4 7.5	7.1	3.28 4.8	-
 7.8	chapter7/08_orphan_rule.md	-	134	3.2 4.2 5.15 7.3 7.4	7.5	5.19 6.11 6.12 6.14	-
 7.9	chapter7/09_doc_comments.md	-	135	1.4 7.3 7.5 7.6	7.4	1.19 3.9 4.8	-
