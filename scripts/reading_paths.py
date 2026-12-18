@@ -6,6 +6,7 @@ import argparse
 import csv
 import json
 import re
+from itertools import groupby
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -96,11 +97,48 @@ def curriculum():
     return lessons, routes, tips
 
 
+def reading_order(route, ids):
+    """Include each selected chapter's README once, even when C returns to chapter 11."""
+    seen = set()
+    for k in ids:
+        ch = k.split(".")[0]
+        if ch not in seen:
+            yield "intro-" + ch
+            seen.add(ch)
+        if route == "C" and k == "12.21":
+            yield "async-bridge"
+        yield k
+
+
 def localized(lang, lessons, routes, tips):
     src = ROOT / lang / "src"
     summary = (src / "SUMMARY.md").read_text(encoding="utf-8")
-    files = re.findall(r"\]\(((?:chapter|appendix)\d+/(?!README\.md)[^)\n]+\.md)\)", summary)
-    require(files == [v["source"] for v in lessons.values()], f"{lang}: lesson list differs from SUMMARY")
+    order = {r: list(reading_order(r, ids)) for r, ids in routes.items()}
+    introductions = {}
+    for k, item in lessons.items():
+        ch = k.split(".")[0]
+        key = "intro-" + ch
+        if key in introductions:
+            continue
+        intro = Path(item["source"]).with_name("README.md")
+        heading = (src / intro).read_text(encoding="utf-8").splitlines()[0]
+        require(heading.startswith("# "), f"Missing introduction title {intro}")
+        title = heading[2:].replace("`", "").strip()
+        label = title if intro.parent.name.startswith("appendix") else (
+            f"第 {ch} 章" if lang == "zh-TW" else f"Chapter {ch}")
+        introductions[key] = dict(title=title, source=intro.as_posix(), href=intro.with_name("index.html").as_posix(),
+                                  label=label + ("導言" if lang == "zh-TW" else " introduction"))
+    files = re.findall(r"\]\(((?:chapter|appendix)\d+/[^)\n]+\.md)\)", summary)
+    sources = {**lessons, **introductions}
+    require(files == [sources[k]["source"] for k in order["B"]],
+            f"{lang}: chapter introductions or lessons differ from SUMMARY")
+    for route, steps in order.items():
+        first = {}
+        for k in routes[route]:
+            first.setdefault("intro-" + k.split(".")[0], k)
+        pairs = set(zip(steps, steps[1:]))
+        require([k for k in steps if k in introductions] == list(first) and first.items() <= pairs,
+                f"{lang}: missing, repeated or misplaced introduction on {route}")
     require(summary.count("](reading-paths.md)") == 1, f"{lang}: missing path picker")
     notes = json.loads((DATA / f"notes.{lang}.json").read_text(encoding="utf-8"))
     expected = {"preview": {k for k, v in lessons.items() if v["preview"]},
@@ -118,14 +156,8 @@ def localized(lang, lessons, routes, tips):
                           alias=public_alias(href), **{kind: item[kind] for kind in EDGES})
     for key in ("href", "alias"):
         require(len({row[key] for row in catalog.values()}) == len(catalog), f"Duplicate {key}")
-    chapters = {}
-    for k, item in lessons.items():
-        ch = k.split(".")[0]
-        if ch not in chapters:
-            intro = (src / item["source"]).with_name("README.md")
-            chapters[ch] = intro.read_text(encoding="utf-8").splitlines()[0][2:].replace("`", "")
     return dict(names=NAMES[lang], routes=routes, lessons=catalog, notes=notes,
-                tipPaths=tips, chapters=chapters)
+                tipPaths=tips, introductions=introductions, order=order)
 
 
 def compact(ids):
@@ -147,21 +179,27 @@ def tutor_index(lang, book):
         "# " + tr("閱讀路線與逐集先修", "Reading paths and lesson prerequisites"), "",
         tr("依 GUIDE.md 和讀者實際回報的進度使用本表。路線是建議順序。只有已確認完成的集數才算已讀。8.x 與 13.x 分別為附錄一、二。集號中的點分隔章與集，1.10 和 1.1 是不同集。",
            "Use GUIDE.md and the reader’s reported progress. These paths suggest an order. Count only confirmed completions. 8.x and 13.x denote Appendices 1 and 2. IDs are chapter and episode pairs, so 1.10 and 1.1 are distinct."), "",
+        tr("每章及附錄都先讀該章的 README.md，再讀下列集數。導言獨立記錄，不占步數。回到同一章時，已讀過的導言不必重讀。",
+           "Start each chapter and appendix with its README.md. Track introductions separately from numbered steps. When a path returns to a chapter, readers who have already read its introduction can continue where they left off."), "",
     ]
     for r, name in book["names"].items():
         ids = book["routes"][r]
         lines.extend([f"## {r} · {name} ({len(ids)})", ""])
         if r == "A":
-            lines.extend([tr("需要安裝工具時先加讀 1.1。", "Add 1.1 first if the reader needs to install Rust."), ""])
-        # Group only adjacent steps in a chapter. Chapter 11 is visited twice on C.
+            lines.extend([tr("需要安裝工具時，在第 1 章導言之後、1.2 之前加讀 1.1。",
+                             "If Rust needs installing, add 1.1 after the Chapter 1 introduction and before 1.2."), ""])
         start = 0
-        for i, k in enumerate(ids, 1):
-            if i == len(ids) or number(k)[0] != number(ids[i])[0] or (r == "C" and k == "12.6"):
-                lines.append(f"- {start+1}–{i} → {compact(ids[start:i])}")
-                if r == "C" and k == "12.6":
-                    lines.append("- **" + tr("插讀 ASYNC-BRIDGE.md，完成後接 12.21。銜接說明不占集數。",
-                                             "Read ASYNC-BRIDGE.md before 12.21. This guide has no episode number.") + "**")
-                start = i
+        for key, group in groupby(book["order"][r], key=lambda k: k.split(".")[0]):
+            if key in book["introductions"]:
+                intro = book["introductions"][key]
+                lines.append(f"- [{intro['label']}]({intro['source']})")
+            elif key == "async-bridge":
+                lines.append("- **" + tr("插讀 ASYNC-BRIDGE.md，完成後接 12.21。銜接說明不占集數。",
+                                         "Read ASYNC-BRIDGE.md before 12.21. This guide has no episode number.") + "**")
+            else:
+                block = list(group)
+                lines.append(f"- {start+1}–{start+len(block)} → {compact(block)}")
+                start += len(block)
         lines.append("")
     lines.extend(["## " + tr("實務線的銜接範圍", "Path C bridge limits"), "",
         tr("確認讀完 12.6 和銜接說明後，僅下列場合可使用對應概念。左邊是正在讀的集數，右邊是尚未讀過的來源。12.7～12.20 仍須依實際進度判斷。",
@@ -191,16 +229,21 @@ def check_site(site, lang, book, data):
     hub = (base / "reading-paths.html").read_text(encoding="utf-8")
     require('id="path-controls"' in hub and 'id="async-bridge"' in hub and
             "{{#include" not in hub and "JoinHandle" in hub, f"{lang}: incomplete bridge or path page")
+    first_intro = book["introductions"]["intro-1"]["href"]
+    require(f'href="{first_intro}"' in hub and "/README.html" not in hub,
+            f"{lang}: check the link to the first introduction without JavaScript")
     assets = re.findall(r'(?:src|href)="(theme/(?:paths-data|reading-paths)[^"]*\.(?:css|js))"', hub)
     require(len(assets) == 3 and all((base / a).is_file() for a in assets), f"{lang}: missing path assets")
     require("paths-data" in assets[1] and "reading-paths" in assets[2], f"{lang}: wrong script order")
     require((base / assets[1]).read_text(encoding="utf-8") == data, f"{lang}: stale website data")
-    for item in book["lessons"].values():
-        html = (base / item["alias"]).read_text(encoding="utf-8")
-        require(all("../" + a in html for a in assets), f"{lang}: missing navigation in {item['alias']}")
+    for item in [*book["lessons"].values(), *book["introductions"].values()]:
+        page = item.get("alias", item["href"])
+        html = (base / page).read_text(encoding="utf-8")
+        require(all("../" + a in html for a in assets), f"{lang}: missing navigation in {page}")
     with ZipFile(base / "rust-book-src.zip") as archive:
+        intros = [v["source"] for v in book["introductions"].values()]
         for file in ("GUIDE.md", "META.md", "PATHS.md", "ASYNC-BRIDGE.md", "PROGRESS-PART1.md",
-                     "PROGRESS-PART2.md", "EXERCISES.md", "SUMMARY.md"):
+                     "PROGRESS-PART2.md", "EXERCISES.md", "SUMMARY.md", *intros):
             require(archive.read(file) == (ROOT / lang / "src" / file).read_bytes(),
                     f"{lang}: missing or stale tutor file {file}")
 

@@ -4,15 +4,16 @@
     const book = window.rustPaths;
     const main = document.querySelector("#mdbook-content main");
     if (!book || !main) return;
-    const { lessons, routes, notes, names, chapters, tipPaths } = book;
+    const { lessons, routes, notes, names, introductions, order, tipPaths } = book;
     const zh = document.documentElement.lang === "zh-TW";
     const t = (chinese, english) => zh ? chinese : english;
     const root = new URL(path_to_root || "./", location.href);
-    const page = location.pathname.slice(root.pathname.length);
+    const page = location.pathname.slice(root.pathname.length).replace(/\/$/, "/index.html");
     const picker = document.getElementById("path-picker");
     const bridge = document.getElementById("async-bridge");
     const BRIDGE = "async-bridge";
-    const current = routes.B.find(id => [lessons[id].href, lessons[id].alias].includes(page));
+    const current = order.B.find(id => introductions[id]?.href === page ||
+        lessons[id]?.href === page || lessons[id]?.alias === page);
     const hub = "reading-paths.html";
     const pathLabel = t("閱讀路線", "Reading paths");
     // Use the sidebar's URL convention both before and after normalization for deployment.
@@ -54,7 +55,11 @@
         l.append(input);
         return l;
     }
-    const title = id => id === BRIDGE ? t("非同步銜接說明", "Async bridge guide") : id + " " + lessons[id].title;
+    function title(id) {
+        if (id === BRIDGE) return t("非同步銜接說明", "Async bridge guide");
+        if (introductions[id]) return introductions[id].label;
+        return id + " " + lessons[id].title;
+    }
     const storageKey = "learning-rust.paths.v1:" + root.pathname.replace(/(?:zh-TW|en)\/$/, "");
     let path = "B";
     let done = new Set();
@@ -69,7 +74,7 @@
         }
         path = Object.hasOwn(routes, saved?.path) ? saved.path : "B";
         const valid = Array.isArray(saved?.done) ? saved.done : [];
-        done = new Set(valid.filter(id => id === BRIDGE || Object.hasOwn(lessons, id)));
+        done = new Set(valid.filter(id => id === BRIDGE || Object.hasOwn(lessons, id) || Object.hasOwn(introductions, id)));
         readOn = Object.fromEntries([...done].filter(id => ["A", "C"].includes(saved?.readOn?.[id]))
             .map(id => [id, saved.readOn[id]]));
     }
@@ -98,6 +103,7 @@
     }
     function href(id) {
         if (id === BRIDGE) return url(hub + "#async-bridge");
+        if (introductions[id]) return url(introductions[id].href);
         const v = lessons[id];
         return url(v ? (published ? v.alias : v.href) : hub);
     }
@@ -108,11 +114,7 @@
         a.hreflang = a.lang = zh ? "en" : "zh-TW";
         return a;
     }
-    function sequence() {
-        const steps = routes[path].slice();
-        if (path === "C") steps.splice(steps.indexOf("12.21"), 0, BRIDGE);
-        return steps;
-    }
+    const firstUnread = () => order[path].find(id => !done.has(id));
     const arrows = [...document.querySelectorAll(".nav-chapters, .mobile-nav-chapters")]
         .map(a => ({ a, href: a.href, title: a.title, label: a.getAttribute("aria-label") }));
     function setArrow(direction, address, label) {
@@ -145,6 +147,7 @@
     }
     function promptText(id) {
         const here = id ? title(id) : pathLabel;
+        const readIntros = Object.keys(introductions).filter(k => done.has(k)).map(title);
         const status = done.has(BRIDGE) ? t("已讀", "read") : t("未勾選", "not marked as read");
         const partial = ["A", "C"].flatMap(r => {
             const list = routes[r].filter(k => readOn[k] === r);
@@ -154,6 +157,7 @@
             t("請先閱讀壓縮檔的 GUIDE.md 和 PATHS.md，再依我的實際進度回答。", "Please read GUIDE.md and PATHS.md in the archive and answer at my actual level."),
             t("閱讀路線 ", "Path ") + path + " · " + names[path],
             t("目前在看 ", "Currently viewing ") + here,
+            t("已讀導言 ", "Introductions marked as read ") + (readIntros.join(zh ? "、" : ", ") || t("尚未勾選", "None marked yet")),
             t("已勾選的原書集號 ", "Lessons marked as read ") + ranges(),
             ...partial,
             t("非同步銜接說明 ", "Async bridge guide ") + status,
@@ -190,7 +194,7 @@
         panel.append(instructions, field, copy, result);
         return panel;
     }
-    // Opening a page never marks a lesson complete. A bridge has its own independent checkbox.
+    // Introductions and the bridge have their own checkboxes, separate from lesson counts.
     function update() {
         for (const input of document.querySelectorAll(".rp input[data-read]")) {
             input.checked = done.has(input.dataset.read);
@@ -200,7 +204,7 @@
         }
         for (const node of document.querySelectorAll(".rp-status")) node.textContent = "";
         for (const group of document.querySelectorAll(".rp-group")) {
-            const inputs = [...group.querySelectorAll("input[data-read]")].filter(x => x.dataset.read !== BRIDGE);
+            const inputs = [...group.querySelectorAll("input[data-read]")].filter(x => lessons[x.dataset.read]);
             group.querySelector(".rp-count").textContent = inputs.filter(x => x.checked).length + " / " + inputs.length;
         }
         for (const node of document.querySelectorAll("[data-rp-ref]")) {
@@ -208,27 +212,30 @@
             node.classList.toggle("rp-read", read);
             node.title = title(node.dataset.rpRef) + (read ? t(" · 已讀", " · Read") : "");
         }
-        const first = sequence().find(id => !done.has(id));
         if (picker && bridge.hidden) {
+            const first = firstUnread();
             const n = routes[path].filter(id => done.has(id)).length;
             const total = routes[path].length;
+            const intros = order[path].filter(id => introductions[id]);
+            const read = intros.filter(id => done.has(id)).length;
             const bar = document.getElementById("rp-meter");
             bar.max = total;
             bar.value = n;
             document.getElementById("rp-progress").textContent =
                 t("已讀 ", "Read ") + n + " / " + total + t(" 集", " lessons") +
+                t(" · 導言 ", " · Introductions ") + read + " / " + intros.length +
                 (path === "C" ? (done.has(BRIDGE) ? t(" · 已讀銜接說明", " · Guide read") : t(" · 銜接說明未勾選", " · Guide unchecked")) : "");
             const next = document.getElementById("rp-continue");
             next.hidden = !first;
-            next.textContent = first ? (n || first === BRIDGE ? t("接著讀 ", "Continue ") : t("開始閱讀 ", "Start ")) +
-                (first === BRIDGE ? title(first) : first) + " →" : "";
+            next.textContent = first ? (n || read ? t("接著讀 ", "Continue ") : t("開始閱讀 ", "Start ")) +
+                (lessons[first] ? first : title(first)) + " →" : "";
             next.href = href(first);
             document.getElementById("rp-complete").hidden = !!first;
             setArrow("next", first ? href(first) : url("afterword.html"), first ? title(first) : t("後記", "Afterword"));
         }
         for (const node of document.querySelectorAll(".rp-save")) {
             node.textContent = persistent
-                ? t("勾選已讀即可記錄進度。同一瀏覽器的中英文版共用，切換路線會保留勾選。", "Check off lessons as you read. This browser shares your progress across paths and both languages.")
+                ? t("勾選已讀即可記錄進度。同一瀏覽器的中英文版共用，切換路線會保留勾選。", "Check off what you’ve read. This browser shares your progress across paths and both languages.")
                 : t("瀏覽器無法儲存進度，離開本頁前可複製給助教。", "Storage is unavailable. Copy your progress before leaving this page.");
         }
     }
@@ -238,20 +245,23 @@
         C: t("先做命令列工具，再學多執行緒與 Tokio。另讀一份銜接說明。", "Build a CLI, then explore threads and Tokio. Includes one extra bridge guide."),
     };
     function row(id, step) {
-        const item = el("li", id === BRIDGE ? "rp-bridge" : "");
+        const item = el("li", id === BRIDGE ? "rp-bridge" : introductions[id] ? "rp-introduction" : "");
         const text = title(id);
         const name = link(text, href(id));
-        const ordinal = el("span", "rp-ordinal", id === BRIDGE ? "+" : String(step));
+        const ordinal = el("span", "rp-ordinal", step ? String(step) : id === BRIDGE ? "+" : "");
         item.append(check(t("已讀 ", "Read ") + text, id), ordinal, name);
         return item;
     }
     function groups() {
         const list = el("div", "rp-groups");
-        const first = sequence().find(k => !done.has(k));
+        const first = firstUnread();
         let section, entries, chapter;
         let step = 0;
-        for (const k of sequence()) {
-            const n = k.split(".")[0];
+        const steps = order[path];
+        for (const [i, k] of steps.entries()) {
+            // An introduction belongs to the group of the lesson that follows it.
+            const lesson = introductions[k] ? steps[i + 1] : k;
+            const n = lesson.split(".")[0];
             if (k !== BRIDGE && (chapter !== n || (path === "C" && k === "12.21"))) {
                 chapter = n;
                 const split = path === "C" && (n === "11" || n === "12");
@@ -260,7 +270,7 @@
                     "11.10": t("錯誤處理", "Error handling"),
                     "12.1": t("非同步入門", "Async basics"),
                     "12.21": t("Tokio 實務", "Tokio in practice"),
-                }[k] : chapters[n];
+                }[lesson] : introductions["intro-" + n].title;
                 section = disclosure(n + "　" + name, "rp-group");
                 section.querySelector("summary").append(el("span", "rp-count"));
                 entries = el("ol", "rp-rows");
@@ -268,7 +278,7 @@
                 list.append(section);
             }
             if (k === first) section.open = true;
-            entries.append(row(k, k === BRIDGE ? null : ++step));
+            entries.append(row(k, lessons[k] ? ++step : null));
         }
         return list;
     }
@@ -295,7 +305,8 @@
             body.replaceChildren(summary, el("p", "rp-save"));
             if (path === "A") {
                 const setup = el("p", "rp-hint");
-                setup.append(t("還沒有 Rust？先讀 ", "Need Rust? Start with "), link(title("1.1"), href("1.1")), t("。", "."));
+                setup.append(t("還沒有 Rust？讀完", "Need Rust? After the "), link(title("intro-1"), href("intro-1")),
+                    t("後，請加讀 1.1 安裝 Rust。", ", read 1.1 to install Rust."));
                 body.append(setup);
             } else if (path === "C") {
                 const guide = el("p", "rp-hint");
@@ -304,7 +315,7 @@
                 body.append(guide);
             }
             body.append(tutor(), el("h2", "rp-list-title", t("閱讀順序", "Reading order")),
-                el("p", "rp-caption", t("左欄是路線步驟，連結開頭是原書集號。", "The left column counts steps. Each link starts with the lesson number in the book.")), groups());
+                el("p", "rp-caption", t("左欄是路線步驟，集號沿用原書。導言另行勾選，不占步數。", "The left column counts steps. Lessons keep their original numbers. Introductions have their own checkboxes and don’t count as steps.")), groups());
             update();
         }
         for (const key of Object.keys(names)) {
@@ -332,15 +343,15 @@
     }
 
     function lessonTools() {
-        const steps = sequence();
+        const steps = order[path];
         const index = steps.indexOf(current);
         const lesson = lessons[current];
         const top = el("aside", "rp rp-lesson");
         const heading = el("div", "rp-line");
         const position = routes[path].indexOf(current) + 1;
         const label = path + " · " + names[path];
-        const progress = position ? t("第 " + position + " 步", "Step " + position) +
-            " / " + routes[path].length : t("路線外補讀", "Extra reading");
+        const progress = index < 0 ? t("路線外補讀", "Extra reading") :
+            introductions[current]?.label ?? (t("第 " + position + " 步", "Step " + position) + " / " + routes[path].length);
         heading.append(link(label, url(hub)), el("span", "", progress));
         const language = alternate(page);
         if (language) heading.append(language);
@@ -349,6 +360,30 @@
         heading.append(mark);
         top.append(heading);
 
+        if (lesson) lessonNotes(top, lesson);
+        top.append(tutor(current));
+        main.before(top);
+
+        const bottom = el("div", "rp rp-end");
+        const endMark = check(t("已讀 ", "Read ") + title(current), current, "rp-mark");
+        endMark.append(lesson ? t("我讀完這一集了", "I’ve read this lesson") : t("我讀完導言了", "I’ve read this introduction"));
+        bottom.append(endMark);
+        if (path === "A" && current === "intro-1") {
+            const setup = el("p", "rp-hint");
+            setup.append(t("還沒有 Rust？請先加讀 ", "Need Rust? Before 1.2, read "), link(title("1.1"), href("1.1")), t("。", "."));
+            bottom.append(setup);
+        }
+        if (index < 0) {
+            bottom.append(link(t("返回我的路線", "Return to my path") + " →", url(hub)));
+        } else if (path === "B" && index === steps.length - 1) {
+            bottom.append(link(t("後記", "Afterword") + " →", url("afterword.html")));
+        } else {
+            bottom.append(navigation(steps[index - 1], steps[index + 1]));
+        }
+        main.after(bottom);
+    }
+
+    function lessonNotes(top, lesson) {
         const advised = Object.keys(tipPaths).filter(pair => pair.startsWith(current + "/") && tipPaths[pair].includes(path));
         const covered = p => path === "C" && notes.replacement[current + "/" + p];
         if (lesson.requires.some(covered)) {
@@ -364,6 +399,7 @@
             top.append(hint);
         }
         const refs = disclosure(t("本集先修與延伸", "Prerequisites and further reading"), "rp-refs");
+        const intro = "intro-" + current.split(".")[0];
         const categories = {
             requires: t("必要先修", "Required"),
             recommends: t("建議先讀", "Recommended"),
@@ -373,9 +409,9 @@
         for (const [key, name] of Object.entries(categories)) {
             const row = el("div", "rp-ref-line");
             const list = lesson[key].filter(p => key !== "requires" || !covered(p));
-            if (!list.length && key !== "requires") continue;
+            if (key === "requires") list.unshift(intro);
+            if (!list.length) continue;
             row.append(el("strong", "", name));
-            if (!list.length) row.append(t("可直接開始", "No prerequisites"));
             for (const p of list) {
                 const a = link(title(p), href(p));
                 a.dataset.rpRef = p;
@@ -387,26 +423,7 @@
             refs.append(el("p", "", t("銜接說明 · ", "Bridge guide · ") + covered(p)));
         }
         if (notes.preview[current]) refs.append(el("p", "", notes.preview[current]));
-        top.append(refs, tutor(current));
-        main.before(top);
-
-        const bottom = el("div", "rp rp-end");
-        const endMark = check(t("已讀 ", "Read ") + title(current), current, "rp-mark");
-        endMark.append(t("我讀完這一集了", "I’ve read this lesson"));
-        bottom.append(endMark);
-        if (index < 0) {
-            bottom.append(link(t("返回我的路線", "Return to my path") + " →", url(hub)));
-        } else {
-            const prev = steps[index - 1], next = steps[index + 1];
-            if (path === "B") {
-                // Keep the book's chapter introductions and afterword in native navigation.
-                const original = document.querySelector(".nav-chapters.next");
-                bottom.append(link(t("繼續依目錄閱讀", "Continue in book order") + " →", original?.href || url(hub)));
-            } else {
-                bottom.append(navigation(prev, next));
-            }
-        }
-        main.after(bottom);
+        top.append(refs);
     }
 
     function guideView() {

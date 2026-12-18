@@ -3,48 +3,82 @@
 
 Use GUIDE.md and the reader’s reported progress. These paths suggest an order. Count only confirmed completions. 8.x and 13.x denote Appendices 1 and 2. IDs are chapter and episode pairs, so 1.10 and 1.1 are distinct.
 
+Start each chapter and appendix with its README.md. Track introductions separately from numbered steps. When a path returns to a chapter, readers who have already read its introduction can continue where they left off.
+
 ## A · Quick Start (117)
 
-Add 1.1 first if the reader needs to install Rust.
+If Rust needs installing, add 1.1 after the Chapter 1 introduction and before 1.2.
 
+- [Chapter 1 introduction](chapter1/README.md)
 - 1–25 → 1.2–1.21, 1.23–1.27
+- [Chapter 2 introduction](chapter2/README.md)
 - 26–38 → 2.2–2.9, 2.11–2.15
+- [Chapter 3 introduction](chapter3/README.md)
 - 39–62 → 3.1–3.12, 3.14–3.16, 3.21–3.26, 3.28–3.30
+- [Chapter 4 introduction](chapter4/README.md)
 - 63–75 → 4.1–4.13
+- [Chapter 5 introduction](chapter5/README.md)
 - 76–97 → 5.1–5.5, 5.7–5.18, 5.26–5.28, 5.30, 5.32
+- [Chapter 6 introduction](chapter6/README.md)
 - 98–111 → 6.1–6.5, 6.7–6.15
+- [Chapter 7 introduction](chapter7/README.md)
 - 112–117 → 7.1–7.6
 
 ## B · Full Course (242)
 
+- [Chapter 1 introduction](chapter1/README.md)
 - 1–27 → 1.1–1.27
+- [Chapter 2 introduction](chapter2/README.md)
 - 28–42 → 2.1–2.15
+- [Chapter 3 introduction](chapter3/README.md)
 - 43–72 → 3.1–3.30
+- [Chapter 4 introduction](chapter4/README.md)
 - 73–85 → 4.1–4.13
+- [Chapter 5 introduction](chapter5/README.md)
 - 86–118 → 5.1–5.33
+- [Chapter 6 introduction](chapter6/README.md)
 - 119–133 → 6.1–6.15
+- [Chapter 7 introduction](chapter7/README.md)
 - 134–143 → 7.1–7.10
+- [Appendix I introduction](appendix1/README.md)
 - 144–157 → 8.1–8.14
+- [Chapter 9 introduction](chapter9/README.md)
 - 158–170 → 9.1–9.13
+- [Chapter 10 introduction](chapter10/README.md)
 - 171–189 → 10.1–10.19
+- [Chapter 11 introduction](chapter11/README.md)
 - 190–201 → 11.1–11.12
+- [Chapter 12 introduction](chapter12/README.md)
 - 202–235 → 12.1–12.34
+- [Appendix II introduction](appendix2/README.md)
 - 236–242 → 13.1–13.7
 
 ## C · Practical Rust (183)
 
+- [Chapter 1 introduction](chapter1/README.md)
 - 1–27 → 1.1–1.27
+- [Chapter 2 introduction](chapter2/README.md)
 - 28–42 → 2.1–2.15
+- [Chapter 3 introduction](chapter3/README.md)
 - 43–68 → 3.1–3.12, 3.14–3.16, 3.20–3.30
+- [Chapter 4 introduction](chapter4/README.md)
 - 69–81 → 4.1–4.13
+- [Chapter 5 introduction](chapter5/README.md)
 - 82–111 → 5.1–5.23, 5.26–5.32
+- [Chapter 6 introduction](chapter6/README.md)
 - 112–126 → 6.1–6.15
+- [Chapter 7 introduction](chapter7/README.md)
 - 127–136 → 7.1–7.10
+- [Appendix I introduction](appendix1/README.md)
 - 137–143 → 8.1–8.2, 8.5, 8.8–8.9, 8.13–8.14
+- [Chapter 11 introduction](chapter11/README.md)
 - 144–149 → 11.1, 11.3, 11.6–11.9
+- [Chapter 9 introduction](chapter9/README.md)
 - 150–159 → 9.1–9.3, 9.5–9.9, 9.11–9.12
+- [Chapter 10 introduction](chapter10/README.md)
 - 160–161 → 10.1, 10.10
 - 162–163 → 11.10–11.11
+- [Chapter 12 introduction](chapter12/README.md)
 - 164–169 → 12.1–12.6
 - **Read ASYNC-BRIDGE.md before 12.21. This guide has no episode number.**
 - 170–183 → 12.21–12.34

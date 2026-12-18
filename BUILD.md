@@ -115,7 +115,11 @@ The lesson list in `scripts/curriculum/lessons.tsv` uses textual episode IDs.
 Columns A and C give the order on the two shorter paths. B follows the book.
 The final four columns list prerequisites, recommended background,
 example-specific dependencies and concepts explained later. Localized notes
-are in `scripts/curriculum/notes.*.json`. The bridge after 12.6 supplies five
+are in `scripts/curriculum/notes.*.json`. Both the website and the tutor index
+use the same reading order. The generator inserts each selected chapter or
+appendix's `README.md` once, before its first lesson on that path. Introductions
+have separate progress and do not change lesson numbers or step counts.
+The bridge after 12.6 supplies five
 specific concepts on C and never counts as a completed episode.
 
 After a title, path or note changes, regenerate both tutor indexes and check

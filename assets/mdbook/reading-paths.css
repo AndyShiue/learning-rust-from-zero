@@ -139,7 +139,7 @@ body:has(#path-picker:not([hidden])) #mdbook-sidebar .on-this-page { display: no
     min-height: 4rem;
     padding-inline: .4rem;
 }
-.rp-rows li:hover, .rp-bridge { background: var(--rp-tint); }
+.rp-rows li:hover, .rp-bridge, .rp-introduction { background: var(--rp-tint); }
 .rp-rows label { display: grid; place-items: center; cursor: pointer; min-height: 4rem; }
 .rp-rows a { padding: .65rem 0; }
 .rp-rows li:has(:checked) a { color: var(--rp-quiet); }

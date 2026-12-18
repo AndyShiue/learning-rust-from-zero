@@ -4,7 +4,7 @@
 
 提醒讀者在問題會受閱讀進度影響時附上目前進度；純後設問題本身不需要提供進度。進度可以用目錄上的編號（例如「5.8」）或集名來說。
 
-從頭照原目錄（B「完整理解」）閱讀且沒有跳過內容，報集號就夠了。選 A「快速入門」、C「實務應用」或曾經跳讀、換過路線的讀者，即使現在走 B，也請說明實際讀過的內容。可以從[閱讀路線頁](https://andyshiue.github.io/learning-rust-from-zero/zh-TW/reading-paths.html)複製進度，核對已讀集號，再補上略過或另外讀過的段落。想知道下一步讀哪一集，查 `PATHS.md`。走 C 到 12.6 後，記得另外說有沒有讀過[銜接說明](https://andyshiue.github.io/learning-rust-from-zero/zh-TW/reading-paths.html#async-bridge)。
+從頭照原目錄（B「完整理解」）閱讀且沒有跳過內容，報集號就夠了。正在讀導言時，直接說「我在讀第 4 章導言」即可。選 A「快速入門」、C「實務應用」或曾經跳讀、換過路線的讀者，即使現在走 B，也請說明實際讀過的內容。可以從[閱讀路線頁](https://andyshiue.github.io/learning-rust-from-zero/zh-TW/reading-paths.html)複製進度，核對已讀的導言與集號，再補上略過或另外讀過的段落。想知道接下來讀什麼，查 `PATHS.md`。首次進入各章和所選附錄都要先讀導言。走 C 到 12.6 後，記得另外說有沒有讀過[銜接說明](https://andyshiue.github.io/learning-rust-from-zero/zh-TW/reading-paths.html#async-bridge)。
 
 讀者要在新對話中提問時，提醒他先上傳 `rust-book-src.zip`。可提供以下範本，讓他選一個直接貼上：
 
