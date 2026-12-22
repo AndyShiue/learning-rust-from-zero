@@ -48,7 +48,7 @@ async fn demo() {
 }
 
 fn main() {
-    assert_unpin(demo()); // compile error: demo()'s Future is not Unpin
+    assert_unpin(demo()); // Compile error: demo()'s Future is not Unpin
 }
 ```
 
@@ -90,14 +90,14 @@ Last episode said `Pin`'s guarantee rests on two things:
 Now set `Pin::new` and `get_mut` side by side, and you'll see they each relax one of those restrictions — and both demand **the same condition**: `Unpin`:
 
 ```rust,ignore
-// method one: create a Pin from an existing pointer
-// not allowed if the pointed-to value isn't Unpin
+// Method one: create a Pin from an existing pointer
+// Not allowed if the pointed-to value isn't Unpin
 impl<P: Deref> Pin<P> {
     pub fn new(pointer: P) -> Pin<P> where P::Target: Unpin { /* ... */ }
 }
 
-// method two: turn a pinned value back into a plain &mut
-// also not allowed unless T is Unpin
+// Method two: turn a pinned value back into a plain &mut
+// Also not allowed unless T is Unpin
 impl<T: ?Sized> Pin<&mut T> {
     pub fn get_mut(self) -> &mut T where T: Unpin { /* ... */ }
 }

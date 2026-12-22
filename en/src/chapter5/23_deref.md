@@ -52,7 +52,7 @@ When you use `*` on a type implementing `Deref`, the useful mental model is:
 
 ```rust,ignore
 *v
-// roughly: borrow through v, then follow that reference
+// Roughly: borrow through v, then follow that reference
 ```
 
 For the earlier `Rc<i32>` example:
@@ -61,7 +61,7 @@ For the earlier `Rc<i32>` example:
 let value = Rc::new(42);
 
 *value
-// roughly:
+// Roughly:
 // borrow through value to get &i32
 // then follow that &i32
 ```
@@ -126,7 +126,7 @@ use std::rc::Rc;
 fn main() {
     let numbers = Rc::new(vec![10, 20, 30]);
 
-    println!("{}", numbers.len()); // calls Vec<i32>'s .len()
+    println!("{}", numbers.len()); // Calls Vec<i32>'s .len()
 }
 ```
 

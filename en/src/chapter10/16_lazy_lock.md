@@ -13,7 +13,7 @@ Strictly speaking, `LazyLock` is a standard-library utility, not a language feat
 A `static`'s value must be computable at compile time. An empty `Vec::new()` is fine (it's a `const fn` and allocates no memory), but what if you want a `Vec` that **already has contents**?
 
 ```rust,compile_fail
-// the vec! macro and String::from both need to allocate memory at runtime
+// The vec! macro and String::from both need to allocate memory at runtime
 static NAMES: Vec<String> = vec![String::from("Alice"), String::from("Bob")];
 #
 # fn main() {}
@@ -33,8 +33,8 @@ static NAMES: LazyLock<Vec<String>> = LazyLock::new(|| {
 });
 
 fn main() {
-    println!("{:?}", *NAMES); // first time: runs the closure
-    println!("{}", NAMES[0]); // afterwards: uses the cache
+    println!("{:?}", *NAMES); // First time: runs the closure
+    println!("{}", NAMES[0]); // Afterwards: uses the cache
 }
 ```
 
@@ -59,8 +59,8 @@ fn print_first() {
 
 fn main() {
     println!("program start");
-    print_first(); // first access — initialization happens now
-    print_first(); // second access — straight from the cache
+    print_first(); // First access — initialization happens now
+    print_first(); // Second access — straight from the cache
     println!("{} names total", NAMES.len());
 }
 ```

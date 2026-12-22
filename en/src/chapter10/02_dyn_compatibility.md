@@ -17,7 +17,7 @@ To understand `dyn` compatibility, first think about how `dyn Trait` works. The 
 ```rust,ignore
 impl Trait for dyn Trait {
     fn method(&self, ...) {
-        // look up the vtable, call the actual implementation
+        // Look up the vtable, call the actual implementation
     }
 }
 ```
@@ -82,9 +82,9 @@ If only some of a `trait`'s methods are `dyn` compatible and others aren't, you 
 
 ```rust,noplayground
 trait MyTrait {
-    fn normal(&self) -> String; // callable on dyn MyTrait
-    fn special(&self) -> Self   // returns Self, not dyn compatible
-        where Self: Sized;      // add this to opt it out
+    fn normal(&self) -> String; // Callable on dyn MyTrait
+    fn special(&self) -> Self   // Returns Self, not dyn compatible
+        where Self: Sized;      // Add this to opt it out
 }
 #
 # fn main() {}
@@ -95,7 +95,7 @@ trait MyTrait {
 ```rust,ignore
 let x: &dyn MyTrait = &something;
 x.normal(); // OK
-// x.special(); // compile error: dyn MyTrait is not Sized
+// x.special(); // Compile error: dyn MyTrait is not Sized
 ```
 
 The full rules of `dyn` compatibility are actually more intricate than this episode covers, but these get you most of the way there.
@@ -157,7 +157,7 @@ fn main() {
     let cat = Cat { name: String::from("Mimi") };
     let animal: &dyn Animal = &cat;
     println!("animal: {}", animal.name());  // OK
-    // animal.duplicate(); // compile error: dyn Animal is not Sized
+    // animal.duplicate(); // Compile error: dyn Animal is not Sized
 
     // But duplicate can be called on the concrete type
     let cat2 = cat.duplicate();

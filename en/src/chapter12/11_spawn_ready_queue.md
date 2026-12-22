@@ -83,21 +83,21 @@ impl Future for Delay {
 
 type Queue = Arc<Mutex<VecDeque<Arc<Task>>>>;
 
-// a Future + the carry-on data needed to reschedule it
+// A Future + the carry-on data needed to reschedule it
 struct Task {
     future: Mutex<Pin<Box<dyn Future<Output = ()> + Send>>>,
     queue: Queue,
     executor_thread: Thread,
-    queued: AtomicBool, // am I currently in the queue?
-    done: AtomicBool,   // am I finished?
+    queued: AtomicBool, // Am I currently in the queue?
+    done: AtomicBool,   // Am I finished?
 }
 
 impl Wake for Task {
     fn wake(self: Arc<Self>) {
-        // grab the old queued value while leaving true in its place
+        // Grab the old queued value while leaving true in its place
         if !self.queued.swap(true, Ordering::SeqCst) {
             self.queue.lock().expect("lock failed").push_back(self.clone());
-            self.executor_thread.unpark(); // wake the executor
+            self.executor_thread.unpark(); // Wake the executor
         }
     }
 }
@@ -105,7 +105,7 @@ impl Wake for Task {
 struct Executor {
     queue: Queue,
     executor_thread: Thread,
-    remaining: usize, // number of unfinished Tasks
+    remaining: usize, // Number of unfinished Tasks
 }
 
 impl Executor {
@@ -128,37 +128,37 @@ impl Executor {
         });
 
         self.remaining += 1;
-        task.wake(); // a new task needs its first trip into the ready queue
+        task.wake(); // A new task needs its first trip into the ready queue
     }
 
     fn block_on(&mut self, future: impl Future<Output = ()> + Send + 'static) {
-        // spawn the incoming Future as a Task too
+        // Spawn the incoming Future as a Task too
         self.spawn(future);
 
         while self.remaining > 0 {
-            // first, drain the ready queue
+            // First, drain the ready queue
             loop {
                 let task = self.queue.lock().expect("lock failed").pop_front();
                 let Some(task) = task else { break };
 
                 if task.done.load(Ordering::SeqCst) {
-                    continue; // a stale wakeup queued after completion — skip it
+                    continue; // A stale wakeup queued after completion — skip it
                 }
 
-                task.queued.store(false, Ordering::SeqCst); // release the flag before polling
+                task.queued.store(false, Ordering::SeqCst); // Release the flag before polling
                 let waker = Waker::from(task.clone());
                 let mut cx = Context::from_waker(&waker);
                 let mut future = task.future.lock().expect("lock failed");
 
                 if future.as_mut().poll(&mut cx).is_ready() {
-                    task.done.store(true, Ordering::SeqCst); // all later wakeups are ignored
-                    self.remaining -= 1; // finished
+                    task.done.store(true, Ordering::SeqCst); // All later wakeups are ignored
+                    self.remaining -= 1; // Finished
                 }
             }
 
-            // the queue is empty. is every Task done?
+            // The queue is empty. Is every Task done?
             if self.remaining > 0 {
-                // some remain — sleep until someone wakes us
+                // Some remain — sleep until someone wakes us
                 thread::park();
             }
         }

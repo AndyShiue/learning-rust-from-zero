@@ -80,7 +80,7 @@ impl Point {
     }
 }
 
-// enums can use Self too
+// Enums can use Self too
 enum Light {
     Red,
     Yellow,

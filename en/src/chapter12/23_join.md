@@ -27,7 +27,7 @@ async fn fetch_b() -> &'static str {
 
 #[tokio::main]
 async fn main() {
-    // both Futures wait simultaneously — about one second total — returning a tuple
+    // Both Futures wait simultaneously — about one second total — returning a tuple
     let (a, b) = tokio::join!(fetch_a(), fetch_b());
     println!("a = {}, b = {}", a, b);
 }

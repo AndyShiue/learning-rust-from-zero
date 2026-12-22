@@ -103,14 +103,14 @@ async fn main() {
 }
 ```
 
-### `#[tokio::main]` flavors
+### `#[tokio::main]` Flavors
 
 Finally: `#[tokio::main]` defaults to the multithreaded runtime, but you can change it:
 
 ```rust,editable
 extern crate tokio;
 
-// single-threaded runtime
+// Single-threaded runtime
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
     println!("I run on a single thread");
@@ -122,7 +122,7 @@ Or specify the number of worker `Thread`s:
 ```rust,editable
 extern crate tokio;
 
-// multithreaded, with 4 workers
+// Multithreaded, with 4 workers
 #[tokio::main(flavor = "multi_thread", worker_threads = 4)]
 async fn main() {
     println!("I have 4 worker threads");

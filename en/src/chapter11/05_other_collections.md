@@ -24,7 +24,7 @@ fn main() {
     for (name, score) in &scores {
         println!("{}: {}", name, score);
     }
-    // always alphabetical: Alice, Bob, Charlie
+    // Always alphabetical: Alice, Bob, Charlie
 }
 ```
 
@@ -74,8 +74,8 @@ fn main() {
 
     println!("{:?}", deque); // [0, 1, 2]
 
-    deque.pop_front(); // removes 0
-    deque.pop_back();  // removes 2
+    deque.pop_front(); // Removes 0
+    deque.pop_back();  // Removes 2
     println!("{:?}", deque); // [1]
 }
 ```
@@ -97,7 +97,7 @@ fn main() {
     scores.insert("Bob", 85);
     scores.insert("Dave", 60);
 
-    // always prints alphabetically
+    // Always prints alphabetically
     for (name, score) in &scores {
         println!("{}: {}", name, score);
     }
@@ -108,7 +108,7 @@ fn main() {
     queue.push_back("second");
     queue.push_back("third");
 
-    // take from the front — first in, first out
+    // Take from the front — first in, first out
     while let Some(item) = queue.pop_front() {
         println!("processing: {}", item);
     }

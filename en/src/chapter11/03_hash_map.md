@@ -144,7 +144,7 @@ fn main() {
 use std::collections::HashMap;
 
 fn main() {
-    // count how many times each character appears
+    // Count how many times each character appears
     let text = "hello world";
     let mut char_counts = HashMap::new();
 
@@ -154,12 +154,12 @@ fn main() {
         *count += 1;
     }
 
-    // print the results (order not fixed)
+    // Print the results (order not fixed)
     for (ch, count) in &char_counts {
         println!("'{}': {} times", ch, count);
     }
 
-    // find the most frequent character
+    // Find the most frequent character
     if let Some((ch, count)) = char_counts.iter().max_by_key(|(_, count)| *count) {
         println!("most frequent is '{}', {} times", ch, count);
     }

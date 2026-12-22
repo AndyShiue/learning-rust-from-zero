@@ -13,7 +13,7 @@ Most functions finish and return a value. But some functions **never return**:
 ```rust,noplayground
 fn forever() -> ! {
     loop {
-        // runs forever
+        // Runs forever
     }
 }
 #
@@ -127,7 +127,7 @@ trait Source {
     fn read(&self) -> Result<String, Self::Error>;
 }
 
-// the user might not have typed anything, so reading can fail
+// The user might not have typed anything, so reading can fail
 struct Input {
     text: String,
 }
@@ -144,7 +144,7 @@ impl Source for Input {
     }
 }
 
-// the data is already in memory, so reading can't fail — the error type is !
+// The data is already in memory, so reading can't fail — the error type is !
 struct Memory {
     text: String,
 }
@@ -182,17 +182,17 @@ fn main() {
 
     let memory = Memory { text: String::from("hi") };
 
-    // the error type is !, so it can't be Err — take the value out with let
+    // The error type is !, so it can't be Err — take the value out with let
     let Ok(saved) = memory.read();
 
     print_result(input.read());
 
-    // compile error: Result<String, !> is not Result<String, String>
+    // Compile error: Result<String, !> is not Result<String, String>
     // print_result(memory.read());
-    print_result(Ok(saved)); // after taking the value out, wrap it in Ok again
+    print_result(Ok(saved)); // After taking the value out, wrap it in Ok again
 
     // let empty = Input { text: String::new() };
-    // read_or_exit(&empty); // this would call exit_with_error and end the program
+    // read_or_exit(&empty); // This would call exit_with_error and end the program
 }
 ```
 

@@ -96,7 +96,7 @@ impl Wake for Task {
     }
 }
 
-// state shared between a background Task and its JoinHandle
+// State shared between a background Task and its JoinHandle
 struct Shared<T> {
     state: Mutex<(Option<T>, Option<Waker>)>, // (result, current Task's Waker)
 }
@@ -111,9 +111,9 @@ impl<T> Future for JoinHandle<T> {
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<T> {
         let mut state = self.shared.state.lock().expect("lock failed");
         if let Some(value) = state.0.take() {
-            Poll::Ready(value) // the result is ready
+            Poll::Ready(value) // The result is ready
         } else {
-            state.1 = Some(cx.waker().clone()); // not yet — store the current Task's Waker
+            state.1 = Some(cx.waker().clone()); // Not yet — store the current Task's Waker
             Poll::Pending
         }
     }
@@ -143,13 +143,13 @@ impl Executor {
         let shared = Arc::new(Shared { state: Mutex::new((None, None)) });
         let shared_for_task = shared.clone();
 
-        // wrap the Future<Output = T> into a Future<Output = ()> the executor understands
+        // Wrap the Future<Output = T> into a Future<Output = ()> the executor understands
         let task_future = async move {
-            let value = future.await; // actually run the job
+            let value = future.await; // Actually run the job
             let mut state = shared_for_task.state.lock().expect("lock failed");
-            state.0 = Some(value); // deposit the result
+            state.0 = Some(value); // Deposit the result
             if let Some(waker) = state.1.take() {
-                waker.wake(); // wake whoever is waiting
+                waker.wake(); // Wake whoever is waiting
             }
         };
 
@@ -172,9 +172,9 @@ impl Executor {
         F: Future<Output = T> + Send + 'static,
         T: Send + 'static,
     {
-        let handle = self.spawn(future); // spawn it as a Task; keep its JoinHandle
+        let handle = self.spawn(future); // Spawn it as a Task; keep its JoinHandle
 
-        // run until every Task completes (the loop is identical to last episode)
+        // Run until every Task completes (the loop is identical to last episode)
         while self.remaining > 0 {
             loop {
                 let task = self.queue.lock().expect("lock failed").pop_front();
@@ -200,7 +200,7 @@ impl Executor {
             }
         }
 
-        // pull the result out of the Shared and return it
+        // Pull the result out of the Shared and return it
         handle.shared.state.lock().expect("lock failed").0.take().expect("result not ready")
     }
 }
@@ -208,7 +208,7 @@ impl Executor {
 fn main() {
     let mut executor = Executor::new();
 
-    // spawn a background Task that returns an i32
+    // Spawn a background Task that returns an i32
     let handle = executor.spawn(async {
         Delay::new(Duration::from_secs(1)).await;
         println!("background task: computed");
@@ -220,7 +220,7 @@ fn main() {
         let value = handle.await;
         println!("main task: got the background result {}", value);
 
-        value + 100 // return a value of our own
+        value + 100 // Return a value of our own
     });
     println!("block_on returned: {}", result);
 }

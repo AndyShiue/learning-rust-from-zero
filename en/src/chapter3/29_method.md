@@ -146,7 +146,7 @@ enum Direction {
 }
 
 impl Direction {
-    // enums can have methods too
+    // Enums can have methods too
     fn is_horizontal(self) -> bool {
         match self {
             Direction::Left => true,

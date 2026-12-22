@@ -6,7 +6,7 @@ Learn to pin a `Future` on the stack with `pin!`, and understand why it absolute
 
 ## Main Text
 
-### stack pinning
+### Stack Pinning
 
 So far, to pin a `Future` we've always used `Box::pin` — putting it on the heap. But sometimes you'd rather not pay for a heap allocation just to pin a `Future` (there is a cost to it), especially when the `Future` is only used within the current scope and never passed out.
 
@@ -22,7 +22,7 @@ async fn hello() -> i32 {
 }
 
 fn main() {
-    // pin this future on the stack, getting a Pin<&mut _>
+    // Pin this future on the stack, getting a Pin<&mut _>
     let mut future = pin!(hello());
 
     let mut cx = Context::from_waker(Waker::noop());

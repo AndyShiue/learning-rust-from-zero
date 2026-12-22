@@ -112,7 +112,7 @@ They combine well: libraries define errors with `thiserror`, applications receiv
 ## Example Code
 
 ```rust,no_run
-// this example shows anyhow in action
+// This example shows anyhow in action
 extern crate anyhow;
 
 use anyhow::{Context, Result};

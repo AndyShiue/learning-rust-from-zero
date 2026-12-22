@@ -46,9 +46,9 @@ fn main() {
     println!("{:?}", p.file_name()); // Some("notes.txt")
     println!("{:?}", p.extension()); // Some("txt")
     println!("{:?}", p.file_stem()); // Some("notes")
-    println!("{}", p.exists());      // does the path exist
-    println!("{}", p.is_file());     // is it a file
-    println!("{}", p.is_dir());      // is it a directory
+    println!("{}", p.exists());      // Does the path exist
+    println!("{}", p.is_file());     // Is it a file
+    println!("{}", p.is_dir());      // Is it a directory
 }
 ```
 
@@ -108,7 +108,7 @@ fn show_info(path: &Path) {
 fn main() {
     show_info(Path::new("/home/user/notes.txt"));
 
-    // building a path with PathBuf
+    // Building a path with PathBuf
     let mut config_path = PathBuf::from("/home/user");
     config_path.push(".config");
     config_path.push("app");

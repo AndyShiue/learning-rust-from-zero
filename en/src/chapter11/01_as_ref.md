@@ -36,7 +36,7 @@ fn main() {
     print_length(&text);
     print_length(String::from("welcome")); // String
 
-    println!("{text}"); // still usable
+    println!("{text}"); // Still usable
 }
 ```
 

@@ -68,7 +68,7 @@ impl Point {
     }
 }
 
-// enums can have impl too!
+// Enums can have impl too!
 enum Color {
     Red,
     Green,

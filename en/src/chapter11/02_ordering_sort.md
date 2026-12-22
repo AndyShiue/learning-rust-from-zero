@@ -48,7 +48,7 @@ use std::cmp;
 
 fn main() {
     let smaller = cmp::min_by(3.0_f64, 2.5, |a, b| {
-        a.partial_cmp(b).unwrap() // if you're sure NaN can't appear, unwrap the Ordering
+        a.partial_cmp(b).unwrap() // If you're sure NaN can't appear, unwrap the Ordering
     });
     println!("{}", smaller); // 2.5
 
@@ -122,7 +122,7 @@ Its `Ord` implementation flips the comparison around:
 ```rust,ignore
 impl<T: Ord> Ord for Reverse<T> {
     fn cmp(&self, other: &Reverse<T>) -> Ordering {
-        other.0.cmp(&self.0) // note: other compared against self — reversed
+        other.0.cmp(&self.0) // Note: other compared against self — reversed
     }
 }
 ```
@@ -141,13 +141,13 @@ fn main() {
     println!("min(10, 20) = {}", cmp::min(10, 20));
     println!("max(10, 20) = {}", cmp::max(10, 20));
 
-    // floats need min_by / max_by
+    // Floats need min_by / max_by
     let smaller = cmp::min_by(1.5_f64, 2.3, |a, b| {
         a.partial_cmp(b).unwrap()
     });
     println!("min_by(1.5, 2.3) = {}", smaller);
 
-    // sorting
+    // Sorting
     let mut scores = vec![85, 92, 78, 95, 88];
     scores.sort();
     println!("ascending: {:?}", scores);
@@ -155,7 +155,7 @@ fn main() {
     scores.sort_by_key(|&s| Reverse(s));
     println!("descending: {:?}", scores);
 
-    // sort by string length
+    // Sort by string length
     let mut names = vec!["Alice", "Bob", "Charlie", "Dave"];
     names.sort_by_key(|n| n.len());
     println!("by length: {:?}", names);

@@ -76,7 +76,7 @@ fn main() {
     "hello".is_empty();    // false
     "hello".repeat(3);     // "hellohellohello"
 
-    // note: .len() returns the byte count, not the character count
+    // Note: .len() returns the byte count, not the character count
     "你好".len();           // 6 (UTF-8 bytes)
     "你好".chars().count(); // 2 (characters)
 # }
@@ -88,22 +88,22 @@ fn main() {
 fn main() {
     let sentence = "  Hello, Rust World!  ";
 
-    // trim whitespace
+    // Trim whitespace
     let trimmed = sentence.trim();
     println!("trimmed: '{}'", trimmed);
 
-    // search
+    // Search
     println!("contains Rust: {}", trimmed.contains("Rust"));
     println!("position of Rust: {:?}", trimmed.find("Rust"));
 
-    // split
+    // Split
     let words: Vec<&str> = trimmed.split_whitespace().collect();
     println!("word count: {}", words.len());
     for word in &words {
         println!("  {}", word);
     }
 
-    // replace
+    // Replace
     let replaced = trimmed.replace("Rust", "World");
     println!("after replacing: {}", replaced);
 

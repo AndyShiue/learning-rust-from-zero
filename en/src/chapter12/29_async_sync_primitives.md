@@ -28,9 +28,9 @@ async fn main() {
     let data = Arc::new(Mutex::new(0));
     tokio::spawn(async move {
         let mut guard = data.lock().expect("lock failed"); // std's MutexGuard is not Send
-        do_io().await; // holding the guard across the .await
+        do_io().await; // Holding the guard across the .await
         *guard += 1;
-    }); // compile error: the future isn't Send and can't be spawned
+    }); // Compile error: the future isn't Send and can't be spawned
 }
 ```
 
@@ -52,8 +52,8 @@ async fn main() {
         {
             let mut guard = data.lock().expect("lock failed");
             *guard += 1;
-        } // the guard drops right here — it never crosses the .await
-        do_io().await; // no lock in hand while waiting on I/O
+        } // The guard drops right here — it never crosses the .await
+        do_io().await; // No lock in hand while waiting on I/O
     });
 }
 ```
@@ -66,7 +66,7 @@ But sometimes you truly **need** to hold a lock across an `.await` (say, perform
 # extern crate tokio;
 #
 use std::sync::Arc;
-use tokio::sync::Mutex; // note: tokio's Mutex
+use tokio::sync::Mutex; // Note: tokio's Mutex
 
 async fn do_io() {}
 
@@ -75,7 +75,7 @@ async fn main() {
     let data = Arc::new(Mutex::new(0));
     let d = data.clone();
     tokio::spawn(async move {
-        let mut guard = d.lock().await; // note that .lock() takes .await
+        let mut guard = d.lock().await; // Note that .lock() takes .await
         do_io().await; // i32 is Send, so this guard is Send too and can cross the .await
         *guard += 1;
     });
@@ -102,11 +102,11 @@ async fn main() {
     let n = notify.clone();
 
     let handle = tokio::spawn(async move {
-        n.notified().await; // sleep awaiting notification
+        n.notified().await; // Sleep awaiting notification
         println!("notified — waking up to work");
     });
 
-    notify.notify_one(); // poke one waiter awake
+    notify.notify_one(); // Poke one waiter awake
     handle.await.expect("task panicked");
 }
 ```

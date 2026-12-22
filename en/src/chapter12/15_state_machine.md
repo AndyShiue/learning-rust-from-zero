@@ -154,11 +154,11 @@ fn block_on<F: Future>(future: F) -> F::Output {
     }
 }
 
-// this is roughly what the two_delays async fn looks like underneath
+// This is roughly what the two_delays async fn looks like underneath
 enum TwoDelays {
     Start,
-    FirstDelay(Delay), // waiting on the first Delay — keep it stored
-    SecondDelay(Delay), // waiting on the second Delay
+    FirstDelay(Delay), // Waiting on the first Delay — keep it stored
+    SecondDelay(Delay), // Waiting on the second Delay
     Done,
 }
 
@@ -170,7 +170,7 @@ impl Future for TwoDelays {
         loop {
             match this {
                 TwoDelays::Start => {
-                    // enter first segment: create first Delay and switch state
+                    // Enter first segment: create first Delay and switch state
                     *this = TwoDelays::FirstDelay(Delay::new(Duration::from_secs(1)));
                 }
                 TwoDelays::FirstDelay(delay) => match Pin::new(delay).poll(cx) {
@@ -178,7 +178,7 @@ impl Future for TwoDelays {
                         println!("one second is up");
                         *this = TwoDelays::SecondDelay(Delay::new(Duration::from_secs(1)));
                     }
-                    Poll::Pending => return Poll::Pending, // stuck in this segment — pause
+                    Poll::Pending => return Poll::Pending, // Stuck in this segment — pause
                 },
                 TwoDelays::SecondDelay(delay) => match Pin::new(delay).poll(cx) {
                     Poll::Ready(()) => {
@@ -196,7 +196,7 @@ impl Future for TwoDelays {
 
 fn main() {
     println!("start");
-    block_on(TwoDelays::Start); // equivalent to block_on(two_delays())
+    block_on(TwoDelays::Start); // Equivalent to block_on(two_delays())
 }
 ```
 

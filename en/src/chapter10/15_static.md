@@ -52,7 +52,7 @@ const MAX: i32 = 100;
 // static: has a fixed address
 static GREETING: &str = "Hello!";
 
-// atomic instead of static mut
+// Atomic instead of static mut
 static COUNTER: AtomicI32 = AtomicI32::new(0);
 
 fn increment() {

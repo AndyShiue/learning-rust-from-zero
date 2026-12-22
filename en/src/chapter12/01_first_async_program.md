@@ -45,21 +45,21 @@ use tokio::net::TcpListener;
 
 #[tokio::main]
 async fn main() {
-    // the counter shared by all connections
+    // The counter shared by all connections
     let counter = Arc::new(AtomicU64::new(0));
 
-    // listen on local port 8080
+    // Listen on local port 8080
     let listener = TcpListener::bind("127.0.0.1:8080").await.expect("bind failed");
     println!("server started — open http://127.0.0.1:8080 in your browser");
 
     loop {
-        // wait for the next connection to come in
+        // Wait for the next connection to come in
         let (mut socket, _) = listener.accept().await.expect("accept failed");
 
-        // hand a share of the counter's ownership to the upcoming background job
+        // Hand a share of the counter's ownership to the upcoming background job
         let counter = Arc::clone(&counter);
 
-        // toss this connection to the background; the main loop goes right back to waiting
+        // Toss this connection to the background; the main loop goes right back to waiting
         tokio::spawn(async move {
             let n = counter.fetch_add(1, Ordering::SeqCst) + 1;
             let body = format!("this is request number {}\n", n);

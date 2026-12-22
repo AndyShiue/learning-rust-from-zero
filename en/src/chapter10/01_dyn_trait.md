@@ -150,8 +150,8 @@ fn print_it(x: &impl Display) {
 }
 
 fn main() {
-    print_it(&42);      // the compiler generates print_it::<i32>
-    print_it(&"hello"); // the compiler generates print_it::<&str>
+    print_it(&42);      // The compiler generates print_it::<i32>
+    print_it(&"hello"); // The compiler generates print_it::<&str>
 }
 ```
 

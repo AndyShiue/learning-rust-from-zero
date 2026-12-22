@@ -162,7 +162,7 @@ impl Executor {
 
 struct Reactor {
     registry: Registry, // Futures use it to register / deregister sockets
-    next_token: AtomicUsize, // self-allocated Tokens
+    next_token: AtomicUsize, // Self-allocated Tokens
     wakers: Mutex<HashMap<Token, Waker>>, // Token -> waiting Waker
 }
 
@@ -187,7 +187,7 @@ impl Reactor {
         self.wakers.lock().expect("lock failed").remove(&token);
     }
 
-    // runs on its own Thread: sleeps on poll, wakes and looks up Wakers by Token
+    // Runs on its own Thread: sleeps on poll, wakes and looks up Wakers by Token
     fn run(&self, mut poll: MioPoll) {
         let mut events = Events::with_capacity(128);
         loop {
@@ -215,13 +215,13 @@ fn start_reactor() -> Arc<Reactor> {
         next_token: AtomicUsize::new(0),
         wakers: Mutex::new(HashMap::new()),
     });
-    // the reactor runs on its own Thread
+    // The reactor runs on its own Thread
     let reactor_for_thread = reactor.clone();
     std::thread::spawn(move || reactor_for_thread.run(poll));
     reactor
 }
 
-// now for the new Futures
+// Now for the new Futures
 
 struct Accept {
     reactor: Arc<Reactor>,
@@ -242,15 +242,15 @@ impl Future for Accept {
 
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<TcpStream> {
         let this = self.get_mut();
-        // the order is deliberately "register the Waker first, then try accept".
-        // if we tried accept first, got WouldBlock, and only then went to register the Waker,
+        // The order is deliberately "register the Waker first, then try accept".
+        // If we tried accept first, got WouldBlock, and only then went to register the Waker,
         // a connection might arrive in between; the reactor would find no Waker to wake,
         // and the executor could oversleep.
         this.reactor.set_waker(this.listener_token, cx.waker().clone());
         match this.listener.accept() {
             Ok((stream, _addr)) => {
-                // this poll may have "registered first, then immediately succeeded".
-                // after success there is no I/O event to wait for; clear the stored Waker.
+                // This poll may have "registered first, then immediately succeeded".
+                // After success there is no I/O event to wait for; clear the stored Waker.
                 this.reactor.clear_waker(this.listener_token);
                 this.reactor.deregister(&mut this.listener);
                 Poll::Ready(stream)
@@ -273,10 +273,10 @@ impl<'a> Future for Read<'a> {
 
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<usize> {
         let this = self.get_mut();
-        this.reactor.set_waker(this.stream_token, cx.waker().clone()); // register first
-        match this.stream.read(this.buf) { // then try
+        this.reactor.set_waker(this.stream_token, cx.waker().clone()); // Register first
+        match this.stream.read(this.buf) { // Then try
             Ok(n) => {
-                // clear the Waker
+                // Clear the Waker
                 this.reactor.clear_waker(this.stream_token);
                 Poll::Ready(n)
             }
@@ -286,7 +286,7 @@ impl<'a> Future for Read<'a> {
     }
 }
 
-// accept one connection; read/print requests (simplified, no timeout)
+// Accept one connection; read/print requests (simplified, no timeout)
 async fn serve(reactor: Arc<Reactor>, listener: TcpListener) {
     let mut stream = Accept::new(reactor.clone(), listener).await;
 

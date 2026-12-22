@@ -57,7 +57,7 @@ fn block_on<F: Future>(future: F) -> F::Output {
 
 type BoxFuture = Pin<Box<dyn Future<Output = ()>>>;
 
-// wrap a Vec of Futures, each held in a Some (swapped to None once done)
+// Wrap a Vec of Futures, each held in a Some (swapped to None once done)
 struct JoinAll {
     futures: Vec<Option<BoxFuture>>,
 }
@@ -83,14 +83,14 @@ impl Future for JoinAll {
         let mut all_done = true;
 
         for slot in &mut this.futures {
-            // temporarily take the Future out (slot becomes None) and poll it once
+            // Temporarily take the Future out (slot becomes None) and poll it once
             if let Some(mut fut) = slot.take() {
                 match fut.as_mut().poll(cx) {
                     Poll::Ready(_) => {
-                        // done — don't put it back; the slot stays None
+                        // Done — don't put it back; the slot stays None
                     }
                     Poll::Pending => {
-                        *slot = Some(fut); // not ready — put it back to poll next round
+                        *slot = Some(fut); // Not ready — put it back to poll next round
                         all_done = false;
                     }
                 }
@@ -98,14 +98,14 @@ impl Future for JoinAll {
         }
 
         if all_done {
-            Poll::Ready(()) // everything finished
+            Poll::Ready(()) // Everything finished
         } else {
-            Poll::Pending // some remain unfinished
+            Poll::Pending // Some remain unfinished
         }
     }
 }
 
-// a job with "two .awaits", so it takes multiple polls to complete
+// A job with "two .awaits", so it takes multiple polls to complete
 async fn worker(id: u32) {
     println!("worker {} starting", id);
     Delay::new(Duration::from_secs(1)).await;

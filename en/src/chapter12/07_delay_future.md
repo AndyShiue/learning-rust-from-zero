@@ -28,13 +28,13 @@ use std::task::{Context, Poll};
 use std::time::{Duration, Instant};
 
 struct Delay {
-    when: Instant, // the moment it's scheduled to complete
+    when: Instant, // The moment it's scheduled to complete
 }
 
 impl Delay {
     fn new(duration: Duration) -> Delay {
         Delay {
-            when: Instant::now() + duration, // expires duration from now
+            when: Instant::now() + duration, // Expires duration from now
         }
     }
 }
@@ -45,9 +45,9 @@ impl Future for Delay {
     fn poll(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<()> {
         if Instant::now() >= self.when {
             println!("Delay finished");
-            Poll::Ready(()) // expired
+            Poll::Ready(()) // Expired
         } else {
-            Poll::Pending // not yet — ask again later
+            Poll::Pending // Not yet — ask again later
         }
     }
 }

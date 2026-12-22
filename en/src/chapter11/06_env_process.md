@@ -58,7 +58,7 @@ fn main() {
 use std::process;
 
 fn main() {
-    process::exit(1); // end the program immediately with error code 1
+    process::exit(1); // End the program immediately with error code 1
 }
 ```
 
@@ -92,7 +92,7 @@ fn main() {
     let name = &args[1];
     println!("hello, {}!", name);
 
-    // print some environment variables
+    // Print some environment variables
     if let Ok(home) = env::var("HOME") {
         println!("your HOME directory: {}", home);
     }

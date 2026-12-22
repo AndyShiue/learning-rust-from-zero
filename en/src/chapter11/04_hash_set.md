@@ -23,7 +23,7 @@ fn main() {
     let mut fruits = HashSet::new();
     fruits.insert("apple");
     fruits.insert("banana");
-    fruits.insert("apple"); // duplicate — won't be added
+    fruits.insert("apple"); // Duplicate — won't be added
 
     println!("{}", fruits.contains("apple")); // true
     println!("{}", fruits.len());             // 2
@@ -54,19 +54,19 @@ fn main() {
     let a: HashSet<i32> = [1, 2, 3].into_iter().collect();
     let b: HashSet<i32> = [2, 3, 4].into_iter().collect();
 
-    // intersection: in both
+    // Intersection: in both
     let intersection: HashSet<_> = a.intersection(&b).copied().collect();
     // {2, 3}
 
-    // union: everything combined
+    // Union: everything combined
     let union_set: HashSet<_> = a.union(&b).copied().collect();
     // {1, 2, 3, 4}
 
-    // difference: in a but not in b
+    // Difference: in a but not in b
     let diff: HashSet<_> = a.difference(&b).copied().collect();
     // {1}
 
-    // symmetric difference: in exactly one side
+    // Symmetric difference: in exactly one side
     let sym_diff: HashSet<_> = a.symmetric_difference(&b).copied().collect();
     // {1, 4}
 }
@@ -82,10 +82,10 @@ The advanced language features chapter covered operator overloading — `HashSet
 # fn main() {
 #     let a: HashSet<i32> = [1, 2, 3].into_iter().collect();
 #     let b: HashSet<i32> = [2, 3, 4].into_iter().collect();
-    let intersection = &a & &b; // intersection
-    let union_set    = &a | &b; // union
-    let diff         = &a - &b; // difference
-    let sym_diff     = &a ^ &b; // symmetric difference
+    let intersection = &a & &b; // Intersection
+    let union_set    = &a | &b; // Union
+    let diff         = &a - &b; // Difference
+    let sym_diff     = &a ^ &b; // Symmetric difference
 # }
 ```
 
@@ -131,19 +131,19 @@ fn main() {
     println!("Class A: {:?}", class_a);
     println!("Class B: {:?}", class_b);
 
-    // people in both classes
+    // People in both classes
     let both = &class_a & &class_b;
     println!("in both: {:?}", both);
 
-    // everyone
+    // Everyone
     let all = &class_a | &class_b;
     println!("everyone: {:?}", all);
 
-    // people only in class A
+    // People only in class A
     let only_a = &class_a - &class_b;
     println!("only in A: {:?}", only_a);
 
-    // removing duplicates
+    // Removing duplicates
     let words = vec!["hello", "world", "hello", "rust", "world"];
     let unique: HashSet<_> = words.into_iter().collect();
     println!("unique words: {:?}", unique);

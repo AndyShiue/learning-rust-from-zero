@@ -22,7 +22,7 @@ async fn main() {
     let (tx, rx) = oneshot::channel::<i32>();
 
     tokio::spawn(async move {
-        // compute a result and send it back (send is single-use and needs no .await)
+        // Compute a result and send it back (send is single-use and needs no .await)
         tx.send(42).expect("the receiver disappeared");
     });
 
@@ -73,7 +73,7 @@ use tokio::sync::broadcast;
 #[tokio::main]
 async fn main() {
     let (tx, mut rx1) = broadcast::channel::<i32>(16);
-    let mut rx2 = tx.subscribe(); // open another receiver
+    let mut rx2 = tx.subscribe(); // Open another receiver
 
     tx.send(1).expect("no receivers");
     tx.send(2).expect("no receivers");
