@@ -2,7 +2,7 @@
 
 # Reading paths
 
-Choose a path for your goal. You can switch at any time. Start each chapter and appendix with its introduction. Lesson numbers follow the book, with 8.x and 13.x for Appendices 1 and 2.
+Choose a path for your goal. You can switch at any time. Start each chapter and appendix with its introduction. Lesson numbers follow the book, with 8.x and 13.x for Appendices I and II.
 
 <div id="path-controls">
 
