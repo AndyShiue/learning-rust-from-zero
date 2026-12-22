@@ -158,5 +158,5 @@ So the good habit is: **only add `Copy` when you're sure the type will never gai
 - Tuples behave this way for some `trait`s (`Copy`, `Clone`, etc.): for those `trait`s, if all elements implement one, the tuple does too.
 - Custom `struct`s can take `#[derive(Copy, Clone)]`, but every field must be a `Copy` type.
 - `Copy` requires `Clone`; when using `derive`, both are usually listed together.
-- **`Copy` = automatic copying; `Clone` = calling `.clone()` by hand**
+- **`Copy` = automatic copying; `Clone` = calling `.clone()` by hand**.
 - Don't add `Copy` casually — removing it later breaks all the code that relied on auto-copying. When unsure, just add `Clone`.

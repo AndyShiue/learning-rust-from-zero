@@ -20,7 +20,7 @@ cargo build --release
 
 This produces an optimized executable, placed in `target/release/` instead of `target/debug/`. The difference can be enormous — some programs run several times faster in release mode.
 
-### Cargo.toml
+### `Cargo.toml`
 
 Every Cargo project's root has a `Cargo.toml`. TOML is a configuration format designed to be easy to read and write.
 
@@ -61,7 +61,7 @@ The actual version number depends on the latest release when you run `cargo add`
 
 [crates.io](https://crates.io) is Rust's official `crate` registry. You can search for `crate`s, check download counts, and read documentation. Every `crate` page has:
 
-- Usage instructions and version history
+- Usage instructions and version history.
 - A link to auto-generated documentation on [docs.rs](https://docs.rs).
 - Download counts (a rough gauge of popularity).
 

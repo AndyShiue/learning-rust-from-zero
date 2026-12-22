@@ -21,7 +21,7 @@ What if you want to compute it with a function?
 
 ```rust,compile_fail
 fn square(x: i32) -> i32 { x * x }
-const VALUE: i32 = square(5); // compile error! ordinary functions can't run at compile time
+const VALUE: i32 = square(5); // Compile error! ordinary functions can't run at compile time
 #
 # fn main() {}
 ```
@@ -44,10 +44,10 @@ const fn max(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
 }
 
-const BIGGER: i32 = max(10, 20); // compile time: 20
+const BIGGER: i32 = max(10, 20); // Compile time: 20
 
 fn main() {
-    let x = max(3, 7); // runtime: works too, just a regular function
+    let x = max(3, 7); // Runtime: works too, just a regular function
     println!("{}", x);
     println!("{}", BIGGER);
 }
@@ -114,7 +114,7 @@ fn main() {
     println!("10! = {}", FACT_10);
     println!("clamp(150, 0, 100) = {}", CLAMPED);
 
-    // callable at runtime too
+    // Callable at runtime too
     let n = factorial(5);
     println!("5! = {}", n);
 

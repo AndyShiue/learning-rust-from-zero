@@ -40,10 +40,10 @@ use tokio_stream::StreamExt;
 
 #[tokio::main]
 async fn main() {
-    // build the simplest stream from a Vec
+    // Build the simplest stream from a Vec
     let mut stream = tokio_stream::iter(vec![1, 2, 3]);
 
-    // take values one at a time, until None
+    // Take values one at a time, until None
     while let Some(value) = stream.next().await {
         println!("got {}", value);
     }
@@ -62,7 +62,7 @@ use tokio_stream::StreamExt;
 
 #[tokio::main]
 async fn main() {
-    // just like Iterator, you can chain tools like map / filter
+    // Just like Iterator, you can chain tools like map / filter
     let mut stream = tokio_stream::iter(1..=5)
         .map(|x| x * 2)
         .filter(|x| x % 3 == 0);

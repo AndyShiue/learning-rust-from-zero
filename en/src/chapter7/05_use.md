@@ -70,7 +70,7 @@ use ::rand::RngExt; // Explicitly: rand is an external crate, not a local mod
 
 Especially useful when your own `crate` also has a `mod` named `rand` — it removes the ambiguity.
 
-### super:: and self::
+### `super::` and `self::`
 
 - `super::`: one level up, to the **parent `mod`**.
 - `self::`: the **current `mod`** (usually omitted, but occasionally useful within `use`).

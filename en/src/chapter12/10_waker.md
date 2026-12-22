@@ -26,12 +26,12 @@ use std::task::Wake;
 use std::thread::{self, Thread};
 
 struct ThreadWaker {
-    thread: Thread, // the executor's Thread
+    thread: Thread, // The executor's Thread
 }
 
 impl Wake for ThreadWaker {
     fn wake(self: Arc<Self>) {
-        self.thread.unpark(); // waking = unparking that Thread
+        self.thread.unpark(); // Waking = unparking that Thread
     }
 }
 #
@@ -62,7 +62,7 @@ use std::thread::{self, Thread};
 fn block_on<F: Future>(future: F) -> F::Output {
     let mut future = Box::pin(future);
 
-    // make a Waker that unparks this executor Thread
+    // Make a Waker that unparks this executor Thread
     let waker = Waker::from(Arc::new(ThreadWaker {
         thread: thread::current(),
     }));
@@ -71,7 +71,7 @@ fn block_on<F: Future>(future: F) -> F::Output {
     loop {
         match future.as_mut().poll(&mut cx) {
             Poll::Ready(value) => return value,
-            Poll::Pending => thread::park(), // nothing to do — sleep until unparked
+            Poll::Pending => thread::park(), // Nothing to do — sleep until unparked
         }
     }
 }
@@ -101,7 +101,7 @@ impl Wake for ThreadWaker {
 
 struct Delay {
     when: Instant,
-    started: bool, // has the timing Thread been started
+    started: bool, // Has the timing Thread been started
 }
 
 impl Delay {
@@ -123,14 +123,14 @@ impl Future for Delay {
         } else {
             if !this.started {
                 this.started = true;
-                let waker = cx.waker().clone(); // clone a Waker for the timing Thread
+                let waker = cx.waker().clone(); // Clone a Waker for the timing Thread
                 let when = this.when;
                 thread::spawn(move || {
                     let now = Instant::now();
                     if now < when {
                         thread::sleep(when - now);
                     }
-                    waker.wake(); // time's up — wake the executor
+                    waker.wake(); // Time's up — wake the executor
                 });
             }
             Poll::Pending

@@ -44,11 +44,11 @@ use tokio::time::{self, Duration};
 
 #[tokio::test]
 async fn test_with_virtual_time() {
-    time::pause(); // pause time
+    time::pause(); // Pause time
 
     let start = time::Instant::now();
 
-    // push virtual time forward 10 seconds — instant, no real waiting
+    // Push virtual time forward 10 seconds — instant, no real waiting
     time::advance(Duration::from_secs(10)).await;
 
     assert_eq!(start.elapsed(), Duration::from_secs(10));

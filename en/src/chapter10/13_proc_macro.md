@@ -99,27 +99,27 @@ use proc_macro::TokenStream;
 // 1. derive macro
 #[proc_macro_derive(MyDerive)]
 pub fn my_derive(input: TokenStream) -> TokenStream {
-    // parse input with syn, generate code with quote
-    TokenStream::new() // generates nothing
+    // Parse input with syn, generate code with quote
+    TokenStream::new() // Generates nothing
 }
 
 // 2. attribute macro
 #[proc_macro_attribute]
 pub fn my_attr(_attr: TokenStream, item: TokenStream) -> TokenStream {
-    item // returned untouched
+    item // Returned untouched
 }
 
 // 3. function-like macro
 #[proc_macro]
 pub fn my_macro(input: TokenStream) -> TokenStream {
-    input // returned untouched
+    input // Returned untouched
 }
 ```
 
 And here's the usage side (in another `crate`):
 
 ```rust,ignore
-// suppose the proc-macro crate is called my_macros
+// Suppose the proc-macro crate is called my_macros
 use my_macros::{MyDerive, my_attr, my_macro};
 
 #[derive(MyDerive)]

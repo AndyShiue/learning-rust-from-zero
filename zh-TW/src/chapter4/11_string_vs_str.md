@@ -26,7 +26,7 @@ fn greet(name: &str) {
 
 fn main() {
     let s = String::from("小明");
-    greet(&s); // &String 自動轉成 &str，完全OK！
+    greet(&s); // &String 自動轉成 &str，完全 OK！
 }
 ```
 

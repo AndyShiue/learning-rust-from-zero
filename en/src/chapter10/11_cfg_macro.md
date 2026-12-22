@@ -38,7 +38,7 @@ fn linux_only() { /* Linux-specific functionality */ }
 
 // cfg! version: both sides get compiled
 if cfg!(target_os = "linux") {
-    // linux_only(); // if the function doesn't exist, this is a compile error even on Windows!
+    // linux_only(); // If the function doesn't exist, this is a compile error even on Windows!
 }
 ```
 

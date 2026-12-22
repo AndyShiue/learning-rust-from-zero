@@ -21,14 +21,14 @@ use tokio::time::{sleep, Duration};
 
 #[tokio::main]
 async fn main() {
-    // only 3 permits total, so at most 3 tasks can work at once
+    // Only 3 permits total, so at most 3 tasks can work at once
     let semaphore = Arc::new(Semaphore::new(3));
 
     let mut handles = vec![];
     for i in 0..10 {
         let semaphore = Arc::clone(&semaphore);
         handles.push(tokio::spawn(async move {
-            // take a permit, .awaiting if none is available
+            // Take a permit, .awaiting if none is available
             let _permit = semaphore.acquire().await.expect("the semaphore was closed");
             println!("task {} got a permit, starting work", i);
             sleep(Duration::from_millis(100)).await;

@@ -76,7 +76,7 @@ fn main() {
     "hello".is_empty();    // false
     "hello".repeat(3);     // "hellohellohello"
 
-    // note: .len() returns the byte count, not the character count
+    // Note: .len() returns the byte count, not the character count
     "你好".len();           // 6 (UTF-8 bytes)
     "你好".chars().count(); // 2 (characters)
 # }
@@ -88,22 +88,22 @@ fn main() {
 fn main() {
     let sentence = "  Hello, Rust World!  ";
 
-    // trim whitespace
+    // Trim whitespace
     let trimmed = sentence.trim();
     println!("trimmed: '{}'", trimmed);
 
-    // search
+    // Search
     println!("contains Rust: {}", trimmed.contains("Rust"));
     println!("position of Rust: {:?}", trimmed.find("Rust"));
 
-    // split
+    // Split
     let words: Vec<&str> = trimmed.split_whitespace().collect();
     println!("word count: {}", words.len());
     for word in &words {
         println!("  {}", word);
     }
 
-    // replace
+    // Replace
     let replaced = trimmed.replace("Rust", "World");
     println!("after replacing: {}", replaced);
 
@@ -120,9 +120,9 @@ fn main() {
 
 ## Recap
 
-- `contains`, `starts_with`, `ends_with`, `find`: searching
-- `trim`, `trim_start`, `trim_end`: trimming whitespace
-- `replace`: replacing
+- `contains`, `starts_with`, `ends_with`, `find`: searching.
+- `trim`, `trim_start`, `trim_end`: trimming whitespace.
+- `replace`: replacing.
 - `split`, `split_whitespace`: splitting; they return iterators.
 - `chars`: iterate by character; `bytes`: iterate by byte.
 - `len` returns the byte count; use `.chars().count()` for characters.

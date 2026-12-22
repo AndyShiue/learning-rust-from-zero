@@ -82,8 +82,8 @@ If the value in a `const` generic position isn't a simple literal or path, wrap 
 fn example<const N: usize>() -> [i32; N] { [0; N] }
 
 fn main() {
-    let a = example::<3>();         // literal, no {} needed
-    let b = example::<{ 1 + 2 }>(); // expression, needs {}
+    let a = example::<3>();         // Literal, no {} needed
+    let b = example::<{ 1 + 2 }>(); // Expression, needs {}
 }
 ```
 
@@ -126,7 +126,7 @@ fn main() {
     let hellos: [&str; 3] = filled("hello");
     println!("{:?}", hellos);
 
-    // expression syntax
+    // Expression syntax
     let zeros = filled::<i32, { 2 + 3 }>(0);
     println!("{:?}", zeros);
 }

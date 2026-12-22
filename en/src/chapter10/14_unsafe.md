@@ -46,9 +46,9 @@ A raw pointer is a pointer with no borrow-rule protection. **Creating** one does
 ```rust,editable
 fn main() {
     let x = 42;
-    let ptr: *const i32 = &raw const x; // creating: no unsafe needed
+    let ptr: *const i32 = &raw const x; // Creating: no unsafe needed
 
-    let value = unsafe { *ptr }; // dereferencing: unsafe needed
+    let value = unsafe { *ptr }; // Dereferencing: unsafe needed
     println!("{}", value); // 42
 }
 ```
@@ -128,7 +128,7 @@ Take the standard library's `Vec`: it uses `unsafe` internally to manage memory,
 
 ```rust,editable
 fn main() {
-    // raw pointers
+    // Raw pointers
     let mut x = 42;
     let ptr_const: *const i32 = &raw const x;
     let ptr_mut: *mut i32 = &raw mut x;

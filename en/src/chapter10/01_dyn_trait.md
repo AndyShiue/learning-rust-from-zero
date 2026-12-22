@@ -42,7 +42,7 @@ impl Describe for Dog {
 But since we don't know what it actually is, the size of `dyn Describe` isn't fixed — `Cat` might take 1 byte while `Dog` takes 100 bytes, and the compiler can't know at compile time which one it'll be. So `dyn Describe` is a DST (which we learned about in Appendix I's DST introduction) and must live behind a pointer:
 
 - `&dyn Describe` — borrowed.
-- `Box<dyn Describe>` — owned
+- `Box<dyn Describe>` — owned.
 
 ```rust,editable
 trait Describe {
@@ -150,8 +150,8 @@ fn print_it(x: &impl Display) {
 }
 
 fn main() {
-    print_it(&42);      // the compiler generates print_it::<i32>
-    print_it(&"hello"); // the compiler generates print_it::<&str>
+    print_it(&42);      // The compiler generates print_it::<i32>
+    print_it(&"hello"); // The compiler generates print_it::<&str>
 }
 ```
 

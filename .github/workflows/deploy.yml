@@ -2,6 +2,8 @@ name: deployment
 on:
   push:
     branches: [main]
+  # Run on main to refresh /beta/ without a new production commit.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,7 +25,60 @@ env:
   NOTO_SANS_MONO_CJK_TC_REGULAR_SHA256: "82a040aed900bba51b5990bc158a86b264c8ad5071a2d8911e8696350e0794b3"
 
 jobs:
+  preview:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    # Build branch code separately, without Pages, OIDC or deployment secrets.
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.ref.outputs.sha }}
+    steps:
+      - name: Resolve the optional beta branch
+        id: ref
+        run: |
+          refs=$(git ls-remote --heads "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/beta)
+          echo "sha=$(awk '{print $1}' <<< "$refs")" >> "$GITHUB_OUTPUT"
+
+      - name: Check out beta
+        if: steps.ref.outputs.sha != ''
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.ref.outputs.sha }}
+          persist-credentials: false
+
+      - name: Restore mdBook for the preview
+        if: steps.ref.outputs.sha != ''
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cargo/bin/mdbook
+          key: mdbook-${{ runner.os }}-${{ runner.arch }}-${{ env.MDBOOK_VERSION }}
+
+      - name: Install mdBook on a cache miss
+        if: steps.ref.outputs.sha != '' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          cargo install mdbook --version "$MDBOOK_VERSION" --locked
+
+      - name: Build both preview editions and tutor archives
+        if: steps.ref.outputs.sha != ''
+        run: |
+          test "$(mdbook --version)" = "mdbook v${MDBOOK_VERSION}"
+          python3 -B scripts/build_beta.py
+
+      - name: Pass only the static subtree to the deployment job
+        if: steps.ref.outputs.sha != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: preview-${{ steps.ref.outputs.sha }}
+          path: build/beta-site/
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
   deploy:
+    needs: preview
     runs-on: ubuntu-26.04
     environment:
       name: github-pages
@@ -131,6 +186,24 @@ jobs:
           python3 scripts/add_seo_metadata.py public
           python3 scripts/generate_sitemap.py public
 
+      # Keep /beta/ out of the production sitemap and IndexNow submission.
+      - name: Mount the preview under /beta/
+        if: needs.preview.outputs.sha != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: preview-${{ needs.preview.outputs.sha }}
+          path: public/beta
+
+      - name: Check preview entry points and reuse the unchanged print editions
+        if: needs.preview.outputs.sha != ''
+        run: |
+          for lang in zh-TW en; do
+            test -s "public/beta/$lang/index.html"
+            test -s "public/beta/$lang/reading-paths.html"
+            test -s "public/beta/$lang/rust-book-src.zip"
+            cp "public/$lang/book.pdf" "public/beta/$lang/book.pdf"
+          done
+
       - name: Add IndexNow verification file
         id: indexnow_key
         env:
@@ -177,7 +250,7 @@ jobs:
       - name: Submit changed URLs to IndexNow
         id: indexnow_submit
         if: >-
-          steps.indexnow_key.outputs.configured == 'true'
+          github.event_name == 'push' && steps.indexnow_key.outputs.configured == 'true'
           && (steps.deployment.outcome == 'success' || steps.deployment_retry.outcome == 'success')
         continue-on-error: true
         env:

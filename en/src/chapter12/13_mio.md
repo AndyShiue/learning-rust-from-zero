@@ -42,23 +42,23 @@ use mio::net::TcpListener;
 use mio::{Events, Interest, Poll, Token};
 use std::time::Duration;
 
-// the listener's name tag
+// The listener's name tag
 const SERVER: Token = Token(0);
 
 fn main() {
     let mut poll = Poll::new().expect("Poll creation failed");
-    let mut events = Events::with_capacity(128); // receive at most 128 events at a time
+    let mut events = Events::with_capacity(128); // Receive at most 128 events at a time
 
     let addr = "127.0.0.1:8080".parse().expect("failed to parse the address");
     let mut listener = TcpListener::bind(addr).expect("bind failed");
 
-    // register the listener with the Poll: name tag SERVER, interested in "readable" events
+    // Register the listener with the Poll: name tag SERVER, interested in "readable" events
     // (someone connecting counts as readable)
     poll.registry()
         .register(&mut listener, SERVER, Interest::READABLE)
         .expect("register failed");
 
-    // another thread connects after one second
+    // Another thread connects after one second
     std::thread::spawn(|| {
         std::thread::sleep(Duration::from_secs(1));
         let _ = std::net::TcpStream::connect("127.0.0.1:8080");
@@ -72,13 +72,13 @@ fn main() {
         for event in events.iter() {
             match event.token() {
                 SERVER => {
-                    // token matches: the listener reported readable, so try accepting
+                    // Token matches: the listener reported readable, so try accepting
                     match listener.accept() {
                         Ok((_stream, addr)) => {
                             println!("someone connected: {}", addr);
-                            return; // it's an example, so call it a day
+                            return; // It's an example, so call it a day
                         }
-                        // readiness events may be spurious; just wait for the next one
+                        // Readiness events may be spurious; just wait for the next one
                         Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {}
                         Err(e) => panic!("accept failed: {}", e),
                     }

@@ -17,10 +17,10 @@ use tokio::sync::mpsc;
 
 #[tokio::main]
 async fn main() {
-    // create a bounded channel with capacity 32
+    // Create a bounded channel with capacity 32
     let (tx, mut rx) = mpsc::channel::<i32>(32);
 
-    // producer: spawned off to send 5 jobs
+    // Producer: spawned off to send 5 jobs
     tokio::spawn(async move {
         for i in 0..5 {
             tx.send(i).await.expect("the receiver was closed");
@@ -29,7 +29,7 @@ async fn main() {
         // tx drops here; once the remaining messages are received, recv returns None
     });
 
-    // consumer: keep receiving until the channel closes
+    // Consumer: keep receiving until the channel closes
     while let Some(value) = rx.recv().await {
         println!("received {}", value);
     }

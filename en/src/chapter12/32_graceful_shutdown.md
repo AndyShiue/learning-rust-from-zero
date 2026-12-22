@@ -8,7 +8,7 @@ Assemble the tools from earlier episodes into a complete graceful shutdown flow.
 
 ### What Is Graceful Shutdown
 
-When a server needs to stop, the crudest approach is to just kill it — but then work in progress is cut off mid-flight, possibly leaving corrupted data and unanswered requests. **graceful shutdown** is the politer way: on receiving a stop request, don't hard-cut — instead, "**tell everyone to wrap up → wait for work in hand to finish; on timeout, request cancellation of the remaining work**."
+When a server needs to stop, the crudest approach is to just kill it — but then work in progress is cut off mid-flight, possibly leaving corrupted data and unanswered requests. **Graceful shutdown** is the politer way: on receiving a stop request, don't hard-cut — instead, "**tell everyone to wrap up → wait for work in hand to finish; on timeout, request cancellation of the remaining work**."
 
 Break it into three ingredients:
 
@@ -35,8 +35,8 @@ use tokio::task::JoinSet;
 use tokio::time::{sleep, timeout};
 
 async fn wait_next_job(id: u32, next_job: &mut u32) -> u32 {
-    // here sleep stands in for "waiting for the next job to come in".
-    // this wait may be cancelled by shutdown; actual processing happens outside the select!.
+    // Here sleep stands in for "waiting for the next job to come in".
+    // This wait may be cancelled by shutdown; actual processing happens outside the select!.
     sleep(Duration::from_millis(500)).await;
     let job = *next_job;
     *next_job += 1;
@@ -45,8 +45,8 @@ async fn wait_next_job(id: u32, next_job: &mut u32) -> u32 {
 }
 
 async fn process_job(id: u32, job: u32) {
-    // this stands in for "actually processing the job".
-    // it's deliberately outside the select!, so shutdown can't cancel it midway.
+    // This stands in for "actually processing the job".
+    // It's deliberately outside the select!, so shutdown can't cancel it midway.
     sleep(Duration::from_millis(300)).await;
     println!("worker {} finished job {}", id, job);
 }
@@ -56,16 +56,16 @@ async fn worker(id: u32, mut shutdown: watch::Receiver<bool>) {
 
     loop {
         let job = tokio::select! {
-            // waiting for the next job: this can be cancelled by shutdown
+            // Waiting for the next job: this can be cancelled by shutdown
             job = wait_next_job(id, &mut next_job) => job,
-            // the wrap-up signal
+            // The wrap-up signal
             _ = shutdown.changed() => {
                 println!("worker {} got the shutdown signal, exiting", id);
                 break;
             }
         };
 
-        // process outside select!, so shutdown cannot drop it midway
+        // Process outside select!, so shutdown cannot drop it midway
         process_job(id, job).await;
     }
 }
@@ -80,10 +80,10 @@ async fn drain_workers(workers: &mut JoinSet<()>) {
 
 #[tokio::main]
 async fn main() {
-    // the watch flag used to broadcast shutdown
+    // The watch flag used to broadcast shutdown
     let (shutdown_tx, shutdown_rx) = watch::channel(false);
 
-    // manage all workers with a JoinSet
+    // Manage all workers with a JoinSet
     let mut workers = JoinSet::new();
     for id in 0..3 {
         workers.spawn(worker(id, shutdown_rx.clone()));
@@ -170,7 +170,7 @@ async fn worker(id: u32, token: CancellationToken) {
     loop {
         let job = tokio::select! {
             job = wait_next_job(id, &mut next_job) => job,
-            _ = token.cancelled() => { // wait directly on "being cancelled"
+            _ = token.cancelled() => { // Wait directly on "being cancelled"
                 println!("worker {} got cancelled, exiting", id);
                 break;
             }
@@ -194,11 +194,11 @@ async fn main() {
 
     let mut workers = JoinSet::new();
     for id in 0..3 {
-        workers.spawn(worker(id, token.clone())); // each worker gets a clone
+        workers.spawn(worker(id, token.clone())); // Each worker gets a clone
     }
 
     tokio::signal::ctrl_c().await.expect("failed to listen for Ctrl-C");
-    token.cancel(); // one command, everyone cancelled
+    token.cancel(); // One command, everyone cancelled
 
     match timeout(Duration::from_secs(5), drain_workers(&mut workers)).await {
         Ok(()) => println!("all workers have ended"),

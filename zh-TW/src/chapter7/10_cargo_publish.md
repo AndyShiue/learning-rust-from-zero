@@ -42,10 +42,10 @@ categories = ["mathematics"]
 根據[官方文件](https://doc.rust-lang.org/cargo/reference/publishing.html)，發布前應填寫：
 
 - `license`（或 `license-file`）：開源授權條款（如 `MIT`、`Apache-2.0`、`MIT OR Apache-2.0`）。
-- `description`：一行簡短描述
-- `homepage`：專案首頁網址
-- `repository`：原始碼倉庫網址
-- `readme`：README 檔案路徑
+- `description`：一行簡短描述。
+- `homepage`：專案首頁網址。
+- `repository`：原始碼倉庫網址。
+- `readme`：README 檔案路徑。
 
 另外建議但非必需：
 

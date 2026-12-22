@@ -39,7 +39,7 @@ unsafe extern "C" {
 }
 
 fn main() {
-    let result = fabs(-42.0); // callable without unsafe!
+    let result = fabs(-42.0); // Callable without unsafe!
     println!("fabs(-42.0) = {}", result);
 }
 ```
@@ -66,7 +66,7 @@ pub extern "C" fn add(a: i32, b: i32) -> i32 {
 
 ```rust,noplayground
 unsafe extern "C" {
-    static daylight: i32; // a global variable on the C side
+    static daylight: i32; // A global variable on the C side
 }
 #
 # fn main() {}
@@ -86,10 +86,10 @@ pub extern "C" fn rust_add(a: i32, b: i32) -> i32 {
 }
 
 fn main() {
-    // functions marked safe don't need unsafe
+    // Functions marked safe don't need unsafe
     println!("fabs(-10.0) = {}", fabs(-10.0));
 
-    // unmarked ones do
+    // Unmarked ones do
     let root = unsafe { sqrt(25.0) };
     println!("sqrt(25.0) = {}", root);
 

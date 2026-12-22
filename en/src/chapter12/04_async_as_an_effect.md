@@ -49,7 +49,7 @@ async fn add(a: i32, b: i32) -> i32 {
 }
 
 fn normal_function() {
-    let sum = add(3, 4).await; // compile error: can't .await in a regular function
+    let sum = add(3, 4).await; // Compile error: can't .await in a regular function
 }
 #
 # fn main() {}
@@ -125,7 +125,7 @@ async fn add(a: i32, b: i32) -> i32 {
 
 fn main() {
     let runtime = tokio::runtime::Runtime::new().expect("failed to create the runtime");
-    let sum = runtime.block_on(add(3, 4)); // run the Future into a plain value now
+    let sum = runtime.block_on(add(3, 4)); // Run the Future into a plain value now
     println!("the result is {}", sum);
 }
 ```

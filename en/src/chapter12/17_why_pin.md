@@ -13,9 +13,9 @@ Recap: once a `Future` in a self-referential state gets moved, its internal self
 Remember the sequence we ran on `Counter` last episode?
 
 ```rust,ignore
-let _ = Pin::new(&mut counter).poll(&mut cx); // poll once
-let mut moved = counter; // move the whole thing to a new spot with let
-let _ = Pin::new(&mut moved).poll(&mut cx); // poll again
+let _ = Pin::new(&mut counter).poll(&mut cx); // Poll once
+let mut moved = counter; // Move the whole thing to a new spot with let
+let _ = Pin::new(&mut moved).poll(&mut cx); // Poll again
 ```
 
 The two `poll`s printed different addresses — proving a `Future` really can be "polled, moved away, polled again." `Counter` has no self-references, so the move doesn't matter; but run the same routine on a self-referential `Future`, and by the second `poll` it lies at a new address with its self-pointing pointer dangling.
@@ -98,10 +98,10 @@ fn main() {
     let boxed = Box::pin(Data { value: 7 });
     println!("before entering the queue, the value is at {:p}", &*boxed);
 
-    queue.push(boxed); // the Pin<Box<Data>> pointer moves into the Vec
-    let popped = queue.pop().unwrap(); // and moves back out
+    queue.push(boxed); // The Pin<Box<Data>> pointer moves into the Vec
+    let popped = queue.pop().unwrap(); // And moves back out
 
-    println!("after leaving the queue, the value is at {:p}", &*popped); // identical address
+    println!("after leaving the queue, the value is at {:p}", &*popped); // Identical address
 }
 ```
 

@@ -59,7 +59,7 @@ trait Config {
 struct MyApp;
 
 impl Config for MyApp {
-    const TIMEOUT: u64 = 60; // override the default
+    const TIMEOUT: u64 = 60; // Override the default
     // RETRIES uses the default of 3
 }
 
@@ -110,7 +110,7 @@ impl Bounded for Temperature {
     const UPPER: i32 = 1000;
 }
 
-// associated const in an impl
+// Associated const in an impl
 struct Grid;
 
 impl Grid {

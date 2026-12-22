@@ -26,7 +26,7 @@ use tokio::time::{sleep, Duration};
 async fn main() {
     let mut set = JoinSet::new();
 
-    // dynamically spawn five jobs, deliberately with different delays
+    // Dynamically spawn five jobs, deliberately with different delays
     for i in 0..5 {
         set.spawn(async move {
             sleep(Duration::from_millis(100 * (5 - i))).await;
@@ -34,7 +34,7 @@ async fn main() {
         });
     }
 
-    // received in completion order (not spawn order)
+    // Received in completion order (not spawn order)
     while let Some(result) = set.join_next().await {
         let value = result.expect("task panicked or was cancelled");
         println!("done: {}", value);
@@ -79,12 +79,12 @@ use tokio_stream::StreamExt;
 async fn main() {
     let mut futures = FuturesUnordered::new();
 
-    // dynamically push in a pile of Futures (they don't become independent Tasks)
+    // Dynamically push in a pile of Futures (they don't become independent Tasks)
     for i in 0..5 {
         futures.push(async move { i * 2 });
     }
 
-    // it's a Stream — results pop out in completion order
+    // It's a Stream — results pop out in completion order
     while let Some(value) = futures.next().await {
         println!("done: {}", value);
     }

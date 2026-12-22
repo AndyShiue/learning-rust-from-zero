@@ -20,7 +20,7 @@ cargo build --release
 
 這會產生最佳化過的執行檔，放在 `target/release/` 而不是 `target/debug/`。差異可以非常大——有些程式 release 版本跑起來快好幾倍。
 
-### Cargo.toml
+### `Cargo.toml`
 
 每個 Cargo 專案的根目錄都有 `Cargo.toml`。TOML 是一種設定檔格式，設計得讓人好讀好寫。
 
@@ -61,7 +61,7 @@ rand = "0.10"
 
 [crates.io](https://crates.io) 是 Rust 的官方 `crate` registry。你可以在上面搜尋 `crate`、看下載數、閱讀文件。每個 `crate` 頁面都會有：
 
-- 使用說明和版本歷史
+- 使用說明和版本歷史。
 - 連結到 [docs.rs](https://docs.rs) 的自動產生文件。
 - 下載數（可以當作 `crate` 熱門程度的參考）。
 

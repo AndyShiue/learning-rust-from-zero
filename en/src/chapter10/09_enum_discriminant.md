@@ -97,7 +97,7 @@ enum Shape {
 }
 
 fn main() {
-    Shape::Circle(3.0) as i32; // compile error!
+    Shape::Circle(3.0) as i32; // Compile error!
 }
 ```
 

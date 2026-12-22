@@ -22,7 +22,7 @@ struct Point { x: i32, y: i32 }
 
 差一個驚嘆號 `!`。
 
-### derive
+### `derive`
 
 ```rust,noplayground
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -159,7 +159,7 @@ fn main() {
 - `#[derive(...)]`：自動實作 `trait`。
 - `#[allow/warn/deny(...)]`：控制警告。
 - `#[cfg(...)]`：條件編譯。
-- `#[test]` / `#[should_panic]` / `#[ignore]`：測試相關
+- `#[test]` / `#[should_panic]` / `#[ignore]`：測試相關。
 - `#[must_use]`：忽略回傳值時警告。
 - `#[deprecated]`：標記已棄用。
 - `///` 是 `#[doc = "..."]` 的簡寫，`//!` 是 `#![doc = "..."]` 的簡寫。

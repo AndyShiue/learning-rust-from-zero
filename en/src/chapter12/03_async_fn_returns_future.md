@@ -19,7 +19,7 @@ async fn say_hello() {
 
 #[tokio::main]
 async fn main() {
-    say_hello(); // note: this line does NOT print hello!
+    say_hello(); // Note: this line does NOT print hello!
 }
 ```
 
@@ -43,7 +43,7 @@ async fn say_hello() {
 
 #[tokio::main]
 async fn main() {
-    say_hello().await; // this time hello gets printed
+    say_hello().await; // This time hello gets printed
 }
 ```
 
@@ -60,7 +60,7 @@ async fn say_hello() {
 
 #[tokio::main]
 async fn main() {
-    let x: () = say_hello(); // compile error
+    let x: () = say_hello(); // Compile error
 }
 ```
 

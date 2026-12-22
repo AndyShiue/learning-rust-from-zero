@@ -30,7 +30,7 @@ Like the array's `[0; 5]`, `vec!` supports the "repeat N times" form too:
 
 ```rust,noplayground
 # fn main() {
-    let zeros = vec![0; 10]; // ten 0s
+    let zeros = vec![0; 10]; // Ten 0s
 # }
 ```
 

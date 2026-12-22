@@ -89,8 +89,8 @@ A few more examples:
 
 ```rust,editable
 fn main() {
-    let ones = [1; 10];    // ten 1s
-    let flags = [true; 3]; // three trues
+    let ones = [1; 10];    // Ten 1s
+    let flags = [true; 3]; // Three trues
     println!("{:?}", ones);
     println!("{:?}", flags);
 }

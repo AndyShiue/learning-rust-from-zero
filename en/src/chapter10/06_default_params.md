@@ -50,7 +50,7 @@ struct Container<T = String> {
 
 fn main() {
     let c: Container = Container { value: String::from("hello") }; // T defaults to String
-    let c2: Container<i32> = Container { value: 42 };              // specified manually
+    let c2: Container<i32> = Container { value: 42 };              // Specified manually
 }
 ```
 
@@ -65,7 +65,7 @@ struct Buffer<const N: usize = 1024> {
 
 fn main() {
     let buf: Buffer = Buffer { data: [0; 1024] };     // N defaults to 1024
-    let small: Buffer<64> = Buffer { data: [0; 64] }; // specified manually
+    let small: Buffer<64> = Buffer { data: [0; 64] }; // Specified manually
 }
 ```
 
@@ -99,7 +99,7 @@ fn main() {
     let p1: Pair<i32> = Pair { first: 1, second: 2 };
     p1.show();
 
-    // specify U manually
+    // Specify U manually
     let p2: Pair<i32, &str> = Pair { first: 42, second: "hello" };
     p2.show();
 }

@@ -31,7 +31,7 @@ union IntOrBool {
 #
 # fn main() {
     let u = IntOrBool { i: 1 };
-    let value = unsafe { u.i }; // reading requires unsafe
+    let value = unsafe { u.i }; // Reading requires unsafe
 # }
 ```
 
@@ -57,21 +57,21 @@ union IntOrBool {
 }
 
 fn main() {
-    // writing needs no unsafe
+    // Writing needs no unsafe
     let u = IntOrBool { b: true };
 
-    // reading does
+    // Reading does
     unsafe {
-        // wrote b, reading b — fine
+        // Wrote b, reading b — fine
         println!("b = {}", u.b);
     }
 
     let v = IntOrBool { i: 42 };
     unsafe {
         println!("i = {}", v.i);
-        // never do this:
+        // Never do this:
         // println!("b = {}", v.b);
-        // a bool must be 0 or 1, but this memory holds 42 → undefined behavior!
+        // A bool must be 0 or 1, but this memory holds 42 → undefined behavior!
     }
 
     // IntOrBool is 4 bytes

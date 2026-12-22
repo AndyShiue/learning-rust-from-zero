@@ -102,7 +102,7 @@ fn main() {
 ## 重點整理
 
 - `Future` `trait` 的核心是 `poll`，回傳 `Poll::Ready(value)`（好了）或 `Poll::Pending`（還沒好）。
-- `poll` 的 `self` 是 `Pin<&mut Self>`， `Pin` 是少數能直接放在 `self` 位置的特別型別；目前先當成「受限的 `&mut Self`」。
+- `poll` 的 `self` 是 `Pin<&mut Self>`，`Pin` 是少數能直接放在 `self` 位置的特別型別；目前先當成「受限的 `&mut Self`」。
 - **executor** 負責不斷 `poll` 一個 `Future` 直到 `Ready`；標準庫不附 executor，要自己做或靠 runtime 提供。
 - `Box::pin` 把值放 heap 並釘住、`as_mut` 借出 `Pin<&mut T>`，兩者配合讓 `loop` 能反覆 `poll` 同一個 `Future`。
 - 前幾集的 `async` 其實都沒在等東西，`poll` 一次就 `Ready`；下一集的 `Delay` 才會真的有 `Pending` 的狀況。

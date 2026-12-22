@@ -15,7 +15,7 @@ fn main() {
     let p1 = String::from("hello");
     println!("p1's address: {:p}", &p1);
 
-    let p2 = p1; // move: relocate p1 into p2
+    let p2 = p1; // Move: relocate p1 into p2
     println!("p2's address: {:p}", &p2);
 }
 ```
@@ -38,7 +38,7 @@ Do such "pointing at itself" values actually come up? They do — **a self-refer
 async fn borrows() {
     let s = String::from("hello");
     let r = &s; // r borrows s
-    other().await; // crossing an .await — both s and r must be preserved by the state machine
+    other().await; // Crossing an .await — both s and r must be preserved by the state machine
     println!("{}", r); // r is used after the .await
 }
 #
@@ -75,10 +75,10 @@ fn main() {
     let mut cx = Context::from_waker(Waker::noop());
 
     let mut counter = Counter { count: 0 };
-    let _ = Pin::new(&mut counter).poll(&mut cx); // poll once
+    let _ = Pin::new(&mut counter).poll(&mut cx); // Poll once
 
-    let mut moved = counter; // move to a new location
-    let _ = Pin::new(&mut moved).poll(&mut cx); // poll again
+    let mut moved = counter; // Move to a new location
+    let _ = Pin::new(&mut moved).poll(&mut cx); // Poll again
 }
 ```
 
@@ -106,14 +106,14 @@ fn main() {
     let mut cx = Context::from_waker(Waker::noop());
     let mut fut = borrows();
 
-    // try to do what Counter did: poll once
-    let _ = Pin::new(&mut fut).poll(&mut cx); // compile error!
+    // Try to do what Counter did: poll once
+    let _ = Pin::new(&mut fut).poll(&mut cx); // Compile error!
 
-    // then move to a new location
+    // Then move to a new location
     let mut moved = fut;
 
-    // and poll again
-    let _ = Pin::new(&mut moved).poll(&mut cx); // this wouldn't be allowed either
+    // And poll again
+    let _ = Pin::new(&mut moved).poll(&mut cx); // This wouldn't be allowed either
 }
 ```
 

@@ -42,10 +42,10 @@ categories = ["mathematics"]
 Per [the official documentation](https://doc.rust-lang.org/cargo/reference/publishing.html), fill in before publishing:
 
 - `license` (or `license-file`): the open-source license (e.g. `MIT`, `Apache-2.0`, `MIT OR Apache-2.0`).
-- `description`: a one-line summary
-- `homepage`: the project homepage URL
-- `repository`: the source repository URL
-- `readme`: the README file's path
+- `description`: a one-line summary.
+- `homepage`: the project homepage URL.
+- `repository`: the source repository URL.
+- `readme`: the README file's path.
 
 Recommended but not required:
 

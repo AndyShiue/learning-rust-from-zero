@@ -26,8 +26,8 @@ Piece by piece:
 
 ```rust,ignore
 pub enum Poll<T> {
-    Ready(T), // done — here's the result
-    Pending,  // not yet — ask again later
+    Ready(T), // Done — here's the result
+    Pending,  // Not yet — ask again later
 }
 ```
 
@@ -53,18 +53,18 @@ use std::future::Future;
 use std::task::{Context, Poll, Waker};
 
 fn block_on<F: Future>(future: F) -> F::Output {
-    // put the Future on the heap and "pin" it, getting a Pin<Box<F>>
+    // Put the Future on the heap and "pin" it, getting a Pin<Box<F>>
     let mut future = Box::pin(future);
 
-    // make a Context wrapping a do-nothing Waker — what it's for comes later
+    // Make a Context wrapping a do-nothing Waker — what it's for comes later
     let mut cx = Context::from_waker(Waker::noop());
 
     loop {
         // .as_mut() borrows the Pin<Box<F>> as Pin<&mut F>, exactly the type poll wants
         match future.as_mut().poll(&mut cx) {
-            Poll::Ready(value) => return value, // done — return the result
+            Poll::Ready(value) => return value, // Done — return the result
             Poll::Pending => {
-                // not ready; this dumbest executor just polls again (busy-spins)
+                // Not ready; this dumbest executor just polls again (busy-spins)
             }
         }
     }

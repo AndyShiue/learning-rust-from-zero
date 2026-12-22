@@ -54,7 +54,7 @@ fn main() {
     let r1 = &x;
     let r2 = &x;
     let r3 = &x;
-    println!("{} {} {}", r1, r2, r3); // 完全OK
+    println!("{} {} {}", r1, r2, r3); // 完全 OK
 }
 ```
 

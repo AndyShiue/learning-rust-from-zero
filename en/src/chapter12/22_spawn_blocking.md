@@ -19,8 +19,8 @@ A bad example:
 #
 #[tokio::main]
 async fn main() {
-    // heavy synchronous computation inside an async task — bad!
-    let sum: u64 = (0..2_000_000_000u64).sum(); // no .await anywhere in this stretch
+    // Heavy synchronous computation inside an async task — bad!
+    let sum: u64 = (0..2_000_000_000u64).sum(); // No .await anywhere in this stretch
     println!("sum: {}", sum);
 }
 ```
@@ -37,11 +37,11 @@ For this kind of "must block" work, the fix is `tokio::task::spawn_blocking`. It
 #[tokio::main]
 async fn main() {
     let handle = tokio::task::spawn_blocking(|| {
-        // heavy computation goes to the dedicated blocking pool
+        // Heavy computation goes to the dedicated blocking pool
         (0..2_000_000_000u64).sum::<u64>()
     });
 
-    // if the work isn't done yet, awaiting here yields the thread until it is
+    // If the work isn't done yet, awaiting here yields the thread until it is
     let sum = handle.await.expect("the blocking task failed");
     println!("sum: {}", sum);
 }

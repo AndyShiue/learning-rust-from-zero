@@ -24,7 +24,7 @@ macro_rules! say_hello {
 }
 
 fn main() {
-    say_hello!(); // prints Hello!
+    say_hello!(); // Prints Hello!
 }
 ```
 
@@ -121,7 +121,7 @@ A macro defined with `macro_rules!` can only be used after its definition (unlik
 To make a macro usable by other `crate`s, add `#[macro_export]` in front. When referring to items from the defining `crate` inside the macro, use the `$crate` path — that way the path resolves correctly no matter what name the user's `crate` gives yours:
 
 ```rust,noplayground
-// in the my_lib crate
+// In the my_lib crate
 
 pub fn _log_impl(msg: &str) {
     println!("[LOG] {}", msg);

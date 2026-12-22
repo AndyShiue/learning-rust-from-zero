@@ -135,8 +135,8 @@ fn main() {
 - `.contains_key(&key)`：檢查 key 是否存在，回傳 `bool`。
 - `.len()`：回傳有幾組 key-value。
 - `.is_empty()`：是不是空的。
-- `.keys()`：所有 key 的迭代器
-- `.values()`：所有 value 的迭代器
+- `.keys()`：所有 key 的迭代器。
+- `.values()`：所有 value 的迭代器。
 
 ## 範例程式碼
 

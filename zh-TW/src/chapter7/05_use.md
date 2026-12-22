@@ -70,7 +70,7 @@ use ::rand::RngExt; // 明確表示 rand 是外部 crate，不是本地 mod
 
 這在你的 `crate` 裡也有一個叫 `rand` 的 `mod` 時特別有用，可以避免歧義。
 
-### super:: 和 self::
+### `super::` 和 `self::`
 
 - `super::`：往上一層，指向**父 `mod`**。
 - `self::`：指向**當前 `mod`**（通常省略，但有時在 `use` 中有用）。

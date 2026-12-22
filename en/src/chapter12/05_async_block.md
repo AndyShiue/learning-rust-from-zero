@@ -15,13 +15,13 @@ Besides `async fn`, Rust also lets you create a `Future` **on the spot**, mid-pr
 #
 #[tokio::main]
 async fn main() {
-    // this async block is itself a Future
+    // This async block is itself a Future
     let fut = async {
         println!("I'm inside an async block");
         42
     };
 
-    // just like an async fn, it only runs when .awaited
+    // Just like an async fn, it only runs when .awaited
     let value = fut.await;
     println!("got {}", value);
 }
@@ -29,7 +29,7 @@ async fn main() {
 
 Note: exactly like an `async fn`, merely writing `async { ... }` doesn't execute its contents — you've only made a lazy `Future`, and it makes progress only when `.await`ed.
 
-### How `async fn` and `async` blocks Relate
+### How `async fn` and `async` Blocks Relate
 
 A rough first cut at telling them apart:
 
@@ -55,7 +55,7 @@ async fn main() {
 
     fut.await;
 
-    // println!("{}", name); // compile error: name has been moved into the async block
+    // println!("{}", name); // Compile error: name has been moved into the async block
 }
 ```
 
@@ -67,7 +67,7 @@ Here's an interesting contrast. In the `Result` world, if you want "a block righ
 
 ```rust,editable
 fn main() {
-    // define a closure, then call it immediately with ()
+    // Define a closure, then call it immediately with ()
     let result: Result<i32, std::num::ParseIntError> = (|| {
         let x = "3".parse::<i32>()?;
         let y = "4".parse::<i32>()?;
@@ -94,7 +94,7 @@ async fn get_number() -> i32 {
 #[tokio::main]
 async fn main() {
     let value = (|| {
-        get_number().await // compile error: can't .await in an ordinary closure
+        get_number().await // Compile error: can't .await in an ordinary closure
     })();
 }
 ```
@@ -113,7 +113,7 @@ async fn get_number() -> i32 {
 #[tokio::main]
 async fn main() {
     let value = async {
-        get_number().await // works this time, because this is an async block
+        get_number().await // Works this time, because this is an async block
     }.await;
     println!("{}", value);
 }

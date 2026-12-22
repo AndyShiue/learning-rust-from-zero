@@ -17,10 +17,10 @@ Each `select!` branch looks roughly like:
 ```rust,ignore
 tokio::select! {
     pattern = future => {
-        // when future completes, its output is caught by pattern
+        // When future completes, its output is caught by pattern
     }
     _ = other_future => {
-        // we don't care about other_future's output
+        // We don't care about other_future's output
     }
 }
 ```
@@ -81,7 +81,7 @@ extern crate tokio;
 use tokio::time::{sleep, Duration};
 
 async fn do_work() {
-    sleep(Duration::from_secs(5)).await; // pretend the work takes five seconds
+    sleep(Duration::from_secs(5)).await; // Pretend the work takes five seconds
     println!("work finished");
 }
 
@@ -154,7 +154,7 @@ tokio::select! {
         handle_message(msg).await;
     }
     else => {
-        break; // no branch could run this round
+        break; // No branch could run this round
     }
 }
 ```
