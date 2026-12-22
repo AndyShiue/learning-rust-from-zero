@@ -38,7 +38,7 @@ trait Copy: Clone { }
 
 為什麼？因為 `Copy` 是一種「自動複製」的能力，而 `Clone` 是「手動複製」的能力。邏輯上，如果你能自動複製，那你也一定能手動複製。所以 `Copy` 要求 `Clone` 作為前提。
 
-這就是為什麼 `#[derive(Copy, Clone)]` 會同時寫上兩個。在這個例子中，只寫 `derive(Copy)` 會失敗，因為 `Point` 沒有用其他方式實作 `Clone`。如果手動實作了 `Clone`，就可以單獨 derive `Copy`。
+這就是為什麼 `#[derive(Copy, Clone)]` 會同時寫上兩個。以下方的 `Point` 為例，只寫 `derive(Copy)` 會失敗，因為它沒有用其他方式實作 `Clone`。如果手動實作了 `Clone`，就可以單獨 derive `Copy`。
 
 ### `DerefMut: Deref`
 

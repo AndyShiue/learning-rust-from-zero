@@ -22,7 +22,7 @@ struct Point { x: i32, y: i32 }
 
 差一個驚嘆號 `!`。
 
-### derive
+### `derive`
 
 ```rust,noplayground
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

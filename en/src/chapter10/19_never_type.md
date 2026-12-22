@@ -22,7 +22,7 @@ fn forever() -> ! {
 
 `-> !` means this function cannot possibly return.
 
-### What Has Type !
+### What Has Type `!`
 
 - `panic!("...")` — panics the current `Thread` instead of returning normally.
 - `std::process::exit(0)` — the program ends.

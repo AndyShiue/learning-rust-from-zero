@@ -10,7 +10,7 @@
 
 ### `Cell` 的概念
 
-`Cell<T>` 提供內部可變性——即使只有共享參考，也能用 `.get()` 複製值、用 `.set(v)` 替換值，**不需要可變參考**。
+`Cell<T>` 提供 interior mutability（內部可變性）——即使只有共享參考，也能用 `.get()` 複製值、用 `.set(v)` 替換值，**不需要可變參考**。
 
 ```rust,editable
 use std::cell::Cell;

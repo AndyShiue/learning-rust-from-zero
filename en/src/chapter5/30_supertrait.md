@@ -38,7 +38,7 @@ This says: **to implement `Copy`, you must first implement `Clone`.**
 
 Why? Because `Copy` is an "automatic copying" ability, while `Clone` is "manual cloning." Logically, if you can copy automatically, you can surely `clone` manually. So `Copy` demands `Clone` as its prerequisite.
 
-That's why `#[derive(Copy, Clone)]` lists both. In this example, writing only `derive(Copy)` would fail because `Point` has no other `Clone` implementation. If `Clone` were implemented manually, `Copy` could be derived on its own.
+That's why `#[derive(Copy, Clone)]` lists both. For `Point` in the example below, writing only `derive(Copy)` would fail because it has no other `Clone` implementation. If `Clone` were implemented manually, `Copy` could be derived on its own.
 
 ### `DerefMut: Deref`
 

@@ -20,7 +20,7 @@ cargo build --release
 
 This produces an optimized executable, placed in `target/release/` instead of `target/debug/`. The difference can be enormous — some programs run several times faster in release mode.
 
-### Cargo.toml
+### `Cargo.toml`
 
 Every Cargo project's root has a `Cargo.toml`. TOML is a configuration format designed to be easy to read and write.
 

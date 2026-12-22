@@ -20,7 +20,7 @@ cargo build --release
 
 這會產生最佳化過的執行檔，放在 `target/release/` 而不是 `target/debug/`。差異可以非常大——有些程式 release 版本跑起來快好幾倍。
 
-### Cargo.toml
+### `Cargo.toml`
 
 每個 Cargo 專案的根目錄都有 `Cargo.toml`。TOML 是一種設定檔格式，設計得讓人好讀好寫。
 

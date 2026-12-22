@@ -61,7 +61,7 @@ src/
     └── advanced.rs
 ```
 
-`math/mod.rs` 就是 `math` `mod` 的入口，裡面聲明子 `mod`：
+`math/mod.rs` 就是 `math` `mod` 的入口，裡面宣告子 `mod`：
 
 ```rust,ignore
 // math/mod.rs

@@ -22,7 +22,7 @@ struct Point { x: i32, y: i32 }
 
 The difference is one exclamation mark `!`.
 
-### derive
+### `derive`
 
 ```rust,noplayground
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
