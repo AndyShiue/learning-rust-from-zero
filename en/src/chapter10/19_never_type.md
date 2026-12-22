@@ -27,9 +27,9 @@ fn forever() -> ! {
 - `panic!("...")` — panics the current `Thread` instead of returning normally.
 - `std::process::exit(0)` — the program ends.
 - `loop {}` (with no break) — runs forever.
-- A `return` expression itself
-- A `break` expression itself
-- A `continue` expression itself
+- A `return` expression itself.
+- A `break` expression itself.
+- A `continue` expression itself.
 
 ### `!` Coerces into Any Type
 

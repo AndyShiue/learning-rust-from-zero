@@ -120,9 +120,9 @@ fn main() {
 
 ## Recap
 
-- `contains`, `starts_with`, `ends_with`, `find`: searching
-- `trim`, `trim_start`, `trim_end`: trimming whitespace
-- `replace`: replacing
+- `contains`, `starts_with`, `ends_with`, `find`: searching.
+- `trim`, `trim_start`, `trim_end`: trimming whitespace.
+- `replace`: replacing.
 - `split`, `split_whitespace`: splitting; they return iterators.
 - `chars`: iterate by character; `bytes`: iterate by byte.
 - `len` returns the byte count; use `.chars().count()` for characters.

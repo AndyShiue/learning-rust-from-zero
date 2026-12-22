@@ -61,7 +61,7 @@ The actual version number depends on the latest release when you run `cargo add`
 
 [crates.io](https://crates.io) is Rust's official `crate` registry. You can search for `crate`s, check download counts, and read documentation. Every `crate` page has:
 
-- Usage instructions and version history
+- Usage instructions and version history.
 - A link to auto-generated documentation on [docs.rs](https://docs.rs).
 - Download counts (a rough gauge of popularity).
 

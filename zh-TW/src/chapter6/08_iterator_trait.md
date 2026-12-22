@@ -80,7 +80,7 @@ impl Iterator for Countdown {
 
 標準庫提供了一些方便的函數來建立迭代器：
 
-- `std::iter::repeat(value)` —— 無限重複同一個值
+- `std::iter::repeat(value)` —— 無限重複同一個值。
 - `std::iter::from_fn(closure)` —— 用閉包來決定每次 `.next()` 回傳什麼。
 
 ```rust,editable

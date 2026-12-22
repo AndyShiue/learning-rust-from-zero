@@ -80,7 +80,7 @@ With `next` implemented, `map`, `filter`, `sum`, `collect`, and dozens more beco
 
 The standard library offers convenient functions for creating iterators:
 
-- `std::iter::repeat(value)` — repeats one value endlessly
+- `std::iter::repeat(value)` — repeats one value endlessly.
 - `std::iter::from_fn(closure)` — a closure decides what each `.next()` returns.
 
 ```rust,editable

@@ -61,7 +61,7 @@ rand = "0.10"
 
 [crates.io](https://crates.io) 是 Rust 的官方 `crate` registry。你可以在上面搜尋 `crate`、看下載數、閱讀文件。每個 `crate` 頁面都會有：
 
-- 使用說明和版本歷史
+- 使用說明和版本歷史。
 - 連結到 [docs.rs](https://docs.rs) 的自動產生文件。
 - 下載數（可以當作 `crate` 熱門程度的參考）。
 

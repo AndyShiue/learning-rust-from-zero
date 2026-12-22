@@ -158,5 +158,5 @@ fn main() {
 - tuple 對一些 `trait`（`Copy`、`Clone` 等）有同樣的行為：對這些 `trait` 而言，所有元素都有實作 → tuple 就有實作。
 - 自訂 `struct` 可以加 `#[derive(Copy, Clone)]`，但所有欄位都必須是 `Copy` 的型別。
 - `Copy` 要求 `Clone`；使用 derive 時，通常會把兩者一起寫上。
-- **`Copy` = 自動複製，`Clone` = 手動呼叫 `.clone()`**
+- **`Copy` = 自動複製，`Clone` = 手動呼叫 `.clone()`**。
 - 不要隨便加 `Copy`——未來拿掉會讓所有依賴自動複製的程式碼壞掉。不確定就只加 `Clone`。

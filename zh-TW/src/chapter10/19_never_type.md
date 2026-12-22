@@ -27,9 +27,9 @@ fn forever() -> ! {
 - `panic!("...")` — 讓目前的執行緒發生 panic，而不是正常回傳。
 - `std::process::exit(0)` — 程式結束。
 - `loop {}`（沒有 break）— 永遠跑下去。
-- `return` 表達式本身
-- `break` 表達式本身
-- `continue` 表達式本身
+- `return` 表達式本身。
+- `break` 表達式本身。
+- `continue` 表達式本身。
 
 ### `!` 可以被強制轉換成任何型別
 

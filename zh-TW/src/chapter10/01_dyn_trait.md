@@ -42,7 +42,7 @@ impl Describe for Dog {
 但既然不知道具體是什麼，`dyn Describe` 的大小就不固定——`Cat` 可能佔 1 byte，`Dog` 可能佔 100 bytes，編譯器在編譯時期不知道會是哪個。所以 `dyn Describe` 是 DST（附錄一的〈DST 簡介〉學過），必須放在指標後面：
 
 - `&dyn Describe` — 借用。
-- `Box<dyn Describe>` — 擁有
+- `Box<dyn Describe>` — 擁有。
 
 ```rust,editable
 trait Describe {

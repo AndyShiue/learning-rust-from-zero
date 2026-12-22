@@ -159,7 +159,7 @@ fn main() {
 - `#[derive(...)]`: auto-implement `trait`s.
 - `#[allow/warn/deny(...)]`: control warnings.
 - `#[cfg(...)]`: conditional compilation.
-- `#[test]` / `#[should_panic]` / `#[ignore]`: test-related
+- `#[test]` / `#[should_panic]` / `#[ignore]`: test-related.
 - `#[must_use]`: warn when the return value is ignored.
 - `#[deprecated]`: mark as deprecated.
 - `///` is shorthand for `#[doc = "..."]`; `//!` is shorthand for `#![doc = "..."]`.

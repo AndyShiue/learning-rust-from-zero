@@ -135,8 +135,8 @@ fn main() {
 - `.contains_key(&key)`: checks whether a key exists, returns `bool`.
 - `.len()`: how many key-value pairs there are.
 - `.is_empty()`: whether it's empty.
-- `.keys()`: an iterator over all keys
-- `.values()`: an iterator over all values
+- `.keys()`: an iterator over all keys.
+- `.values()`: an iterator over all values.
 
 ## Example Code
 
