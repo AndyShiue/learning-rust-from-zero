@@ -30,7 +30,7 @@ However, I may not maintain the PDF version in the long run, so I recommend read
 
 > Web version: [https://andyshiue.github.io/learning-rust-from-zero/en/](https://andyshiue.github.io/learning-rust-from-zero/en/)
 
-Finally, let me mention the interactive features I referred to above, since otherwise I'm afraid nobody would notice them: you can run the code directly inside the web version of this tutorial. There are a few buttons at the top-right corner of each code snippet in the text — press them and you'll see what happens. That's about it for now......
+Finally, let me mention the interactive features I referred to above, since otherwise I'm afraid nobody would notice them. You can run the examples right in your browser. You can also edit the code and run it again to see what changes. There are a few buttons at the top-right corner of each code snippet in the text — press them and you'll see what happens. That's about it for now......
 
 Apart from the outline, the first draft of this tutorial was written by AI and revised by humans:
 
