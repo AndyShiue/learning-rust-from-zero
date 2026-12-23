@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Patch either edition's generated TeX so emoji-like characters use the emoji font.
+"""Patch either edition's generated TeX for print.
 
-Code blocks (Highlighting) get fixed-width \\CodeEmoji; everything else in the
-document body (prose, headings, inline \\texttt) gets \\Emoji.
+Emoji-like characters use the emoji font: code blocks (Highlighting) get
+fixed-width \\CodeEmoji; everything else in the document body (prose, headings,
+inline \\texttt) gets \\Emoji. Long inline code may break after ``::`` and before
+a method call, so that it does not run into the margin.
 """
 
 from __future__ import annotations
@@ -66,6 +68,25 @@ def wrap_emoji(text: str, command: str) -> str:
     return "".join(patched)
 
 
+INLINE_CODE_RE = re.compile(r"\\texttt\{(?P<code>(?:[^{}\\]|\\[^A-Za-z]|\\[A-Za-z]+(?:\{\})?)*)\}")
+CODE_BREAK_RE = re.compile(r"(?<=::)(?=.)|(?<=[A-Za-z0-9_)?\]])(?=\.[a-z_])", re.DOTALL)
+SHORT_CODE = 16
+
+
+def allow_code_breaks(text: str) -> str:
+    def patch(match: re.Match[str]) -> str:
+        code = match.group("code")
+        if len(code) < SHORT_CODE or not ("(" in code or "::" in code):
+            return match.group(0)
+        return "\\texttt{" + CODE_BREAK_RE.sub(r"\\CodeBreak{}", code) + "}"
+
+    # Titles also become bookmarks and page headers, which must stay plain.
+    return "".join(
+        line if re.match(r"\\(chapter|(sub)*section|markboth)\b", line) else INLINE_CODE_RE.sub(patch, line)
+        for line in re.split(r"(?<=\n\n)", text)
+    )
+
+
 def patch_document(source: str) -> str:
     begin = source.find("\\begin{document}")
     if begin == -1:
@@ -74,14 +95,14 @@ def patch_document(source: str) -> str:
     parts: list[str] = []
     last = 0
     for match in HIGHLIGHTING_RE.finditer(body):
-        parts.append(wrap_emoji(body[last:match.start()], "Emoji"))
+        parts.append(wrap_emoji(allow_code_breaks(body[last:match.start()]), "Emoji"))
         parts.append(
             match.group("begin")
             + wrap_emoji(match.group("body"), "CodeEmoji")
             + match.group("end")
         )
         last = match.end()
-    parts.append(wrap_emoji(body[last:], "Emoji"))
+    parts.append(wrap_emoji(allow_code_breaks(body[last:]), "Emoji"))
     return preamble + "".join(parts)
 
 

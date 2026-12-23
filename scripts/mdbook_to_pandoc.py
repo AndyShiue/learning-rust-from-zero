@@ -77,6 +77,104 @@ def visible_width(line: str) -> int:
     return width
 
 
+# Pandoc only wraps a pipe table when a source line exceeds --columns (120), and
+# then takes the column widths from the dashes below the header. Widths here are
+# in em of the \small font used for tables: 168mm of text is about 47.8em.
+TABLE_TEXT_WIDTH = 47.8
+TABLE_COLUMN_GAP = 1.2
+TABLE_DASHES = 150
+TABLE_SEPARATOR_CELL_RE = re.compile(r"^:?-+:?$")
+CODE_SPAN_RE = re.compile(r"(`+)(.+?)\1")
+CODE_BREAK_RE = re.compile(r"(?<=::)|(?=\.[a-z_])")
+
+
+def text_em(text: str, *, code: bool = False) -> float:
+    width = 0.0
+    for char in text:
+        if ord(char) >= 0x2E80:
+            width += 1.0
+        elif code:
+            width += 0.552
+        elif char == " ":
+            width += 0.26
+        elif char.isupper():
+            width += 0.66
+        elif char.isalnum():
+            width += 0.57
+        else:
+            width += 0.4
+    return width
+
+
+def cell_widths(cell: str) -> tuple[float, float]:
+    """Return a cell's width on one line and that of its longest unbreakable piece."""
+    total = longest = 0.0
+    last = 0
+    pieces: list[tuple[str, bool]] = []
+    for match in CODE_SPAN_RE.finditer(cell):
+        pieces += [(cell[last:match.start()], False), (match.group(2), True)]
+        last = match.end()
+    pieces.append((cell[last:], False))
+    for text, code in pieces:
+        text = text.replace("\\", "") if code else re.sub(r"\*\*|\\", "", text)
+        total += text_em(text, code=code)
+        for word in re.split(r"\s+" if code else r"\s+|(?<=[\u2e80-\uffff])", text):
+            for part in CODE_BREAK_RE.split(word) if code else [word]:
+                longest = max(longest, text_em(part or "", code=code))
+    return total, longest
+
+
+def fit_table(rows: list[str]) -> list[str]:
+    """Give a table that is too wide for the page explicit column widths."""
+    cells = [
+        [cell.strip() for cell in re.split(r"(?<!\\)\|", row.strip()[1:-1])] for row in rows
+    ]
+    if len(rows) < 3 or not all(TABLE_SEPARATOR_CELL_RE.match(cell) for cell in cells[1]):
+        return rows
+    content = [row for index, row in enumerate(cells) if index != 1]
+    measured = [
+        [cell_widths(row[column]) for row in content if column < len(row)]
+        for column in range(len(cells[1]))
+    ]
+    natural = [max(total for total, _ in column) * 1.04 for column in measured]
+    minimum = [max(longest for _, longest in column) * 1.04 for column in measured]
+    available = TABLE_TEXT_WIDTH - TABLE_COLUMN_GAP * (len(natural) - 1)
+    if sum(natural) <= available:
+        return rows
+
+    # Keep narrow columns on one line, and share the rest between the wide ones.
+    low, high = 0.0, available
+    for _ in range(40):
+        cap = (low + high) / 2
+        widths = [max(least, min(full, cap)) for full, least in zip(natural, minimum)]
+        low, high = (cap, high) if sum(widths) <= available else (low, cap)
+    scale = TABLE_DASHES / sum(widths)
+    separator = []
+    for width, marker in zip(widths, cells[1]):
+        dashes = "-" * max(3, round(width * scale) - marker.count(":"))
+        separator.append(
+            (":" if marker.startswith(":") else "") + dashes + (":" if marker.endswith(":") else "")
+        )
+    return [rows[0], "|" + "|".join(separator) + "|", *rows[2:]]
+
+
+def fit_tables(lines: list[str]) -> list[str]:
+    fitted: list[str] = []
+    table: list[str] = []
+    in_fence = False
+    for line in [*lines, ""]:
+        if FENCE_RE.match(line):
+            in_fence = not in_fence
+        if not in_fence and line.startswith("|") and line.rstrip().endswith("|"):
+            table.append(line)
+            continue
+        if table:
+            fitted += fit_table(table)
+            table = []
+        fitted.append(line)
+    return fitted[:-1]
+
+
 def normalize_table_escaped_pipes(line: str) -> str:
     stripped = line.strip()
     if not (stripped.startswith("|") and stripped.endswith("|")):
@@ -165,7 +263,7 @@ def rewrite_markdown(
 
         rewritten.append(line)
 
-    return "\n".join(rewritten).strip() + "\n"
+    return "\n".join(fit_tables(rewritten)).strip() + "\n"
 
 
 def part_page(title: str) -> str:

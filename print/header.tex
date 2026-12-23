@@ -91,6 +91,9 @@
 \LetLtxMacro\PrintOrigTexttt\texttt
 \renewcommand{\texttt}[1]{{\xeCJKsetup{CJKecglue={}}\PrintOrigTexttt{#1}}}
 
+% postprocess_print_tex.py puts this where long inline code may break.
+\newcommand{\CodeBreak}{\penalty200\relax}
+
 \definecolor{shadecolor}{RGB}{247,247,247}
 \linespread{1.18}
 \setlength{\parindent}{0pt}

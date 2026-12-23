@@ -188,7 +188,9 @@ The print pipeline uses that edition's `src/SUMMARY.md` as its source of truth:
 - nested lesson files become sections and do not force page breaks;
 - top-level headings such as `Part I` (or `第一部`) become centered part pages;
 - on exercise pages, the collapsed hints and answers are printed in full, right
-  below each exercise.
+  below each exercise;
+- tables wider than the page get column widths, so that their cells wrap;
+- long inline code may break after `::` or before a method call.
 
 The localized table-of-contents label and cover date format come from the
 edition's `edition.toml`. English month names are listed explicitly there so PDF
