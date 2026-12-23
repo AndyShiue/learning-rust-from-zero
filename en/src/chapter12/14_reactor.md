@@ -15,8 +15,8 @@ The reactor has a register that says: "If something happens on this `Token`, wak
 | Step | The executor's thread | The reactor's thread |
 |---|---|---|
 | 1 | `poll`s a `Task` | Sleeps on `mio` |
-| 2 | Reads data and gets `WouldBlock` | |
-| 3 | Writes in the register: `Token` 3 → my `Waker` | |
+| 2 | Writes in the register: `Token` 3 → my `Waker` | |
+| 3 | Reads data and gets `WouldBlock` | |
 | 4 | Returns `Pending` and goes to sleep | |
 | 5 | | There's data for `Token` 3! |
 | 6 | | Finds the `Waker` in the register and calls `wake()` |
@@ -302,7 +302,7 @@ Besides, we register again on every `poll`, so what's used is always the **lates
 
 We now have an executor, `Task`s, `JoinHandle`s, and a reactor, which together make up the skeleton of a runtime. A lot of things have been left out: timers, waiting when writing, cleaning up when a connection closes, and having several threads work together. Tokio has done all of these for you.
 
-But the next time you see `socket.read(&mut buf).await`, you'll know what's happening behind it: try to read → not yet → leave a `Waker` → do something else → get woken up → continue from the same place.
+But the next time you see `socket.read(&mut buf).await`, you'll know what's happening behind it: leave a `Waker` → try to read → not yet → do something else → get woken up → continue from the same place.
 
 ## Recap
 

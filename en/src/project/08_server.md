@@ -111,14 +111,17 @@ The original version is still there. Since there are now several programs, you h
          app.rs               connects the rules
             |
      +------+-------+
-     v              v
- command.rs    storage.rs     commands, storage
+     |              v
+     |          storage.rs    storage: a file is just lines of commands
      |              |
      +------+-------+
+            v
+       command.rs             understands and executes commands
+            |
             v
         ledger.rs             the core: what a ledger is
 ```
 
-All the arrows point down. The higher something is, the more often it changes, and the lower it is, the more stable it is. Nobody drew this picture at the beginning. It's what gradually grew out of putting things in a more suitable place each time a new requirement came along.
+An arrow means "uses", and all of them point down. The higher something is, the more often it changes, and the lower it is, the more stable it is. Nobody drew this picture at the beginning. It's what gradually grew out of putting things in a more suitable place each time a new requirement came along.
 
 The project ends here. You can go on to add deleting, dates, or monthly budgets, or simply switch to something you want to make yourself.

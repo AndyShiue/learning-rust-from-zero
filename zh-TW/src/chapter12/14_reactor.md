@@ -15,8 +15,8 @@ reactor 有一本登記簿：「哪個 `Token` 有動靜，就叫醒哪個 `Wake
 | 順序 | executor 的執行緒 | reactor 的執行緒 |
 |---|---|---|
 | 1 | `poll` 一個 `Task` | 睡在 `mio` 上 |
-| 2 | 讀資料，得到 `WouldBlock` | |
-| 3 | 在登記簿寫下：`Token` 3 → 我的 `Waker` | |
+| 2 | 在登記簿寫下：`Token` 3 → 我的 `Waker` | |
+| 3 | 讀資料，得到 `WouldBlock` | |
 | 4 | 回傳 `Pending`，去睡覺 | |
 | 5 | | `Token` 3 有資料了！ |
 | 6 | | 從登記簿找到 `Waker`，呼叫 `wake()` |
@@ -301,7 +301,7 @@ fn main() -> io::Result<()> {
 
 我們有了 executor、`Task`、`JoinHandle` 和 reactor，這就是一個 runtime 的骨架。它省略了很多東西：計時器、寫入時的等待、關閉連線時的清理、多條執行緒一起工作。這些 Tokio 都幫你做好了。
 
-但是，下次再看到 `socket.read(&mut buf).await`，你會知道背後發生了什麼事：試著讀 → 還沒有 → 留下 `Waker` → 去忙別的 → 被叫醒 → 從原地繼續。
+但是，下次再看到 `socket.read(&mut buf).await`，你會知道背後發生了什麼事：留下 `Waker` → 試著讀 → 還沒有 → 去忙別的 → 被叫醒 → 從原地繼續。
 
 ## 重點整理
 

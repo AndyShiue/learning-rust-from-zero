@@ -29,6 +29,8 @@ fn main() {
 
 This way, a direction that doesn't exist can't even be written. **Making wrong states impossible to write** is a very important design idea in Rust.
 
+(The "C-style" in the title means that every variant is just a name, and doesn't carry any other data. That's what an `enum` is like in C, a programming language with a long history. In Rust, an `enum` can carry data too, which Episode 11 introduces.)
+
 ### `struct` versus `enum`
 
 - `struct`: has **all of these**. A robot has an x, **and** a y, **and** a battery level.

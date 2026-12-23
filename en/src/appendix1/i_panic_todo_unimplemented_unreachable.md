@@ -6,6 +6,8 @@ Meet four macros that stop the program, and see what each one is trying to tell 
 
 ## Main Text
 
+> Supplements Chapters 5 and 7. We used `panic!` in Chapter 7, Episode 6, and the other three are new.
+
 All four panic when they're reached. The difference is in **what they mean**, for the benefit of whoever reads the program.
 
 ### `panic!`: Something Has Gone Seriously Wrong

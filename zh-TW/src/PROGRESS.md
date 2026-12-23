@@ -81,7 +81,7 @@
 | `Arc` | 10.6 |
 | `AtomicI32` 等 atomic 型別 | 10.7 |
 | `Mutex`、`RwLock` | 10.8、10.9 |
-| 標準函式庫的 `mpsc` | 10.11 |
+| 標準庫的 `mpsc` | 10.11 |
 | `thread::scope` | 10.13 |
 | `dyn Trait` | 11.1 |
 | `Error` `trait`、`Box<dyn Error>` | 11.3 |

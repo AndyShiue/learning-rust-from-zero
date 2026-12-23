@@ -235,7 +235,7 @@ When A disappears, should B disappear with it?
 
 1. The list points to the songs with `Rc`, and the songs point back with `Weak`. When a list is deleted, songs that no other list uses can be cleaned up too.
 2. The window points to the buttons with `Rc`, and the buttons point back with `Weak`. Once the window is closed, the buttons are meaningless.
-3. Neither side should own the other! When the manager leaves, the team doesn't disappear, and the other way around. It's better to have a "company" own everyone with `Rc`, and to use `Weak` between people.
+3. Neither side should own the other! When the manager leaves, the team doesn't disappear, and the same is true the other way around. It's better to have a "company" own everyone with `Rc`, and to use `Weak` between people.
 
 The point of the third pair is that when you can't tell who should own whom, it often means that **the real owner is still missing**.
 

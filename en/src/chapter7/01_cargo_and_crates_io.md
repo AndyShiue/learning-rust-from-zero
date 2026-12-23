@@ -47,11 +47,11 @@ For example, the standard library has no way to generate random numbers, so you 
 cargo add rand
 ```
 
-This command adds a line under `[dependencies]`:
+This command adds a line under `[dependencies]` with the latest version, so the numbers you see may be different:
 
 ```toml
 [dependencies]
-rand = "0.10"
+rand = "0.10.5"
 ```
 
 After that, you can use it in your program, and Cargo takes care of downloading and compiling it:
@@ -67,7 +67,7 @@ fn main() {
 
 ### Version Numbers
 
-`"0.10"` doesn't mean "it must be this version", but "any version compatible with it is fine". A version number has three parts. Usually, a change in the first one means that there are incompatible changes, and Cargo won't jump to it automatically. When a version starts with 0, look at the second number instead.
+`"0.10.5"` doesn't mean "it must be this version", but "newer versions compatible with it are fine too". A version number has three parts. Usually, a change in the first one means that there are incompatible changes, and Cargo won't jump to it automatically. When a version starts with 0, look at the second number instead.
 
 Now and then, you'll see something more precise: `"=1.0.0"` allows only that version, and `">=1.2, <1.5"` is a range. You don't normally need these.
 

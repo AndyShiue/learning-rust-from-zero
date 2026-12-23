@@ -96,7 +96,7 @@ fn main() {
 }
 ```
 
-When the original version meets an empty slice, `nums.len() - 1` already goes wrong (a `usize` can't be negative), before it even gets to fetching an element.
+When the original version meets an empty slice, the `nums[0]` at the start already panics, because there isn't even a first element. Without that half, the `nums.len() - 1` after it would still go wrong, because a `usize` can't be negative.
 
 Once you've learned `?`, you can write it even shorter: `Some(nums.first()? + nums.last()?)`.
 

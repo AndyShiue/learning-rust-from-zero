@@ -113,7 +113,7 @@ https://andyshiue.github.io/learning-rust-from-zero/zh-TW/md/
 
 - 使用 stable Rust 和 edition 2024，縮排 4 個空格。
 - 開始寫之前，先查 `PROGRESS.md`，不要憑印象判斷某個語法教過了沒有。
-- 優先用標準函式庫，只有教學介紹過的情況才用外部的 `crate`。
+- 優先用標準庫，只有教學介紹過的情況才用外部的 `crate`。
 - 需要 `Option` 或 `Result` 裡的值時，用 `.expect("訊息")`，不要用 `.unwrap()`。
 - 故意寫錯的程式，一定要說清楚它是故意的。
 - 簡短的程式碼可以請讀者貼到網頁上任何一個可以編輯的範例裡執行。需要鍵盤輸入的，就要在自己的電腦上用 `cargo run`。
