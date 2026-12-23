@@ -352,7 +352,7 @@ If `n` is even, it's divided by 2; if it's odd, it's multiplied by 3 and 1 is ad
 
 `n` goes through 6, 3, 10, 5, 16, 8, 4, 2, and 1, which takes 8 steps.
 
-This rule is famous and is known as the **Collatz conjecture**: whichever positive integer you start from, it seems to end up at 1, but nobody has yet managed to prove that it always does. So just from looking at the code, no one can actually promise that this `while` stops for every `n`.
+This rule is famous and is known as the **Collatz conjecture**: whichever positive integer you start from, it seems to end up at 1, but nobody has yet managed to prove that it always does.
 
 </details>
 
