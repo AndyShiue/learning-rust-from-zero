@@ -2,6 +2,8 @@
 
 [前言](foreword.md)
 
+[AI 助教](ai-tutor.md)
+
 # 第一部
 
 - [基礎](chapter1/README.md)
@@ -32,6 +34,7 @@
     - [`for` + range](chapter1/25_for_range.md)
     - [巢狀迴圈](chapter1/26_nested_loops.md)
     - [`continue`](chapter1/27_continue.md)
+    - [第 1 章習題](chapter1/exercises.md)
 - [函數、陣列與切片](chapter2/README.md)
     - [`const`](chapter2/01_const.md)
     - [shadowing](chapter2/02_shadowing.md)
@@ -48,6 +51,7 @@
     - [切片 `&[T]`](chapter2/13_slice.md)
     - [切片作為參數](chapter2/14_slice_as_param.md)
     - [字串切片 `&str`](chapter2/15_str.md)
+    - [第 2 章習題](chapter2/exercises.md)
 - [Struct、Enum 與 Pattern Matching](chapter3/README.md)
     - [`struct`（named fields）](chapter3/01_struct_named_fields.md)
     - [associated function](chapter3/02_associated_function.md)
@@ -79,6 +83,7 @@
     - [`if let`](chapter3/28_if_let.md)
     - [`while let`](chapter3/29_while_let.md)
     - [`let else`](chapter3/30_let_else.md)
+    - [第 3 章習題](chapter3/exercises.md)
 - [所有權與借用](chapter4/README.md)
     - [所有權](chapter4/01_ownership.md)
     - [stack 與 heap](chapter4/02_stack_and_heap.md)
@@ -94,6 +99,7 @@
     - [`String` vs `&str`](chapter4/12_string_vs_str.md)
     - [`Vec` 基礎](chapter4/13_vec.md)
     - [`Vec` 與所有權](chapter4/14_vec_and_ownership.md)
+    - [第 4 章習題](chapter4/exercises.md)
 - [泛型、Trait 與生命週期](chapter5/README.md)
     - [泛型函數](chapter5/01_generic_function.md)
     - [泛型 `struct`](chapter5/02_generic_struct.md)
@@ -128,6 +134,7 @@
     - [`Cell<T>`](chapter5/31_cell.md)
     - [`RefCell<T>`](chapter5/32_refcell.md)
     - [`Cow<'a, B>`](chapter5/33_cow.md)
+    - [第 5 章習題](chapter5/exercises.md)
 - [閉包與迭代器](chapter6/README.md)
     - [函數指標](chapter6/01_function_pointer.md)
     - [閉包用法展示](chapter6/02_closure_basics.md)
@@ -144,6 +151,7 @@
     - [組合與截取](chapter6/13_combine_and_slice.md)
     - [轉換與過濾](chapter6/14_transform_and_filter.md)
     - [惰性求值](chapter6/15_lazy_evaluation.md)
+    - [第 6 章習題](chapter6/exercises.md)
 - [Cargo、Crate 與 Mod 系統](chapter7/README.md)
     - [Cargo 與 crates.io](chapter7/01_cargo_and_crates_io.md)
     - [`mod`](chapter7/02_mod.md)
@@ -155,6 +163,7 @@
     - [orphan rule](chapter7/08_orphan_rule.md)
     - [文件註解](chapter7/09_doc_comments.md)
     - [`cargo publish`](chapter7/10_cargo_publish.md)
+    - [第 7 章習題](chapter7/exercises.md)
 - [常用標準庫](chapter8/README.md)
     - [`Ordering` 與排序](chapter8/01_ordering_sort.md)
     - [`HashMap<K, V>`](chapter8/02_hash_map.md)
@@ -165,6 +174,7 @@
     - [`std::path`](chapter8/07_path.md)
     - [`std::env` / `std::process`](chapter8/08_env_process.md)
     - [I/O：`stdin`、檔案讀寫](chapter8/09_io.md)
+    - [第 8 章習題](chapter8/exercises.md)
 - [附錄一](appendix1/README.md)
     - [數字字面值格式](appendix1/a_number_literals.md)
     - [`&&` 和 `||` 的短路行為](appendix1/b_short_circuit.md)
@@ -180,6 +190,7 @@
     - [fully qualified syntax](appendix1/l_fully_qualified_syntax.md)
     - [DST 簡介](appendix1/m_dst_intro.md)
     - [`extern crate`](appendix1/n_extern_crate.md)
+    - [附錄一習題](appendix1/exercises.md)
 
 # 第二部
 
@@ -197,6 +208,7 @@
     - [`mpsc`](chapter10/11_mpsc.md)
     - [死鎖](chapter10/12_deadlock.md)
     - [`thread::scope` 簡介](chapter10/13_thread_scope.md)
+    - [第 10 章習題](chapter10/exercises.md)
 - [進階語言功能](chapter11/README.md)
     - [`dyn Trait` 基礎](chapter11/01_dyn_trait.md)
     - [`dyn` compatibility](chapter11/02_dyn_compatibility.md)
@@ -220,6 +232,7 @@
     - [`union`](chapter11/20_union.md)
     - [never type `!`](chapter11/21_never_type.md)
     - [`catch_unwind`](chapter11/22_catch_unwind.md)
+    - [第 11 章習題](chapter11/exercises.md)
 - [非同步](chapter12/README.md)
     - [第一個 `async` 程式](chapter12/01_first_async_program.md)
     - [為什麼需要 `async`](chapter12/02_why_async.md)
@@ -255,6 +268,7 @@
     - [graceful shutdown](chapter12/32_graceful_shutdown.md)
     - [測試 `async` 程式](chapter12/33_testing_async.md)
     - [Tokio 以外的 runtime](chapter12/34_other_runtimes.md)
+    - [第 12 章習題](chapter12/exercises.md)
 - [附錄二](appendix2/README.md)
     - [`'a: 'b`](appendix2/a_lifetime_outlives_lifetime.md)
     - [HRTB](appendix2/b_hrtb.md)
@@ -263,6 +277,7 @@
     - [GAT](appendix2/e_gat.md)
     - [`async` 閉包](appendix2/f_async_closures.md)
     - [`use` bound](appendix2/g_use_bound.md)
+    - [附錄二習題](appendix2/exercises.md)
 
 # 選讀
 
