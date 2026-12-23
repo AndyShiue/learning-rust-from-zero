@@ -486,59 +486,7 @@ Macros can be recursive too, with one fewer each time until only one is left. Th
 
 </details>
 
-## 9. A Guarantee with a Hole in It
-
-Think about it · after Episode 16
-
-```rust,editable
-/// Gets the element in the middle.
-fn middle(v: &[i32]) -> i32 {
-    // SAFETY: the length divided by 2 is always less than the length, so it's within range
-    unsafe { *v.get_unchecked(v.len() / 2) }
-}
-
-fn main() {
-    println!("{}", middle(&[1, 2, 3]));
-    println!("{}", middle(&[7]));
-}
-```
-
-(`get_unchecked` gets an element directly, without checking the range.)
-
-When you run it, everything is right. But there's a hole in the reason given in `// SAFETY:`. What kind of slice gets it into trouble?
-
-<details>
-<summary>Hint</summary>
-
-Does "the length divided by 2 is always less than the length" hold for every length? Start trying from the small ones.
-
-</details>
-
-<details>
-<summary>Answer</summary>
-
-**An empty slice.** 0 divided by 2 is 0, which isn't less than 0. `middle(&[])` would read memory that doesn't belong to it, which is undefined behavior.
-
-The trouble is that `middle` looks like a safe function, and anyone can pass it an empty slice without writing `unsafe`. So it's `middle` that's wrong, not whoever calls it.
-
-The best fix is not to use `unsafe`:
-
-```rust
-fn middle(v: &[i32]) -> Option<i32> {
-    v.get(v.len() / 2).copied()
-}
-
-fn main() {
-    println!("{:?}", middle(&[1, 2, 3])); // Some(2)
-    println!("{:?}", middle(&[])); // None
-}
-```
-
-Checking the range once takes almost no time. This is how to check other people's `unsafe`: first read the `// SAFETY:`, and then try hard to find a counterexample.
-
-</details>
-
-## 10. A Shorter Error Type
+## 9. A Shorter Error Type
 
 Change it · after Episode 15
 
@@ -592,6 +540,58 @@ enum TransferError {
 It says `thiserror::Error` here because the file already has `use std::error::Error;`, and with just `Error`, it wouldn't be clear which one is meant.
 
 Both `impl`s are gone, and the messages are written right above each variant, so you won't forget the message when adding a new error either.
+
+</details>
+
+## 10. A Guarantee with a Hole in It
+
+Think about it · after Episode 16
+
+```rust,editable
+/// Gets the element in the middle.
+fn middle(v: &[i32]) -> i32 {
+    // SAFETY: the length divided by 2 is always less than the length, so it's within range
+    unsafe { *v.get_unchecked(v.len() / 2) }
+}
+
+fn main() {
+    println!("{}", middle(&[1, 2, 3]));
+    println!("{}", middle(&[7]));
+}
+```
+
+(`get_unchecked` gets an element directly, without checking the range.)
+
+When you run it, everything is right. But there's a hole in the reason given in `// SAFETY:`. What kind of slice gets it into trouble?
+
+<details>
+<summary>Hint</summary>
+
+Does "the length divided by 2 is always less than the length" hold for every length? Start trying from the small ones.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+**An empty slice.** 0 divided by 2 is 0, which isn't less than 0. `middle(&[])` would read memory that doesn't belong to it, which is undefined behavior.
+
+The trouble is that `middle` looks like a safe function, and anyone can pass it an empty slice without writing `unsafe`. So it's `middle` that's wrong, not whoever calls it.
+
+The best fix is not to use `unsafe`:
+
+```rust
+fn middle(v: &[i32]) -> Option<i32> {
+    v.get(v.len() / 2).copied()
+}
+
+fn main() {
+    println!("{:?}", middle(&[1, 2, 3])); // Some(2)
+    println!("{:?}", middle(&[])); // None
+}
+```
+
+Checking the range once takes almost no time. This is how to check other people's `unsafe`: first read the `// SAFETY:`, and then try hard to find a counterexample.
 
 </details>
 

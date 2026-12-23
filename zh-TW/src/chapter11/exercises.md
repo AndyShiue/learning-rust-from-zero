@@ -485,59 +485,7 @@ fn main() {
 
 </details>
 
-## 9. 有漏洞的保證
-
-想想看 · 讀完第 16 集
-
-```rust,editable
-/// 取出中間的元素。
-fn middle(v: &[i32]) -> i32 {
-    // SAFETY: 長度除以 2 一定比長度小，所以在範圍內
-    unsafe { *v.get_unchecked(v.len() / 2) }
-}
-
-fn main() {
-    println!("{}", middle(&[1, 2, 3]));
-    println!("{}", middle(&[7]));
-}
-```
-
-（`get_unchecked` 會直接取出元素，不檢查範圍。）
-
-執行起來都是對的，但 `// SAFETY:` 說的理由有漏洞。有哪一種切片會讓它出事？
-
-<details>
-<summary>提示</summary>
-
-「長度除以 2 一定比長度小」，對每一個長度都成立嗎？從小的開始試。
-
-</details>
-
-<details>
-<summary>解答</summary>
-
-**空的切片**。0 除以 2 是 0，沒有比 0 小。`middle(&[])` 會讀到不屬於它的記憶體，這是未定義行為。
-
-麻煩的是，`middle` 看起來是一個安全的函數，任何人都可以傳空的切片進去，不需要寫 `unsafe`。所以錯的是 `middle`，不是呼叫的人。
-
-最好的修法是不要用 `unsafe`：
-
-```rust
-fn middle(v: &[i32]) -> Option<i32> {
-    v.get(v.len() / 2).copied()
-}
-
-fn main() {
-    println!("{:?}", middle(&[1, 2, 3])); // Some(2)
-    println!("{:?}", middle(&[])); // None
-}
-```
-
-檢查一次範圍幾乎不花時間。檢查別人的 `unsafe` 時，就像這樣：先讀 `// SAFETY:`，再努力找一個反例。
-
-</details>
-
-## 10. 更短的錯誤型別
+## 9. 更短的錯誤型別
 
 改改看 · 讀完第 15 集
 
@@ -592,6 +540,58 @@ enum TransferError {
 這裡寫成 `thiserror::Error`，是因為檔案裡已經有 `use std::error::Error;`，直接寫 `Error` 會分不清楚是哪一個。
 
 兩個 `impl` 都不見了，訊息就寫在每個變體上面，要增加新的錯誤也不會忘記寫訊息。
+
+</details>
+
+## 10. 有漏洞的保證
+
+想想看 · 讀完第 16 集
+
+```rust,editable
+/// 取出中間的元素。
+fn middle(v: &[i32]) -> i32 {
+    // SAFETY: 長度除以 2 一定比長度小，所以在範圍內
+    unsafe { *v.get_unchecked(v.len() / 2) }
+}
+
+fn main() {
+    println!("{}", middle(&[1, 2, 3]));
+    println!("{}", middle(&[7]));
+}
+```
+
+（`get_unchecked` 會直接取出元素，不檢查範圍。）
+
+執行起來都是對的，但 `// SAFETY:` 說的理由有漏洞。有哪一種切片會讓它出事？
+
+<details>
+<summary>提示</summary>
+
+「長度除以 2 一定比長度小」，對每一個長度都成立嗎？從小的開始試。
+
+</details>
+
+<details>
+<summary>解答</summary>
+
+**空的切片**。0 除以 2 是 0，沒有比 0 小。`middle(&[])` 會讀到不屬於它的記憶體，這是未定義行為。
+
+麻煩的是，`middle` 看起來是一個安全的函數，任何人都可以傳空的切片進去，不需要寫 `unsafe`。所以錯的是 `middle`，不是呼叫的人。
+
+最好的修法是不要用 `unsafe`：
+
+```rust
+fn middle(v: &[i32]) -> Option<i32> {
+    v.get(v.len() / 2).copied()
+}
+
+fn main() {
+    println!("{:?}", middle(&[1, 2, 3])); // Some(2)
+    println!("{:?}", middle(&[])); // None
+}
+```
+
+檢查一次範圍幾乎不花時間。檢查別人的 `unsafe` 時，就像這樣：先讀 `// SAFETY:`，再努力找一個反例。
 
 </details>
 
