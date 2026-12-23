@@ -32,7 +32,7 @@
 | `struct`、method | 3.1～3.3 | 用 tuple 和函數 |
 | `enum`、`match` | 3.7～3.8 | 用 `if`／`else if` |
 | `if let`、`while let`、`let else` | 3.28～3.30 | 用 `match` |
-| `String::from`、`format!`、`push_str` | 4.3 | 用寫在引號裡的文字 |
+| `String::from`、`format!`、`push_str` | 4.3 | 用寫在引號裡的字串 |
 | `trait`、`impl … for …`、`#[derive]` | 4.5 | 寫一般的 method；`{:?}` 只用在內建型別上 |
 | `.clone()` | 4.6 | 重新建立一個 |
 | `&`、`&mut` 的意義 | 4.8～4.10 | 只在照抄的寫法和切片裡出現，不解釋 |

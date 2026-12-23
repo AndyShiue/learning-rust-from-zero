@@ -166,7 +166,7 @@ struct Order {
 # fn main() {}
 ```
 
-(For fields that hold text, we've used `String` here. Chapter 4, Episode 3 introduces it.)
+(For fields that hold strings, we've used `String` here. Chapter 4, Episode 3 introduces it.)
 
 A movie ticket has all three pieces of data **at the same time**, so it's a `struct`. A light's state and a payment method are **only ever one thing** at a time, so they're `enum`s, and each payment method carries only the data it needs.
 

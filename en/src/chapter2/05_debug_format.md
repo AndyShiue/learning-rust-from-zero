@@ -28,7 +28,7 @@ fn main() {
 
 This is called the `Debug` format. "Debugging" means finding out what's wrong with a program, and the `Debug` format shows a value **the way a developer should see it**: it doesn't try to be pretty, only clear.
 
-If you print text with it, the double quotes are printed too:
+If you print a string with it, the double quotes are printed too:
 
 ```rust,editable
 fn main() {

@@ -12,7 +12,7 @@ See why there's always a `&` in front of `str`, and what `?Sized` is.
 
 Variables live on the stack, so how much space they take must be known at compile time. An `i32` is 4 bytes, and an `[i32; 3]` is 12.
 
-But `str` is "a piece of text", which could be 5 bytes or 50,000. `[i32]` is "a row of integers", without saying how many. A type like this, whose size isn't known at compile time, is called a **DST** (dynamically sized type).
+But `str` is "a string", which could be 5 bytes or 50,000. `[i32]` is "a row of integers", without saying how many. A type like this, whose size isn't known at compile time, is called a **DST** (dynamically sized type).
 
 ```rust,compile_fail
 fn main() {
@@ -24,7 +24,7 @@ So they can't go directly into a variable. They can only be behind some kind of 
 
 ### The Reference Carries the Length
 
-The size of a `&str` is fixed, because it only records "where it starts" and "how long it is", regardless of how long the actual text is:
+The size of a `&str` is fixed, because it only records "where it starts" and "how long it is", regardless of how long the actual string is:
 
 ```rust,editable
 fn main() {
@@ -90,7 +90,7 @@ Associated types are required to have `Sized` by default too. The `Target` of `S
 
 ### Why Is `&mut str` So Rare?
 
-`&mut [i32]` is very useful, since you can change every position. But `&mut str` has almost no use. Characters take up different numbers of bytes, so replacing one with another may change the length, and a slice can't change its length. That's why we use `String` for changing text.
+`&mut [i32]` is very useful, since you can change every position. But `&mut str` has almost no use. Characters take up different numbers of bytes, so replacing one with another may change the length, and a slice can't change its length. That's why we use `String` for changing strings.
 
 ## Recap
 

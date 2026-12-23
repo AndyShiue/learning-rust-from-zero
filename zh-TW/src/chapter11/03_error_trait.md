@@ -20,7 +20,7 @@ fn read_number(path: &str) -> Result<i32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?; // io::Error
     let n = text.trim().parse()?;         // ParseIntError
     if n < 0 {
-        return Err("數字不能是負的".into()); // 直接用文字
+        return Err("數字不能是負的".into()); // 直接用字串
     }
     Ok(n)
 }

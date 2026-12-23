@@ -6,7 +6,7 @@ Say "this may fail, and here's why".
 
 ## Main Text
 
-`Option` only says "there's nothing", without saying why. When turning text into a number fails, is it because there are letters in it, or because the number is too big? That's when you need `Result`:
+`Option` only says "there's nothing", without saying why. When turning a string into a number fails, is it because there are letters in it, or because the number is too big? That's when you need `Result`:
 
 ```rust,ignore
 enum Result<T, E> {
@@ -35,7 +35,7 @@ fn main() {
 }
 ```
 
-Just from the signature `-> Result<i32, String>`, you know that this function may fail, and that it will explain why in text.
+Just from the signature `-> Result<i32, String>`, you know that this function may fail, and that it will explain why with a string.
 
 ### The Mystery from Chapter 1, Solved
 
@@ -58,7 +58,7 @@ If you call a function that returns a `Result` and ignore what comes back, the c
 ### `Option`, `Result`, or Panic?
 
 - Having nothing is perfectly normal (there's no such product) → `Option`.
-- It may fail, and the caller will want to know why (reading a file, parsing text) → `Result`.
+- It may fail, and the caller will want to know why (reading a file, parsing a string) → `Result`.
 - The program itself is wrong, and there's no point in carrying on → panic.
 
 ## Recap

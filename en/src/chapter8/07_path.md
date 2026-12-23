@@ -6,7 +6,7 @@ Handle the locations of files in the right way.
 
 ## Main Text
 
-The location of a file is called a **path**. It looks like just a piece of text, but different systems write it differently: Windows separates the parts with `\`, while macOS and Linux use `/`. It's easy to make mistakes if you glue pieces of text together yourself.
+The location of a file is called a **path**. It looks like just a string, but different systems write it differently: Windows separates the parts with `\`, while macOS and Linux use `/`. It's easy to make mistakes if you glue strings together yourself.
 
 The standard library has dedicated types for this:
 
@@ -55,7 +55,7 @@ fn main() {
 
 They're all `Option`s, because there may be no extension and no level above.
 
-The type of the file name you get is `&OsStr`, which is "the operating system's text". When you need a `&str`, call `.to_str()`. It returns an `Option`, because file names in the operating system aren't necessarily normal text. If you just want to print it for people to read, you can use `.to_string_lossy()`, which replaces the parts it can't understand with `�`.
+The type of the file name you get is `&OsStr`, which is "the operating system's string". When you need a `&str`, call `.to_str()`. It returns an `Option`, because file names in the operating system aren't necessarily normal text. If you just want to print it for people to read, you can use `.to_string_lossy()`, which replaces the parts it can't understand with `�`.
 
 ### A Path Doesn't Mean the File Exists
 

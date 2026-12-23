@@ -2,7 +2,7 @@
 
 ## Goal of This Episode
 
-Tell the two text types apart, and know when to use which.
+Tell the two string types apart, and know when to use which.
 
 ## Main Text
 
@@ -10,11 +10,11 @@ Now that we know about owning and borrowing, the difference between the two is c
 
 | | `String` | `&str` |
 |---|---|---|
-| Relation to the text | **Owns** it | **Borrows** it |
+| Relation to the string's contents | **Owns** it | **Borrows** it |
 | Can it be changed? | Yes | No |
-| On leaving the scope | Cleans up the text | Does nothing |
+| On leaving the scope | Cleans up the string | Does nothing |
 
-A `&str` can look at text anywhere: `"hello"` written in the code, or part of some `String`:
+A `&str` can look at a string anywhere: `"hello"` written in the code, or part of some `String`:
 
 ```rust,editable
 fn main() {
@@ -50,16 +50,16 @@ fn main() {
 }
 ```
 
-When you pass in `&s`, Rust automatically turns the `&String` into a `&str` that looks at the whole text. How this conversion works will be explained later; for now, it's enough to know that you can do this.
+When you pass in `&s`, Rust automatically turns the `&String` into a `&str` that looks at the whole string. How this conversion works will be explained later; for now, it's enough to know that you can do this.
 
-So the custom is: **a function that only needs to read text should have a `&str` parameter**.
+So the custom is: **a function that only needs to read a string should have a `&str` parameter**.
 
 ### When to Use `String`
 
-When you need to **own** the text:
+When you need to **own** the string:
 
 - Storing it in a `struct`, such as a robot's `name`.
-- Building new text inside a function and handing it to the outside.
+- Building a new string inside a function and handing it to the outside.
 - Changing it.
 
 ```rust,editable
@@ -77,6 +77,6 @@ It receives a borrowed `&str` and hands out a newly made `String`. This kind of 
 
 ## Recap
 
-- `String` owns text, and `&str` borrows text.
+- A `String` owns a string, and a `&str` borrows one.
 - Use `&str` for read-only parameters; a `&String` is converted automatically.
-- Use `String` to store text, change it, or hand out new text.
+- Use `String` to store a string, change it, or hand out a new one.

@@ -10,7 +10,7 @@ Use a keychain analogy to understand why Rust says that each value can have only
 
 Imagine a shop that rents out safes. When you need to store something, you rent a safe from the shop, and they give you a key, which you put on your **keychain**. When you're done, you have to return the safe to the shop so that others can rent it.
 
-Programs work this way too. While a program runs, it often has to ask the system for a piece of memory to hold some data, such as text typed in by the user. It has to give the memory back afterwards, or there will be less and less left to use.
+Programs work this way too. While a program runs, it often has to ask the system for a piece of memory to hold some data, such as a string typed in by the user. It has to give the memory back afterwards, or there will be less and less left to use.
 
 And here's the problem: **who gives it back, and when?**
 

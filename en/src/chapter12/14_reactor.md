@@ -258,7 +258,7 @@ async fn serve(reactor: Arc<Reactor>, mut listener: TcpListener) -> io::Result<(
             println!("The other side left");
             return Ok(());
         }
-        println!("Received: {}", String::from_utf8_lossy(&buf[..n])); // Bytes back into text
+        println!("Received: {}", String::from_utf8_lossy(&buf[..n])); // Bytes back into a string
     }
 }
 

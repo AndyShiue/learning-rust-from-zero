@@ -51,7 +51,7 @@ Ming and An are exactly equal, so they stay in their original order.
 
 Write it · after Episode 2
 
-Find the word that appears most often in this text, and how many times it appears:
+Find the word that appears most often in this string, and how many times it appears:
 
 ```rust,ignore
 let text = "red blue red green blue red yellow";
@@ -84,7 +84,7 @@ fn main() {
 }
 ```
 
-`max_by_key` returns an `Option`, because the text might be empty.
+`max_by_key` returns an `Option`, because the string might be empty.
 
 </details>
 
@@ -199,7 +199,7 @@ fn main() {
 }
 ```
 
-If you only tested with plain English letters, you'd never discover this mistake. For programs that process text, remember to try accented letters, other scripts, and emoji.
+If you only tested with plain English letters, you'd never discover this mistake. For programs that process strings, remember to try accented letters, other scripts, and emoji.
 
 (`(1..=5).contains(&count)` asks "is it within this range?" Joining two comparisons works just as well.)
 
@@ -261,7 +261,7 @@ fn main() {
 }
 ```
 
-What `parse_config` takes is **text**, not the path of a file. That's why you can try it in the browser, why testing it needs no files, and why it won't have to change if the configuration comes from the network someday.
+What `parse_config` takes is the **contents** of the configuration, not the path of a file. That's why you can try it in the browser, why testing it needs no files, and why it won't have to change if the configuration comes from the network someday.
 
 </details>
 
@@ -292,12 +292,12 @@ fn main() -> std::io::Result<()> {
 }
 ```
 
-Change it so that it works no matter where the data comes from, and then try it with a piece of text.
+Change it so that it works no matter where the data comes from, and then try it with a string.
 
 <details>
 <summary>Hint</summary>
 
-The ability this function really needs is "can be read line by line". `"some text".as_bytes()` has that ability.
+The ability this function really needs is "can be read line by line". `"a string".as_bytes()` has that ability.
 
 </details>
 

@@ -73,7 +73,7 @@ fn main() {
 }
 ```
 
-The `text` method deliberately says `&'a str`, to show that this text is borrowed from **the book** and not from `e`. That's why `t` can still be used after `e` is gone. With just `-> &str`, the elision rules would tie it to `self`, and this example wouldn't compile.
+The `text` method deliberately says `&'a str`, to show that this string is borrowed from **the book** and not from `e`. That's why `t` can still be used after `e` is gone. With just `-> &str`, the elision rules would tie it to `self`, and this example wouldn't compile.
 
 ### `'_`: It's There, but Has No Name
 
@@ -110,7 +110,7 @@ fn main() {
 }
 ```
 
-`'_` is the only lifetime among the parameters, so the returned `&str` has that lifetime. By the end of the function, `e` is gone, yet the returned text can still be used, because it's borrowed from the book and not from `e`.
+`'_` is the only lifetime among the parameters, so the returned `&str` has that lifetime. By the end of the function, `e` is gone, yet the returned string can still be used, because it's borrowed from the book and not from `e`.
 
 ### Start with Owned Types
 

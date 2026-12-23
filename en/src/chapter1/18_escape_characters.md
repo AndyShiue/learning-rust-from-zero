@@ -2,7 +2,7 @@
 
 ## Goal of This Episode
 
-Put special characters, such as line breaks and double quotes, into text.
+Put special characters, such as line breaks and double quotes, into strings.
 
 ## Main Text
 
@@ -14,7 +14,7 @@ fn main() {
 }
 ```
 
-`\"` tells the compiler, "this double quote is part of the text, not the end of it." It prints `She said: "Hello!"`.
+`\"` tells the compiler, "this double quote is part of the string, not the end of it." It prints `She said: "Hello!"`.
 
 Something written with a leading backslash `\` like this is called an **escape character**. These are the common ones:
 

@@ -37,7 +37,7 @@ fn main() {
 
 `fmt` 方法的簽名是固定的，看起來有點長，逐一拆開：
 
-- `f: &mut fmt::Formatter`：一塊輸出用的區域，把文字寫進去就對了。
+- `f: &mut fmt::Formatter`：一塊輸出用的區域，把字串寫進去就對了。
 - `write!(f, ...)`：用法和 `println!` 一樣，只是寫到 `f` 裡，不換行。
 - `fmt::Result`：寫入有可能失敗，所以回傳 `Result`。它是標準庫取的別名，不用寫兩個型別參數。`write!` 剛好就回傳它，因此後面不加分號。
 
@@ -56,7 +56,7 @@ fn main() {
 
 ```rust,ignore
 impl<T: Display> ToString for T {
-    // 用 Display 產生文字
+    // 用 Display 產生字串
 }
 ```
 

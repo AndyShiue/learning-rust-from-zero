@@ -176,7 +176,7 @@ The last line shows the error for `-1`. The first `?` has already left the funct
 
 Write it · after Episode 12
 
-Design a `trait Shape`: whoever implements it only has to provide `name` and `area`, and automatically gets `describe`, which returns text like "The area of the square is 9". Implement it for `Square(f64)` and `Rectangle`.
+Design a `trait Shape`: whoever implements it only has to provide `name` and `area`, and automatically gets `describe`, which returns a string like "The area of the square is 9". Implement it for `Square(f64)` and `Rectangle`.
 
 <details>
 <summary>Hint</summary>
@@ -619,8 +619,8 @@ Look at one part at a time. What does it take? Does it borrow it or take it away
 <summary>Answer</summary>
 
 - `largest`: finds the largest in a row of things, and only requires that they can be put in order and cloned. What you get is **a separate copy**, and there may be none (if the list is empty).
-- `pick`: picks out line `n`, which may not exist. The text returned is borrowed from **the original pieces of text** and has nothing to do with the slice `lines`, so you can still use the result even after the `Vec` that held them is gone.
-- `clean`: tidies up a name. If it's already clean, it's simply lent back to you, and new text is only produced when a change is needed.
+- `pick`: picks out line `n`, which may not exist. The string returned is borrowed from **the original strings** and has nothing to do with the slice `lines`, so you can still use the result even after the `Vec` that held them is gone.
+- `clean`: tidies up a name. If it's already clean, it's simply lent back to you, and a new string is only produced when a change is needed.
 - `save`: accepts anything that can be turned into a `String`, and **takes it away**. What it does may fail, and on success there's nothing to give you.
 - `announce`: takes a row of things that "can be shown to people" and returns nothing. It looks like it's going to print them.
 

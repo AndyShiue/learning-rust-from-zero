@@ -27,7 +27,7 @@ fn main() {
 
 `Vec<_>` is what we learned in Chapter 5, Episode 5: I want a `Vec`, and you can see for yourself what's in it. This is where it appears most often.
 
-### Collecting into Text
+### Collecting into a String
 
 ```rust,editable
 fn main() {

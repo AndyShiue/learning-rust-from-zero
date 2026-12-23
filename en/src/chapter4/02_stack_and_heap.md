@@ -28,13 +28,13 @@ The stack is very fast, but it comes with a condition: **how much space** each v
 
 ### The Heap: Ask for as Much as You Need
 
-How long will the text typed in by the user be? There's no way to know at compile time. Data like this goes on the **heap**: while running, the program sees how much space it needs and asks for a piece that size. It has to be given back after use, just like the safe in the last episode.
+How long will the string typed in by the user be? There's no way to know at compile time. Data like this goes on the **heap**: while running, the program sees how much space it needs and asks for a piece that size. It has to be given back after use, just like the safe in the last episode.
 
 Space on the heap has no variable name; the program only gets its **location**. So that location has to be recorded on the stack, or the data couldn't be found:
 
 ```ignore
 The value on the stack
-|-- location ---> the user's text, on the heap
+|-- location ---> the user's string, on the heap
 +-- length
 ```
 

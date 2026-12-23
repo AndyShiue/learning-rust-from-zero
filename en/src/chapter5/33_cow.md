@@ -6,10 +6,10 @@ Copy only when needed, and borrow when it isn't.
 
 ## Main Text
 
-Let's write a function that replaces the spaces in a piece of text with underscores. What if there aren't any spaces in the first place?
+Let's write a function that replaces the spaces in a string with underscores. What if there aren't any spaces in the first place?
 
 - Return a `String`: we'd make a copy even when there are no spaces, which is wasted effort.
-- Return a `&str`: when there are spaces, we need new text, and there's nothing to borrow.
+- Return a `&str`: when there are spaces, we need a new string, and there's nothing to borrow.
 
 The two cases need different types, and an `enum` is just the thing for "either this one or that one". The standard library has one ready for us, called `Cow`:
 
@@ -36,7 +36,7 @@ fn main() {
 }
 ```
 
-(`contains` checks whether a certain character is present, and `replace` produces new text with the replacements made.)
+(`contains` checks whether a certain character is present, and `replace` produces a new string with the replacements made.)
 
 `Cow` is short for clone on write (copy only when a change is needed), and it's defined roughly like this:
 

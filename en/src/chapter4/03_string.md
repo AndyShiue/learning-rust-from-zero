@@ -6,9 +6,9 @@ Meet the first type that keeps its data on the heap.
 
 ## Main Text
 
-Text written in double quotes is a `&str`. Its contents are fixed when the program is written, so it can't grow or be changed.
+A string written in double quotes is a `&str`. Its contents are fixed when the program is written, so it can't grow or be changed.
 
-To create or change text at runtime, use a `String`:
+To create or change a string at runtime, use a `String`:
 
 ```rust,editable
 fn main() {
@@ -19,8 +19,8 @@ fn main() {
 }
 ```
 
-- `String::from("milk")` puts a piece of text on the heap and creates a `String`.
-- `push_str(...)` adds a piece of text to the end.
+- `String::from("milk")` puts the contents of a string on the heap and creates a `String`.
+- `push_str(...)` adds another string to the end.
 - `push(...)` adds a single `char` to the end.
 
 To change it, the variable must be `let mut`.
@@ -34,11 +34,11 @@ s
 +-- capacity: 20
 ```
 
-The `String` itself is just three numbers on the stack: where the text is, how long it is, and how much that space can hold at most (Rust decides the actual capacity, so it won't necessarily be 20). The text itself is on the heap.
+The `String` itself is just three numbers on the stack: where the contents are, how long they are, and how much that space can hold at most (Rust decides the actual capacity, so it won't necessarily be 20). The contents themselves are on the heap.
 
-When you add more text and there isn't enough space, the `String` asks for a larger piece, moves the contents over, and gives back the old one. It handles all of this by itself. For now, remember that **it may move house when it grows**; we'll need that later.
+When you add another string and there isn't enough space, the `String` asks for a larger piece, moves the contents over, and gives back the old one. It handles all of this by itself. For now, remember that **it may move house when it grows**; we'll need that later.
 
-### `format!`: Building Text out of Values
+### `format!`: Building Strings out of Values
 
 `format!` is used just like `println!`, except that instead of printing, it gives you a `String`:
 
@@ -67,8 +67,8 @@ fn main() {
 
 ## Recap
 
-- A `String` is text that can grow and be changed, with its contents on the heap.
-- Create one with `String::from("...")`, add text with `push_str`, and add a `char` with `push`.
+- A `String` is a string that can grow and be changed, with its contents on the heap.
+- Create one with `String::from("...")`, add a string with `push_str`, and add a `char` with `push`.
 - `format!` is written like `println!`, but returns a `String`.
 - When space runs out, a `String` automatically moves to a larger place.
 - When the owner goes out of scope, the space on the heap is given back automatically.

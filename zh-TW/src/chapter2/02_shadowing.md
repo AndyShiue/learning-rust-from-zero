@@ -28,7 +28,7 @@ fn main() {
 }
 ```
 
-第一個 `input` 是文字，第二個是整數。這是 shadowing 最常見的用途：同一份資料換了形式，就不用再想 `input_text`、`input_number` 之類的名字。
+第一個 `input` 是字串，第二個是整數。這是 shadowing 最常見的用途：同一份資料換了形式，就不用再想 `input_text`、`input_number` 之類的名字。
 
 用 `mut` 就做不到，因為 `mut` 只能換值，不能換型別。
 

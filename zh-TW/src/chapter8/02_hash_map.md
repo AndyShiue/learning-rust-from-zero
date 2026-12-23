@@ -69,7 +69,7 @@ fn main() {
 }
 ```
 
-（`split_whitespace` 用空白把文字切開。）
+（`split_whitespace` 用空白把字串切開。）
 
 `counts.entry(word).or_insert(0)` 的意思是：「找到 `word` 的位置，沒有的話先放 0，然後把裡面的值借給我改。」它回傳 `&mut i32`，所以用 `*` 加 1。這是讀 Rust 程式時常見的一行。
 

@@ -37,7 +37,7 @@ fn main() {
 
 The signature of the `fmt` method is fixed. It looks a little long, so let's take it apart:
 
-- `f: &mut fmt::Formatter`: a place for output; just write your text into it.
+- `f: &mut fmt::Formatter`: a place for output; just write your string into it.
 - `write!(f, ...)`: used the same way as `println!`, except that it writes into `f` and doesn't start a new line.
 - `fmt::Result`: writing may fail, so it returns a `Result`. This is an alias created by the standard library, so you don't have to write the two type parameters. `write!` happens to return exactly this, which is why there's no semicolon after it.
 
@@ -56,7 +56,7 @@ That's because the standard library contains something like this:
 
 ```rust,ignore
 impl<T: Display> ToString for T {
-    // Produce the text using Display
+    // Produce the string using Display
 }
 ```
 

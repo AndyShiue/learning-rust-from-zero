@@ -69,7 +69,7 @@ fn main() {
 }
 ```
 
-(`split_whitespace` splits text at whitespace.)
+(`split_whitespace` splits a string at whitespace.)
 
 `counts.entry(word).or_insert(0)` means: "Find the place for `word`. If it isn't there, put in a 0 first. Then lend me the value inside, so that I can change it." It returns a `&mut i32`, so we add 1 using `*`. You'll see this line a lot when reading Rust programs.
 

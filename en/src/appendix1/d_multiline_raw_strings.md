@@ -2,7 +2,7 @@
 
 ## Goal of This Episode
 
-Understand `r#"..."#`, and write text that spans many lines.
+Understand `r#"..."#`, and write strings that span many lines.
 
 ## Main Text
 
@@ -18,11 +18,11 @@ How I wonder what you are.";
 }
 ```
 
-You can start a new line right inside the double quotes, and the line break becomes part of the text. If the next line is indented, those spaces count too.
+You can start a new line right inside the double quotes, and the line break becomes part of the string. If the next line is indented, those spaces count too.
 
 ### Just Wrapping the Line
 
-If the text is too long, and you want to split it over two lines in the program while printing it as one, put a `\` at the end of the line:
+If the string is too long, and you want to split it over two lines in the program while printing it as one, put a `\` at the end of the line:
 
 ```rust,editable
 fn main() {
@@ -36,7 +36,7 @@ The `\` swallows the line break and the spaces at the beginning of the next line
 
 ### Raw Strings
 
-When a piece of text has many `\`s or `"`s, escaping every one of them makes it tiring to read. Add an `r`, and the `\`s inside are just ordinary characters:
+When a string has many `\`s or `"`s, escaping every one of them makes it tiring to read. Add an `r`, and the `\`s inside are just ordinary characters:
 
 ```rust,editable
 fn main() {
@@ -54,7 +54,7 @@ fn main() {
 }
 ```
 
-It starts with `r#"` and doesn't end until it meets `"#`, so a `"` in the middle is no problem. If the text happens to contain `"#` too, use more `#`s: `r##"..."##`. There just have to be the same number at both ends.
+It starts with `r#"` and doesn't end until it meets `"#`, so a `"` in the middle is no problem. If the string happens to contain `"#` too, use more `#`s: `r##"..."##`. There just have to be the same number at both ends.
 
 Raw strings are often used for JSON, Windows paths, regular expressions, and long passages of explanatory text.
 

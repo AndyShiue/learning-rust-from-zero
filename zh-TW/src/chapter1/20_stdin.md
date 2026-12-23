@@ -29,7 +29,7 @@ Andy
 
 ### 先知道每一行的用途
 
-1. `let mut input = String::new();`：準備一個空的文字變數，等一下用來裝輸入。
+1. `let mut input = String::new();`：準備一個空的字串，等一下用來裝輸入。
 2. `std::io::stdin().read_line(&mut input).expect("讀取失敗");`：等使用者打一行字、按下 Enter，把那一行放進 `input`。
 3. `input.trim()`：去掉前後的空白。使用者按 Enter 時，換行字元也會一起被讀進來，`.trim()` 會順便清掉它。
 

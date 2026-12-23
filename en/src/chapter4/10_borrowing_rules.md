@@ -19,7 +19,7 @@ fn main() {
 
 We're only adding a few words to the end, so why isn't that allowed?
 
-Remember that a `String` **may move house** when it grows? If there isn't enough space, it asks for a larger piece, moves the text over, and gives back the old one. But `r` recorded the original location. If the text did move, `r` could end up looking at memory that no longer belongs to us.
+Remember that a `String` **may move house** when it grows? If there isn't enough space, it asks for a larger piece, moves the contents over, and gives back the old one. But `r` recorded the original location. If the contents did move, `r` could end up looking at memory that no longer belongs to us.
 
 Whether it moves can only be known by running the program. Rather than leaving it to luck, Rust simply lays down this rule:
 
@@ -104,7 +104,7 @@ fn main() {
 }
 ```
 
-When `s` leaves the braces, the text is cleaned up, but `r` still has its location. A reference that points to something that has disappeared is called a **dangling reference**.
+When `s` leaves the braces, the string is cleaned up, but `r` still has its location. A reference that points to something that has disappeared is called a **dangling reference**.
 
 The same thing happens with functions:
 

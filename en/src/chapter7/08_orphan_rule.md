@@ -78,7 +78,7 @@ fn main() {
 }
 ```
 
-(`join` connects many pieces of text with the given separator.)
+(`join` connects many strings with the given separator.)
 
 The rules for `trait`s with type parameters are a bit more detailed; for example, `impl From<YourOwnType> for String` is allowed. There's no need to memorize them. If something isn't allowed, the compiler will say so.
 

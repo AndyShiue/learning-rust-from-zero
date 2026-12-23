@@ -94,7 +94,7 @@ If the data really doesn't live long enough, what needs changing is the program.
 
 ### `'static`
 
-There's a special lifetime called `'static`, which means "can remain valid until the program ends". Text written in your code is like that. Its full type is `&'static str`, because the text is stored in the program file itself and never disappears.
+There's a special lifetime called `'static`, which means "can remain valid until the program ends". A string written in your code is like that. Its full type is `&'static str`, because the string is stored in the program file itself and never disappears.
 
 ### Notation Cheat Sheet
 

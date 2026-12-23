@@ -34,7 +34,7 @@ fn main() {
 }
 ```
 
-Read it from top to bottom: start with the students, keep those who passed, turn them into text, and collect them. Each line does just one thing, and the whole is practically the same sentence as the original request.
+Read it from top to bottom: start with the students, keep those who passed, turn them into strings, and collect them. Each line does just one thing, and the whole is practically the same sentence as the original request.
 
 ### Those Annoying `&&`s
 

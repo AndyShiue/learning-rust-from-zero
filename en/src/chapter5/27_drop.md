@@ -36,7 +36,7 @@ Nobody calls `drop`, but when we leave `main`, both doors are closed. Moreover, 
 
 ### What's Inside Is Cleaned Up Too
 
-When Rust cleans up a `struct`, it first runs the `struct`'s own `Drop` (if there is one), and then cleans up each of its fields in order. So a `struct` containing a `String` doesn't need you to write anything; the text inside is given back as well.
+When Rust cleans up a `struct`, it first runs the `struct`'s own `Drop` (if there is one), and then cleans up each of its fields in order. So a `struct` containing a `String` doesn't need you to write anything; the string inside is given back as well.
 
 ### Cleaning Up Early: `drop(value)`
 

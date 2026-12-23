@@ -76,7 +76,7 @@ fn main() {
 }
 ```
 
-現在再看 `read_line(&mut input)`，應該完全看得懂了：把 `input` 用可變參考借給 `read_line`，讓它把讀到的文字加進去。
+現在再看 `read_line(&mut input)`，應該完全看得懂了：把 `input` 用可變參考借給 `read_line`，讓它把讀到的字串加進去。
 
 ## 重點整理
 

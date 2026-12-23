@@ -2,7 +2,7 @@
 
 ## Goal of This Episode
 
-Find out what type the text we've been using has.
+Find out what type the strings we've been using have.
 
 ## Main Text
 
@@ -18,9 +18,9 @@ fn main() {
 }
 ```
 
-Text written in double quotes has type `&str`, which is called a **string slice**.
+A string written in double quotes has type `&str`, which is called a **string slice**.
 
-It's the same idea as the slices in the last two episodes. A `&[i32]` is a window onto a row of integers, and a `&str` is a window onto a piece of text. The text `"Andy"` is stored in the compiled program file, and the variable `name` is just looking at it.
+It's the same idea as the slices in the last two episodes. A `&[i32]` is a window onto a row of integers, and a `&str` is a window onto a string. The string `"Andy"` is stored in the compiled program file, and the variable `name` is just looking at it.
 
 ### Taking Out a Part
 
@@ -57,9 +57,9 @@ Curly quotes and emoji can turn up in ordinary English text too, so don't slice 
 
 ## Recap
 
-- Text written in double quotes has type `&str` (a string slice).
-- A `&str` is a window just like a `&[i32]`, except that it looks at text.
-- A function that takes text should have a `&str` parameter.
+- A string written in double quotes has type `&str` (a string slice).
+- A `&str` is a window just like a `&[i32]`, except that it looks at a string.
+- A function that takes a string should have a `&str` parameter.
 - The numbers in `&s[a..b]` are byte positions; cutting through the middle of a character panics.
 
 Congratulations on finishing Chapter 2! 🎉 You can now put steps into functions and process a whole row of data. In the next chapter, we'll design types of our own, so that the data in our programs looks more like it does in the real world.

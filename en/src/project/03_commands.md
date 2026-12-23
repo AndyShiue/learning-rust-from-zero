@@ -99,4 +99,4 @@ fn main() {
 
 **Check once at the door, and that's enough.** `parse` is the only entrance through which text comes into the program. In the `Command` you get after passing it, the amount is certain to be a number, and the kind is certain to be income or expense. The rest of the program doesn't have to worry about it anymore, or check it again.
 
-**Errors are data too.** `ParseError` records "what happened", and how to tell the user is the job of `Display`. If you want to switch to another language later, there's only one place to change. In tests, you can also check which kind of error it is, without comparing a long string of text.
+**Errors are data too.** `ParseError` records "what happened", and how to tell the user is the job of `Display`. If you want to switch to another language later, there's only one place to change. In tests, you can also check which kind of error it is, without comparing whole strings.

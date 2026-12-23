@@ -85,7 +85,7 @@ fn main() {
 
 - `anyhow::Result<T>` 就是 `Result<T, anyhow::Error>`，任何錯誤都能用 `?`。
 - `.context("...")` 加上說明：當時在做什麼。只看到「檔案不存在」，根本不知道是哪個檔案。
-- `.with_context(閉包)` 也一樣，只是真的出錯時才會去組合那段文字。
+- `.with_context(閉包)` 也一樣，只是真的出錯時才會去組合那個字串。
 - `bail!("...")` 是 `return Err(...)` 的簡寫。
 
 ### 怎麼選？

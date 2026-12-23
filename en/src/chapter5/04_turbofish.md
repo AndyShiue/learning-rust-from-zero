@@ -6,7 +6,7 @@ Specify type parameters yourself, and understand `parse::<i32>()`.
 
 ## Main Text
 
-Type parameters can usually be inferred, but sometimes there aren't enough clues. For example, the job of `parse` is to turn text into another type. From `"42".parse()` alone, nobody can tell whether you want an `i32`, a `u8`, or an `f64`.
+Type parameters can usually be inferred, but sometimes there aren't enough clues. For example, the job of `parse` is to turn a string into another type. From `"42".parse()` alone, nobody can tell whether you want an `i32`, a `u8`, or an `f64`.
 
 In that case, you can just say so:
 

@@ -28,7 +28,7 @@ fn main() {
 }
 ```
 
-The first `input` is text, and the second is an integer. This is the most common use of shadowing: when the same piece of data takes on a new form, you don't have to come up with names like `input_text` and `input_number`.
+The first `input` is a string, and the second is an integer. This is the most common use of shadowing: when the same piece of data takes on a new form, you don't have to come up with names like `input_text` and `input_number`.
 
 `mut` can't do this, because `mut` only lets you change the value, not the type.
 

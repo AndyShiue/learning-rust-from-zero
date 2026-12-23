@@ -29,7 +29,7 @@ fn main() {
 
 ### How Is It Different from Just Writing `&str`?
 
-If you only accept text, just write `&str`, which is simpler. `AsRef` suits situations where **many types make sense**. For example, the location of a file could be a `&str`, a `String`, or the `Path` from the next episode. With `impl AsRef<Path>`, callers don't need to convert it first.
+If you only accept strings, just write `&str`, which is simpler. `AsRef` suits situations where **many types make sense**. For example, the location of a file could be a `&str`, a `String`, or the `Path` from the next episode. With `impl AsRef<Path>`, callers don't need to convert it first.
 
 ### How Is It Different from `Deref`?
 

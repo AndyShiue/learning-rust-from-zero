@@ -21,7 +21,7 @@ fn main() {
 }
 ```
 
-Who owns the text "notice", in order? When is it cleaned up?
+Who owns the string "notice", in order? When is it cleaned up?
 
 <details>
 <summary>Hint</summary>
@@ -115,7 +115,7 @@ One makes an extra copy; the other borrows.
 <details>
 <summary>Answer</summary>
 
-The first way: write `print_title(title.clone())` for the first call. It works, but it copies the text just to print a title.
+The first way: write `print_title(title.clone())` for the first call. It works, but it copies the string just to print a title.
 
 The second way: have the function borrow. It only needs to look, not to own:
 
@@ -226,7 +226,7 @@ fn main() {
 }
 ```
 
-If you need the original contents after the change, a reference can't help, because it always looks at the same text. This time you really do need two copies, so use `let old = note.clone();`.
+If you need the original contents after the change, a reference can't help, because it always looks at the same string. This time you really do need two copies, so use `let old = note.clone();`.
 
 Once you're clear on whether you need to "take a look" or "keep a copy", you'll know whether to borrow or to clone.
 
@@ -320,7 +320,7 @@ Which one leaves your original variable unusable after the call?
 - `total` reads a row of integers and gives you an integer. Your data doesn't change.
 - `sort` will change your `Vec` and has nothing to return. You can guess from the name that it puts things in order.
 - `into_message` **takes away** the whole `Vec` and makes a `String` out of it. The original variable can't be used after the call.
-- `contains` reads a row of names and a piece of text, and answers whether the text is there.
+- `contains` reads a row of names and a string, and answers whether the string is there.
 
 Only `into_message` uses up your data. The name is a Rust convention too: a function starting with `into` usually takes the original value and gives you something else in return.
 
@@ -381,7 +381,7 @@ fn main() {
 
 `print` iterates over `&self.items`. Without the `&`, it would be trying to take the whole `Vec` out of a borrowed list, and the compiler won't agree to that.
 
-`add` takes a `&str` and stores a `String`: the caller only needs to lend it a piece of text, and the list owns the copy that it keeps.
+`add` takes a `&str` and stores a `String`: the caller only needs to lend it a string, and the list owns the copy that it keeps.
 
 </details>
 

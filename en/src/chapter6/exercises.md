@@ -340,7 +340,7 @@ What gets printed? Is `longest_break` a good name?
 <details>
 <summary>Hint</summary>
 
-The first part adds numbers, keeps those over 5 hours, and turns them into text. The second part skips the 8 at the beginning, and then stops skipping.
+The first part adds numbers, keeps those over 5 hours, and turns them into strings. The second part skips the 8 at the beginning, and then stops skipping.
 
 </details>
 

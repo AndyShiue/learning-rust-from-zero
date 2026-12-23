@@ -32,7 +32,7 @@ The numbers are the same as in the table of contents: 5.8 is Chapter 5, Episode 
 | `struct`s and methods | 3.1–3.3 | Use tuples and functions |
 | `enum`s and `match` | 3.7–3.8 | Use `if` / `else if` |
 | `if let`, `while let`, `let else` | 3.28–3.30 | Use `match` |
-| `String::from`, `format!`, `push_str` | 4.3 | Use text written in quotes |
+| `String::from`, `format!`, `push_str` | 4.3 | Use strings written in quotes |
 | `trait`, `impl … for …`, `#[derive]` | 4.5 | Write ordinary methods; use `{:?}` only on built-in types |
 | `.clone()` | 4.6 | Create a new one |
 | What `&` and `&mut` mean | 4.8–4.10 | They only appear in copied code and slices, unexplained |

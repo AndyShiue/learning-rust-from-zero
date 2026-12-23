@@ -6,7 +6,7 @@ Let someone look at your data without handing over ownership.
 
 ## Main Text
 
-Let's write a function that counts the characters in a piece of text:
+Let's write a function that counts the characters in a string:
 
 ```rust,compile_fail
 fn count(text: String) -> i32 {
@@ -24,9 +24,9 @@ fn main() {
 }
 ```
 
-(`.chars()` splits the text into individual `char`s for the `for` to iterate over.)
+(`.chars()` splits the string into individual `char`s for the `for` to iterate over.)
 
-All we did was count some characters, and the text got taken away. Making a `.clone()` first would solve it, but copying the whole text just to count it is a waste. What we really want is: **here, take a look, and give it back when you're done**.
+All we did was count some characters, and the string got taken away. Making a `.clone()` first would solve it, but copying the whole string just to count it is a waste. What we really want is: **here, take a look, and give it back when you're done**.
 
 ### Lending with `&`
 
@@ -57,12 +57,12 @@ What `&s` produces is called a **reference**, and its type is `&String`. The act
 text ---> s ---> "hello" on the heap
 ```
 
-`text` doesn't own the text, so nothing is cleaned up when the function ends. The owner is `s` from beginning to end.
+`text` doesn't own the string, so nothing is cleaned up when the function ends. The owner is `s` from beginning to end.
 
 ### We've Been Using This All Along
 
 - `&[i32]` in Chapter 2, Episode 13: borrowing a section of a row of integers.
-- `&str` in Chapter 2, Episode 15: borrowing a piece of text.
+- `&str` in Chapter 2, Episode 15: borrowing a string.
 
 Back then, we said "a slice is like a window": you can see what's there, but it isn't yours. That was borrowing.
 
@@ -77,7 +77,7 @@ fn main() {
     let s = String::from("notice");
     let a = &s;
     let b = &s;
-    let c = a; // This copies the reference, not the text
+    let c = a; // This copies the reference, not the string
     println!("{} {} {}", a, b, c);
 }
 ```

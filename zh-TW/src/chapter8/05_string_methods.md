@@ -2,7 +2,7 @@
 
 ## 本集目標
 
-認識處理文字的常用方法。
+認識處理字串的常用方法。
 
 ## 正文
 
@@ -49,7 +49,7 @@ fn main() {
 - `split_once(分隔)`：只切一刀，得到前後兩段，很適合 `key=value` 這種格式。
 - `lines()`：一行一行。
 
-切出來的都是 `&str`，只是看著原本文字的不同部分，沒有複製任何內容。
+切出來的都是 `&str`，只是看著原本字串的不同部分，沒有複製任何內容。
 
 ### 整理與替換
 
@@ -64,7 +64,7 @@ fn main() {
 }
 ```
 
-`trim` 回傳 `&str`，因為只是看中間那一段。只想整理其中一邊的話，有 `trim_start` 和 `trim_end`。其他幾個會產生新的 `String`，原本的文字不會改變。
+`trim` 回傳 `&str`，因為只是看中間那一段。只想整理其中一邊的話，有 `trim_start` 和 `trim_end`。其他幾個會產生新的 `String`，原本的字串不會改變。
 
 ### 長度的陷阱
 
@@ -104,6 +104,6 @@ fn main() {
 ## 重點整理
 
 - 檢查：`contains`、`starts_with`、`find`、`strip_prefix`。
-- 切開：`split`、`split_whitespace`、`split_once`、`lines`，都不會複製文字。
+- 切開：`split`、`split_whitespace`、`split_once`、`lines`，都不會複製字串。
 - 整理：`trim`、`replace`、`to_uppercase`、`join`。
 - `len()` 是 bytes 數，字數要用 `chars().count()`。

@@ -1,6 +1,6 @@
 # Structs, Enums, and Pattern Matching
 
-So far, we've only been able to describe things with numbers, text, and `bool`s. But things in the real world aren't that simple. A robot has a position and a battery level; a command might be "move forward", "turn", or "stop".
+So far, we've only been able to describe things with numbers, strings, and `bool`s. But things in the real world aren't that simple. A robot has a position and a battery level; a command might be "move forward", "turn", or "stop".
 
 This chapter teaches you how to **design types of your own**. A `struct` puts related data together into one thing, an `enum` lists every possibility for something, and `match` does different things for different possibilities.
 

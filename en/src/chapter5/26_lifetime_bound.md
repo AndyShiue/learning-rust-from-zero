@@ -9,7 +9,7 @@ Understand what `T: 'a` means.
 A generic `T` can be any type, including **a type that carries references**. If `T` is `&str`, then `&'a T` is "a reference to a reference":
 
 ```ignore
-&'a T ---> T (that is, &str) ---> text
+&'a T ---> T (that is, &str) ---> string
 ```
 
 The outer reference can be used throughout `'a`, so during that time, the reference inside must be valid as well. Otherwise, following it would lead nowhere.

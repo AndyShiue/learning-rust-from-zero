@@ -41,7 +41,7 @@ async fn make_coffee() -> String
 fn make_coffee() -> impl Future<Output = String>
 ```
 
-`order` 的型別不是 `String`，而是一個 `Future`，它完成時會給出 `String`。如果直接拿 `order` 當文字用，編譯器會告訴你型別不對。
+`order` 的型別不是 `String`，而是一個 `Future`，它完成時會給出 `String`。如果直接拿 `order` 當字串用，編譯器會告訴你型別不對。
 
 ### 懶惰的 `Future`
 

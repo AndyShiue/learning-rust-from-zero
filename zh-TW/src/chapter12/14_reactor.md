@@ -257,7 +257,7 @@ async fn serve(reactor: Arc<Reactor>, mut listener: TcpListener) -> io::Result<(
             println!("對方離開了");
             return Ok(());
         }
-        println!("收到：{}", String::from_utf8_lossy(&buf[..n])); // 把 bytes 變回文字
+        println!("收到：{}", String::from_utf8_lossy(&buf[..n])); // 把 bytes 變回字串
     }
 }
 

@@ -19,7 +19,7 @@ Run it and look at the two places the compiler points out. One is `let b = a;`, 
 
 ### Why Can't We Keep Both?
 
-`let b = a;` hands the three numbers on the stack over to `b`, while the text on the heap stays where it is:
+`let b = a;` hands the three numbers on the stack over to `b`, while the contents on the heap stay where they are:
 
 ```ignore
 a ---+
@@ -31,14 +31,14 @@ b ---+
 
 If both `a` and `b` counted, they'd be pointing at the **same** space. Each would give it back on leaving the scope, so it would be given back twice. That's why Rust says that once the value has been handed to `b`, `a` is no longer valid. The keychain is in `b`'s hands now.
 
-This is a **move**. It's cheap: no matter how long the text is, only those three numbers are moved.
+This is a **move**. It's cheap: no matter how long the string is, only those three numbers are moved.
 
 ### Passing a Value into a Function Is a Move Too
 
 ```rust,compile_fail
 fn print_list(list: String) {
     println!("List: {}", list);
-} // list goes out of scope here, and the text is cleaned up
+} // list goes out of scope here, and the string is cleaned up
 
 fn main() {
     let a = String::from("shopping list");
@@ -47,7 +47,7 @@ fn main() {
 }
 ```
 
-A parameter is like a new variable inside the function, so passing `a` in is the same as `let list = a;`. When the function ends, `list` goes out of scope and the text is cleaned up with it.
+A parameter is like a new variable inside the function, so passing `a` in is the same as `let list = a;`. When the function ends, `list` goes out of scope and the string is cleaned up with it.
 
 ### Handing a Value out of a Function Is a Move Too
 
@@ -69,7 +69,7 @@ fn main() {
 }
 ```
 
-`make_list` hands ownership to its caller, so the text isn't cleaned up when the function ends. `add_eggs` takes the keychain, makes its change, and gives it back to you.
+`make_list` hands ownership to its caller, so the string isn't cleaned up when the function ends. `add_eggs` takes the keychain, makes its change, and gives it back to you.
 
 ### Types You Define Yourself Move Too
 

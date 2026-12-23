@@ -85,7 +85,7 @@ fn main() {
 
 - `anyhow::Result<T>` is `Result<T, anyhow::Error>`, and `?` works on any error.
 - `.context("...")` adds an explanation: what we were doing at the time. If all you see is "the file doesn't exist", you have no idea which file it was.
-- `.with_context(closure)` does the same, but only puts that text together when there really is an error.
+- `.with_context(closure)` does the same, but only puts that string together when there really is an error.
 - `bail!("...")` is shorthand for `return Err(...)`.
 
 ### How to Choose

@@ -2,7 +2,7 @@
 
 ## Goal of This Episode
 
-Get to know the common methods for processing text.
+Get to know the common methods for processing strings.
 
 ## Main Text
 
@@ -49,7 +49,7 @@ fn main() {
 - `split_once(separator)`: makes only one cut and gives you the parts before and after it, which is great for formats like `key=value`.
 - `lines()`: one line at a time.
 
-What you get are all `&str`s. They just look at different parts of the original text, and nothing is copied.
+What you get are all `&str`s. They just look at different parts of the original string, and nothing is copied.
 
 ### Tidying Up and Replacing
 
@@ -64,7 +64,7 @@ fn main() {
 }
 ```
 
-`trim` returns a `&str`, because it only looks at the part in the middle. If you only want to tidy one side, there are `trim_start` and `trim_end`. The others produce a new `String` and leave the original text unchanged.
+`trim` returns a `&str`, because it only looks at the part in the middle. If you only want to tidy one side, there are `trim_start` and `trim_end`. The others produce a new `String` and leave the original string unchanged.
 
 ### The Trap of Length
 
@@ -104,6 +104,6 @@ In just three lines, it handles splitting, trimming, converting to a number, and
 ## Recap
 
 - Checking: `contains`, `starts_with`, `find`, and `strip_prefix`.
-- Splitting: `split`, `split_whitespace`, `split_once`, and `lines`, none of which copy the text.
+- Splitting: `split`, `split_whitespace`, `split_once`, and `lines`, none of which copy the string.
 - Tidying up: `trim`, `replace`, `to_uppercase`, and `join`.
 - `len()` is the number of bytes; for the number of characters, use `chars().count()`.

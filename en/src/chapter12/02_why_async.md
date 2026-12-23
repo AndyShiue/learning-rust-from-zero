@@ -8,7 +8,7 @@ See what problem async solves, and when you don't need it.
 
 ### Most of the Time Is Spent Waiting
 
-In the server from the previous episode, the only real calculations are adding 1 to a number and putting together a piece of text. The rest of the time is spent waiting: for someone to connect, for data to arrive, and for data to be sent out.
+In the server from the previous episode, the only real calculations are adding 1 to a number and putting together a string. The rest of the time is spent waiting: for someone to connect, for data to arrive, and for data to be sent out.
 
 Many programs are like this: web servers, chat software, web crawlers, and programs that talk to databases. This kind of work is called **I/O-bound**.
 

@@ -29,7 +29,7 @@ Hello, Andy!
 
 ### What Each Line Is For
 
-1. `let mut input = String::new();` prepares an empty text variable to hold the input.
+1. `let mut input = String::new();` prepares an empty string to hold the input.
 2. `std::io::stdin().read_line(&mut input).expect("Failed to read input");` waits for the user to type a line and press Enter, then puts that line into `input`.
 3. `input.trim()` removes the whitespace at both ends. When the user presses Enter, a new-line character gets read in as well, and `.trim()` takes care of that too.
 

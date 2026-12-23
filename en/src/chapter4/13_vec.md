@@ -76,7 +76,7 @@ fn main() {
 }
 ```
 
-Look at `read_line(&mut input)` again. It should make complete sense now: `input` is lent to `read_line` through a mutable reference, so that it can add the text it reads.
+Look at `read_line(&mut input)` again. It should make complete sense now: `input` is lent to `read_line` through a mutable reference, so that it can add the string it reads.
 
 ## Recap
 

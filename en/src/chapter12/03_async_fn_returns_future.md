@@ -41,7 +41,7 @@ async fn make_coffee() -> String
 fn make_coffee() -> impl Future<Output = String>
 ```
 
-The type of `order` isn't `String`, but a `Future` that gives a `String` when it completes. If you use `order` directly as text, the compiler will tell you that the type is wrong.
+The type of `order` isn't `String`, but a `Future` that gives a `String` when it completes. If you use `order` directly as a string, the compiler will tell you that the type is wrong.
 
 ### `Future`s Are Lazy
 
