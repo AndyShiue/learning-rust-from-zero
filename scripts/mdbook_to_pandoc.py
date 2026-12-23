@@ -24,6 +24,9 @@ HEADING_RE = re.compile(r"^(?P<marks>#{1,6})(?P<space>\s+)(?P<title>.*)$")
 DETAILS_TAG_RE = re.compile(r"^</?details>\s*$")
 SUMMARY_TAG_RE = re.compile(r"^<summary>(?P<label>.*)</summary>\s*$")
 
+# Links between pages have no target in the single printed document.
+LOCAL_PAGE_LINK_RE = re.compile(r"\[(?P<text>[^\]]+)\]\((?![a-z]+:)[^)\s]+\.md(?:#[^)\s]*)?\)")
+
 UNNUMBERED_MATTER = {"foreword.md", "ai-tutor.md", "afterword.md"}
 
 
@@ -141,6 +144,7 @@ def rewrite_markdown(
             rewritten.append(f"**{summary_match.group('label')}**")
             continue
 
+        line = LOCAL_PAGE_LINK_RE.sub(lambda link: link.group("text"), line)
         line = apply_print_markdown_fixes(line)
 
         heading_match = HEADING_RE.match(line)

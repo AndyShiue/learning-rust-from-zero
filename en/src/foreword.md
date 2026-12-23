@@ -27,7 +27,7 @@ I recommend reading chapter by chapter, since everything later is built on what 
 
 At the end of every chapter, there's a page of exercises. They're all short. In some, you only guess what a program prints; in others, you repair a broken program. Each one comes with a hint and an answer.
 
-**All of the exercises are optional.** The main text never mentions them, and skipping them won't affect the rest of your reading. At the very end, there's also a small project that's just as optional, "[The Ledger](project/README.md)", which shows how a program gradually grows from a dozen or so lines.
+**All of the exercises are optional.** The main text never mentions them, and skipping them won't affect the rest of your reading. At the very end, there's also a small project that's just as optional, "The Ledger", which shows how a program gradually grows from a dozen or so lines.
 
 ## The Web Version Can Run Code
 
