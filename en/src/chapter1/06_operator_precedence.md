@@ -2,13 +2,11 @@
 
 ## Goal of This Episode
 
-Understand Rust's order of operations — multiplication and division before addition and subtraction — and how to change the order with parentheses.
+Know which operation goes first when a line has several, and how to change the order with parentheses.
 
 ## Main Text
 
-Last episode we learned addition, subtraction, multiplication, and division — but what if we mix them together? Which one does the computer compute first?
-
-### Multiplication and Division First, Then Addition and Subtraction
+Guess what this line prints, then run it:
 
 ```rust,editable
 fn main() {
@@ -16,15 +14,9 @@ fn main() {
 }
 ```
 
-What do you think the answer is?
+The answer is **14**, not 20. Just like in math, Rust does **multiplication and division before addition and subtraction**: `3 * 4` gives 12 first, and then 2 is added. The remainder operator `%` has the same priority as multiplication and division.
 
-If you thought 20 (first 2 + 3 = 5, then times 4), that's wrong!
-
-The answer is **14**. Just like in math, Rust does **multiplication and division before addition and subtraction**. So it first computes `3 * 4 = 12`, then `2 + 12 = 14`.
-
-### Changing the Order with Parentheses
-
-What if you really do want the addition to happen first? Just add parentheses:
+### Choosing the Order with Parentheses
 
 ```rust,editable
 fn main() {
@@ -32,22 +24,12 @@ fn main() {
 }
 ```
 
-This time the answer is **20**. Whatever is inside the parentheses gets computed first: `2 + 3 = 5`, then `5 * 4 = 20`.
+What's inside the parentheses goes first, so this is `5 * 4`, which is **20**.
 
-### A Little Tip
-
-When you're not sure about the order, just add parentheses. Parentheses don't just change the order — sometimes they also make code easier to read. Even when the order is already correct, there's no harm in adding parentheses to make your intent clearer.
-
-```rust,editable
-fn main() {
-    // These two lines give the same result, but the second is clearer
-    println!("{}", 2 + 3 * 4);
-    println!("{}", 2 + (3 * 4));
-}
-```
+You can also add parentheses purely for readability, even when they don't change the result. `2 + (3 * 4)` and `2 + 3 * 4` are exactly the same, but the first one shows the order at a glance. Nobody will complain about an extra pair of parentheses.
 
 ## Recap
 
-- Rust's operator precedence works just like math: multiplication and division come before addition and subtraction.
-- Parentheses `()` force a different order of operations.
-- When operator precedence isn't obvious, parentheses can make the intended order clearer.
+- Multiplication and division (including `%`) come before addition and subtraction.
+- What's inside parentheses `()` goes first.
+- When the order isn't obvious, add parentheses to make it easy to read.

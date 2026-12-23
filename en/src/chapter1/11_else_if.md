@@ -2,13 +2,11 @@
 
 ## Goal of This Episode
 
-Use `else if` to handle multiple condition branches — not just two-way choices, but three-way, four-way, and beyond.
+Handle three or more cases.
 
 ## Main Text
 
-The `if...else...` from last episode only handles "pick one of two." But what if there are more cases? Say, letter grades: A, B, C, F... That's when you need `else if`.
-
-### Example: Letter Grades
+When two choices aren't enough, you can put `else if` in between. For example, let's turn a score into a letter grade:
 
 ```rust,editable
 fn main() {
@@ -26,40 +24,22 @@ fn main() {
 }
 ```
 
-### How Does It Decide?
+Rust checks them one by one, **from top to bottom**:
 
-Rust goes **from top to bottom**, checking the conditions one by one:
+1. `85 >= 90`? No, so look at the next one.
+2. `85 >= 80`? Yes, so print `B`.
+3. Everything after that is skipped. It doesn't even check `85 >= 70`.
 
-1. `score >= 90`? Is 85 >= 90? No, skip.
-2. `score >= 80`? Is 85 >= 80? Yes! Print `"B"`, then stop.
-3. Everything after that is never looked at.
+That's why the second condition doesn't need to say "at least 80 and less than 90". If we got that far, `score >= 90` has already turned out to be false.
 
-This is important: **as soon as one condition holds, all the rest are skipped**.
+### The Order Changes the Result
 
-### Try Other Scores
+If `score >= 70` came first, a score of 85 would pass at the very first check and print `C`. When you read code like this, remember to count "none of the conditions above were true" as part of each condition.
 
-- `score = 95` → prints `"A"`.
-- `score = 73` → prints `"C"`.
-- `score = 50` → prints `"F"` (nothing above holds, so it falls through to `else`).
-
-### The Structure
-
-```rust,ignore
-if condition1 {
-    ...
-} else if condition2 {
-    ...
-} else if condition3 {
-    ...
-} else {
-    ... (when none of the above holds)
-}
-```
-
-You can have as many `else if`s as you like. The final `else` is optional (though it's usually a good idea to include it, in case some situation slips through).
+You can have as many `else if`s as you like. The final `else` can be left out, in which case nothing happens when none of the conditions are true.
 
 ## Recap
 
-- `else if` handles multiple condition branches — more than just two-way choices.
-- Rust checks conditions from top to bottom; the first one that holds gets executed, and all the rest are skipped.
-- The final `else` is optional; it handles the case where "none of the above holds."
+- `else if` adds more branches.
+- Conditions are checked from top to bottom; the **first** one that's true runs, and the rest are skipped.
+- The order of the conditions affects the result.

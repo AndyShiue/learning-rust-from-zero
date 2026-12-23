@@ -2,103 +2,61 @@
 
 ## Goal of This Episode
 
-Define your own function with `fn` and call it from `main`.
+Put a piece of code into a function and call it when needed.
 
 ## Main Text
 
-Up to now, almost all our code has lived inside `main`. But as programs grow, cramming everything together gets messy. That's when we can "package" a piece of code into a **function** and just call it whenever we need it.
-
-### Defining a Function
-
 ```rust,editable
-fn greet() {
-    println!("Hello! Welcome to the world of Rust!");
+fn print_line() {
+    println!("--------------------");
 }
 
 fn main() {
-    greet();
+    print_line();
+    println!("  Welcome to the Rust Shop");
+    print_line();
 }
 ```
 
-Breaking down the syntax:
+`fn print_line() { ... }` **defines** a function called `print_line`. Defining it doesn't run the code inside.
 
-- `fn` → tells Rust "I'm defining a function."
-- `greet` → the function's name.
-- `()` → the parameter list (empty for now; next episode covers this).
-- `{ ... }` → what the function does.
+Writing `print_line();` in `main` is what **calls** it. The program jumps into the braces of `print_line`, does what's there, then returns to where it left off and carries on. So the two lines are printed above and below the title.
 
-Then writing `greet();` inside `main` calls it.
+`main` is a function too, with one special feature: it's called automatically when the program starts.
 
-### Functions Can Be Called Many Times
+What about `println!`? A name with a `!` after it is a **macro**, not an ordinary function. For now, think of it as "a function that needs an extra `!` when you call it". Chapter 11, Episode 13 explains the difference.
 
-```rust,editable
-fn greet() {
-    println!("Hi there!");
-}
-
-fn main() {
-    greet();
-    greet();
-    greet();
-}
-```
-
-That's the beauty of functions — write once, use many times.
-
-### Functions Can Call Each Other
-
-It's not just `main` that can call functions — functions can call one another. `main` is merely the program's **entry point** (where execution begins), but functions it calls can call other functions in turn:
-
-```rust,editable
-fn say_name() {
-    println!("I'm Rust!");
-}
-
-fn greet() {
-    say_name();
-}
-
-fn main() {
-    greet(); // main calls greet, and greet calls say_name
-}
-```
-
-### Where to Define Functions: Above or Below, Both Fine
-
-In some languages, a function must be defined before it's used. Not in Rust!
+### Functions Can Call Other Functions
 
 ```rust,editable
 fn main() {
-    greet(); // ✅ Called first
+    open_shop();
 }
 
-fn greet() { // Defined later
-    println!("Hello!");
+fn open_shop() {
+    turn_on_lights();
+    println!("We're open!");
+}
+
+fn turn_on_lights() {
+    println!("Lights on");
 }
 ```
 
-Totally fine. The Rust compiler scans the whole file first, so whether you put a function above or below `main`, it will be found.
+This prints "Lights on" first, then "We're open!".
 
-### Function Naming Convention
+We also moved `main` to the top here. The order in which functions are defined makes no difference to how they run, because the compiler looks through the whole file first.
 
-Rust function names, like variables created with `let`, use **snake_case**: all lowercase, with words separated by underscores `_`.
+### Why Use Functions?
 
-```rust,noplayground
-fn say_hello() { // ✅ snake_case
-    println!("Hello!");
-}
+- **No need to repeat yourself**: write the steps once and use them many times.
+- **It reads like an outline**: when you see `open_shop` call `turn_on_lights()`, you know what it's doing without looking at the details. A good name is more useful than a comment.
 
-fn sayHello() {  // ⚠️ Runs, but the compiler warns
-    println!("Hello!");
-}
-#
-# fn main() {}
-```
+Function names follow the same convention as variables: lowercase with underscores, as in `turn_on_lights`. This style is called **snake_case**, because the underscores hug the ground like a snake. The all-capitals style for constants is called SCREAMING_SNAKE_CASE, a snake that's yelling.
 
 ## Recap
 
-- Define a function with `fn name() { ... }`.
-- Call a function with `name();`.
-- `main` is the program's entry point, but functions can call each other.
-- Function definitions can go above or below `main`.
-- The naming convention is snake_case (all lowercase with underscores).
+- `fn name() { ... }` defines a function, and `name();` calls it.
+- A call jumps into the function, runs it, and then returns to where it was.
+- The order in which functions are defined doesn't matter.
+- Functions save you from repeating yourself and make a program read like an outline.

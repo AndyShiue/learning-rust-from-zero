@@ -2,77 +2,22 @@
 
 ## Goal of This Episode
 
-Learn to use comparison operators to compare sizes and check equality.
+Compare two values and get "true" or "false".
 
 ## Main Text
 
-So far we've been doing math, but there's another very important kind of operation in programming — **comparison**.
-
-The result of a comparison isn't a number; it's `true` or `false`.
-
-### `==` Equal To
+The operations in the last two episodes all produced numbers. The ones in this episode produce `true` or `false`:
 
 ```rust,editable
 fn main() {
-    println!("{}", 5 == 5);
+    println!("{}", 3 < 5);  // true
+    println!("{}", 3 > 5);  // false
+    println!("{}", 5 == 5); // true
+    println!("{}", 5 != 5); // false
 }
 ```
 
-Is 5 equal to 5? Yes, so it's `true`.
-
-Careful here: it's **two equals signs** `==`, not one. A single equals sign `=` is for assigning values to variables (`let x = 5;`); two equals signs `==` are for comparing.
-
-### `!=` Not Equal To
-
-```rust,editable
-fn main() {
-    println!("{}", 5 != 3);
-}
-```
-
-Is 5 not equal to 3? Correct.
-
-### `<` Less Than
-
-```rust,editable
-fn main() {
-    println!("{}", 3 < 5);
-}
-```
-
-3 is less than 5.
-
-### `>` Greater Than
-
-```rust,editable
-fn main() {
-    println!("{}", 10 > 7);
-}
-```
-
-10 is greater than 7.
-
-### `<=` Less Than or Equal To
-
-```rust,editable
-fn main() {
-    println!("{}", 5 <= 5);
-}
-```
-
-Is 5 less than or equal to 5? Being equal counts too.
-
-### `>=` Greater Than or Equal To
-
-```rust,editable
-fn main() {
-    println!("{}", 8 >= 10);
-}
-```
-
-Is 8 greater than or equal to 10? No.
-
-### At a Glance
+There are six of them:
 
 | Operator | Meaning | Example | Result |
 |--------|------|------|------|
@@ -83,8 +28,27 @@ Is 8 greater than or equal to 10? No.
 | `<=` | less than or equal to | `5 <= 5` | `true` |
 | `>=` | greater than or equal to | `8 >= 10` | `false` |
 
+### One Equals Sign or Two
+
+- `=` **gives a value**: `let x = 5;` makes `x` stand for 5.
+- `==` **asks a question**: `x == 5` asks "is `x` equal to 5?"
+
+These two are very easy to mix up when typing, so watch for the difference when you read code as well.
+
+### You Can Keep the Result
+
+```rust,editable
+fn main() {
+    let temperature = 32;
+    let is_hot = temperature > 30;
+    println!("{}", is_hot); // true
+}
+```
+
+`true` and `false` are values, just like numbers, so you can give them names.
+
 ## Recap
 
-- The six comparison operators: `==`, `!=`, `<`, `>`, `<=`, `>=`.
-- The result of a comparison is `true` or `false`.
-- `==` (two equals signs) compares; `=` (one equals sign) assigns. Don't mix them up.
+- There are six comparison operators: `==`, `!=`, `<`, `>`, `<=`, and `>=`.
+- The result is `true` or `false`.
+- `=` gives a value, and `==` compares.

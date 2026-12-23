@@ -2,15 +2,15 @@
 
 ## Goal of This Episode
 
-Learn to combine multiple conditions with `&&` (and), `||` (or), and `!` (not).
+Combine several conditions into one.
 
 ## Main Text
 
-Over the last few episodes we learned `if`, but our conditions were all simple — just one at a time. In real life, you often need to consider several conditions at once, such as "at least 18 years old **and** a student." That's where logical operators come in.
+"At least 18 **and** a student", "a weekend **or** a public holiday", "**not** raining": in code, these are written with three symbols, `&&`, `||`, and `!`.
 
-### `&&` — AND
+### `&&`: And
 
-**Both** conditions must hold for the result to be `true`:
+The result is `true` only when **both** sides are `true`:
 
 ```rust,editable
 fn main() {
@@ -23,13 +23,11 @@ fn main() {
 }
 ```
 
-Since 24 >= 18 is `true` and `is_student` is also `true`, both hold, so the whole thing is `true`.
+Change `age` to 15, or `is_student` to `false`, and nothing gets printed.
 
-If you change `age` to 15, then 15 >= 18 is `false`, and no matter whether `is_student` is `true` or not, the whole thing is `false`, so nothing is printed.
+### `||`: Or
 
-### `||` — OR
-
-As long as **either** condition holds, the result is `true`:
+The result is `true` as long as **at least one side** is `true`. Both sides being `true` counts too:
 
 ```rust,editable
 fn main() {
@@ -37,34 +35,46 @@ fn main() {
     let is_holiday = true;
 
     if is_weekend || is_holiday {
-        println!("No work today!");
+        println!("Day off!");
     }
 }
 ```
 
-Although `is_weekend` is `false`, `is_holiday` is `true` — one `true` is all it takes.
+### `!`: Not
 
-### `!` — NOT
-
-Turns `true` into `false` and `false` into `true`:
+This swaps `true` and `false`:
 
 ```rust,editable
 fn main() {
     let raining = false;
 
     if !raining {
-        println!("Let's go out for a walk!");
+        println!("Let's go for a walk!");
     }
 }
 ```
 
-`raining` is `false`; with `!` in front it becomes `true`, so the condition holds.
+You can read `!raining` as "it's not raining".
 
-You can read it as: "If it's **not** raining, go out for a walk."
+### Add Parentheses When Mixing Them
+
+`&&` goes before `||`, much as multiplication goes before addition. Rather than memorizing the order, just add parentheses:
+
+```rust,editable
+fn main() {
+    let is_member = false;
+    let has_ticket = true;
+    let is_open = true;
+
+    if (is_member || has_ticket) && is_open {
+        println!("Come on in");
+    }
+}
+```
 
 ## Recap
 
-- `&&` (and): `true` only when both sides are `true`.
-- `||` (or): `true` as long as either side is `true`.
-- `!` (not): turns `true` into `false` and `false` into `true`.
-- Combine multiple conditions with logical operators to write more precise checks.
+- `&&` (and): `true` only if both sides are `true`.
+- `||` (or): `true` if at least one side is `true`.
+- `!` (not): swaps `true` and `false`.
+- Add parentheses when mixing them, so the meaning is clear.

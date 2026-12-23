@@ -2,18 +2,14 @@
 
 ## Goal of This Episode
 
-Use a slice `&[i32]` as a function parameter, so arrays of any length can be passed in.
+Write functions that can handle data of any length.
 
 ## Main Text
 
-Last episode we learned slices. This episode covers a super-practical application: **using slices as function parameters**.
-
-### First, the Problem
-
-Suppose you want to write a function that sums an array. If you use an array as the parameter:
+If we turn adding things up into a function that takes an array, we run into a problem:
 
 ```rust,compile_fail
-fn sum(nums: [i32; 5]) -> i32 {
+fn sum(nums: [i32; 3]) -> i32 {
     let mut total = 0;
     for x in nums {
         total += x;
@@ -22,17 +18,14 @@ fn sum(nums: [i32; 5]) -> i32 {
 }
 
 fn main() {
-    let a = [1, 2, 3, 4, 5];
-    println!("{}", sum(a)); // ✅ Works
-
-    let b = [1, 2, 3];
-    println!("{}", sum(b)); // ❌ Nope! b has 3 elements, but the function wants 5
+    println!("{}", sum([1, 2, 3]));
+    println!("{}", sum([1, 2, 3, 4])); // Error: wrong length
 }
 ```
 
-The problem is `[i32; 5]` — you've hard-coded the length as 5. A 3-element array can't get in.
+The length is part of an array's type, so this function only accepts arrays with exactly 3 values. We can hardly write another one for every possible length.
 
-### The Solution: Use a Slice
+A slice's type has no length, which solves exactly this:
 
 ```rust,editable
 fn sum(nums: &[i32]) -> i32 {
@@ -44,56 +37,21 @@ fn sum(nums: &[i32]) -> i32 {
 }
 
 fn main() {
-    let a = [1, 2, 3, 4, 5];
-    let b = [10, 20, 30];
-    let c = [7];
+    let a = [1, 2, 3];
+    let b = [10, 20, 30, 40];
 
-    println!("Sum of a: {}", sum(&a)); // 15
-    println!("Sum of b: {}", sum(&b)); // 60
-    println!("Sum of c: {}", sum(&c)); // 7
+    println!("{}", sum(&a));      // 6
+    println!("{}", sum(&b));      // 100
+    println!("{}", sum(&b[1..])); // 90, adds only the last three
 }
 ```
 
-Change the parameter type from `[i32; 5]` to `&[i32]`, and the function accepts slices of **any length**!
+Not a word in the function's body has changed; only the parameter's type went from `[i32; 3]` to `&[i32]`. Writing `&a` in the call passes in the whole array as a slice, and you can also pass in just a section.
 
-When calling, add `&`: `sum(&a)` means "pass in a slice of `a`."
-
-### You Can Pass Part of a Slice Too
-
-Since the parameter is `&[i32]`, you can pass not only whole arrays but also slices of them:
-
-```rust,editable
-fn sum(nums: &[i32]) -> i32 {
-    let mut total = 0;
-    for x in nums {
-        total += x;
-    }
-    total
-}
-
-fn main() {
-    let arr = [1, 2, 3, 4, 5];
-
-    println!("All: {}", sum(&arr));            // 15
-    println!("First three: {}", sum(&arr[..3])); // 6
-    println!("Last three: {}", sum(&arr[2..]));  // 12
-}
-```
-
-That's the power of slices — one function, many uses.
-
-### Why Are Slices Better Than Fixed-length Arrays?
-
-| Fixed length `[i32; 5]` | Slice `&[i32]` |
-|---|---|
-| Accepts exactly 5 elements only | Any length works |
-| Changing length means rewriting the function | One function covers all |
-
-In practice, nearly every function that takes an array uses a slice parameter.
+When you're reading someone else's Rust program and see a parameter with type `&[...]`, you know this much: the function reads a row of data of any length, and it won't take the data away.
 
 ## Recap
 
-- Use `&[i32]` instead of `[i32; 5]` for parameters to accept any length.
-- When calling, `&arr` and `&arr[1..4]` both work.
-- Slice parameters make functions more flexible and more general.
-- This is the most common style in real-world Rust.
+- With a `&[i32]` parameter, arrays and slices of any length can be passed in.
+- Use `&a` to pass the whole array, or `&a[1..]` to pass a section.
+- When a function only needs to read a row of data, its parameter is usually a slice.

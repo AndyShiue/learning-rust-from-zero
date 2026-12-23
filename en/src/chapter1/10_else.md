@@ -2,53 +2,29 @@
 
 ## Goal of This Episode
 
-Use `else` to make the program do something different when the condition doesn't hold.
+Do something else when the condition isn't true.
 
 ## Main Text
 
-When we learned `if`, the program simply did nothing if the condition didn't hold. But often we want to say: "If this, do A; otherwise, do B." That's what `else` is for.
-
-### Basic Usage
+`if` only says what to do when the condition is true. Add `else`, and you can say "otherwise, do this":
 
 ```rust,editable
 fn main() {
-    let x = 2;
-    if x > 5 {
-        println!("big");
+    let temperature = 25;
+
+    if temperature > 30 {
+        println!("Turn on the AC");
     } else {
-        println!("small");
+        println!("Leave it as it is");
     }
 }
 ```
 
-`x` is 2. Is 2 greater than 5? No, so the `if` block is skipped and the `else` block runs, printing "small".
+25 is not greater than 30, so the first pair of braces is skipped, the braces after `else` run, and "Leave it as it is" is printed.
 
-### Try a Different Value
-
-Change `x` to 8:
-
-```rust,editable
-fn main() {
-    let x = 8;
-    if x > 5 {
-        println!("big");
-    } else {
-        println!("small");
-    }
-}
-```
-
-This time it prints "big", because 8 is greater than 5 — the condition holds, so the `if` side runs.
-
-### In Plain Words
-
-You can think of `if...else...` as:
-
-> **If** the condition holds, do this; **otherwise**, do that.
-
-Exactly one side will run — never both, and never neither.
+`if` and `else` are an **either-or**: one side always runs, never both, and never neither. You can read it aloud as "**if** ... then ..., **otherwise** ...".
 
 ## Recap
 
-- `else` follows an `if` and handles what to do when the condition doesn't hold.
-- `if...else...` is an either-or: exactly one side runs, never both and never neither.
+- `else` comes after the braces of an `if` and handles the case where the condition isn't true.
+- `if ... else ...` always runs one side, and only one.

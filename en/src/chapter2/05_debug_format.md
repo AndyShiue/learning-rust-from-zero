@@ -1,81 +1,69 @@
-# `{:?}` and the `Debug` Format
+# The `{:?}` `Debug` Format
 
 ## Goal of This Episode
 
-Use `{:?}` to print tuples and other things that "can't be printed with `{}`."
+Print things that `{}` can't.
 
 ## Main Text
 
-So far we've printed everything with `{}`:
-
-```rust,editable
-fn main() {
-    let x = 42;
-    println!("{}", x); // ✅ 42
-}
-```
-
-Numbers, `bool`s, and other basic types work fine with `{}`. But try printing a tuple with `{}`:
+Printing a whole tuple directly doesn't work:
 
 ```rust,compile_fail
 fn main() {
-    let t = (1, 2, 3);
-    println!("{}", t); // ❌ Compile error!
+    let point = (3, 4);
+    println!("{}", point); // Error: a tuple can't be printed with {}
 }
 ```
 
-The compiler spits out a pile of error messages. In short: "This type doesn't implement `Display` — I don't know how to print it in a 'nice-looking way.'"
+`{}` prints a value **the way a user should see it**. Everyone agrees on what a number should look like. But should a point be printed as `(3, 4)`, `3,4`, or `x=3 y=4`? Rust won't decide for you, so it doesn't let you print it at all.
 
-### The Fix: Use `{:?}`
+When you, the programmer, just want to see what's inside, use `{:?}`:
 
 ```rust,editable
 fn main() {
-    let t = (1, 2, 3);
-    println!("{:?}", t); // ✅ (1, 2, 3)
+    let point = (3, 4);
+    println!("{:?}", point); // (3, 4)
 }
 ```
 
-`{:?}` is the **`Debug` format**. It's not a "pretty format" for end users — it's a "debugging format" for developers.
+This is called the `Debug` format. "Debugging" means finding out what's wrong with a program, and the `Debug` format shows a value **the way a developer should see it**: it doesn't try to be pretty, only clear.
 
-### `Display` `{}` vs `Debug` `{:?}`
-
-For simple types like numbers and `bool`s, `{}` and `{:?}` print much the same thing. So what's the point of `{:?}`?
-
-**It can print things `{}` can't — like tuples.** Tuples only have a `Debug` format, not a `Display` format.
-
-### The Pretty Version: `{:#?}`
-
-If the data is complex (say, tuples nested in tuples), you can use `{:#?}` to print a "prettified `Debug` format":
+If you print text with it, the double quotes are printed too:
 
 ```rust,editable
 fn main() {
-    let data = ((1, 2), (3, 4), (5, 6));
+    println!("{}", "hello");   // hello
+    println!("{:?}", "hello"); // "hello"
+}
+```
+
+### When the Data Has Many Layers
+
+`{:#?}` adds line breaks and indentation, which suits data with one layer wrapped inside another:
+
+```rust,editable
+fn main() {
+    let data = (("Ming", 85), ("Hua", 92));
     println!("{:#?}", data);
 }
 ```
 
-### A Handy Trick: The `dbg!` Macro
+### `dbg!`
 
-Rust also has a very convenient debugging tool, `dbg!`:
+If you just want a quick look at a value, use `dbg!`. It prints the file name, the line number, and the expression you wrote, all together:
 
-```rust,noplayground
+```rust,editable
 fn main() {
     let x = 5;
-    dbg!(x);
     dbg!(x + 1);
 }
 ```
 
-It prints the file name, the line and column, and the value — super convenient:
-
-```ignore
-[src/main.rs:3:5] x = 5
-[src/main.rs:4:5] x + 1 = 6
-```
+The output looks like this: `[src/main.rs:3:5] x + 1 = 6`. As programs get more complicated, a pile of bare numbers doesn't tell you which is which, and that's when `dbg!` comes in handy.
 
 ## Recap
 
-- `{}` is the `Display` format, meant for end users, but not every type supports it.
-- `{:?}` is the `Debug` format, meant for developers; compound types like tuples support it.
-- `{:#?}` is the prettified `Debug` format — clearer for complex data.
-- `dbg!` is a great helper for quick debugging; it prints the file name plus the line and column.
+- `{}` is the format for users, and not every type has one.
+- `{:?}` is the `Debug` format for developers, and it's what you need to print a tuple.
+- `{:#?}` adds line breaks and indentation, which suits data with many layers.
+- `dbg!(...)` prints the location and the expression along with the value.

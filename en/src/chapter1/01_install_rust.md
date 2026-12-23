@@ -2,53 +2,51 @@
 
 ## Goal of This Episode
 
-Get Rust installed on your computer and make sure it works.
+Install Rust on your computer and check that it works.
 
 ## Main Text
 
-Hello! Welcome to this Rust tutorial series!
+Hello, and welcome to the first episode! We won't write any code today; we'll just get our tools ready. Before you can cook, you need a pot.
 
-This is episode one, and we won't write any code yet — we'll just get the tools set up. If you want to cook, you need a pot first, right?
+If you only want to read for now, you can skip this episode. Most examples in the web version run right in your browser, so come back and install Rust when you want to write programs on your own computer.
 
 ### Installing rustup
 
-Rust has an official installation tool called **rustup**, which installs everything you need in one go.
-
-Open your browser and head to this URL:
+Rust's official installer is called **rustup**. It installs and updates the compiler and the tools that go with it. Open this address in your browser:
 
 ```ignore
 https://rustup.rs
 ```
 
-- **Windows users**: Download `rustup-init.exe`, double-click to run it, and just keep pressing enter to accept the defaults.
-- **macOS / Linux users**: Open a terminal and paste in this command:
+- **Windows**: Download `rustup-init.exe`, double-click it, and press Enter to accept the defaults. If it says your computer is missing the Visual Studio C++ tools, follow the prompts to install those too.
+- **macOS / Linux**: Open the Terminal, paste in this command, and press Enter to accept the defaults:
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-It will ask whether you want to use the default settings — just press enter.
+macOS and Linux also need the system's developer tools to put programs together. Most computers already have them. If you later see a complaint that `cc` or `linker` can't be found, run `xcode-select --install` on macOS, or `sudo apt install build-essential` on Ubuntu.
 
-### Confirming the Installation Succeeded
+A **terminal** is a window where you control the computer by typing. On Windows, search the Start menu for "Terminal" or "PowerShell".
 
-Once it's done, open a **new** terminal (this matters — the old one may not pick up the changes yet), and type:
+### Checking That It Worked
+
+After installing, open a **new** terminal. This matters: a window that was already open before the installation may not find the new tools. Then type:
 
 ```bash
 rustc --version
 ```
 
-If you see something like this:
+If you see a line that looks something like this, you're all set:
 
 ```ignore
 rustc 1.XXX.X (xxxxxxx 20XX-XX-XX)
 ```
 
-Congratulations! Rust is installed!
-
-`rustc` is the Rust compiler. Its job is to turn the code you write into something the computer can run. As for what a compiler is, we'll get to that little by little later — for now, all you need to know is "it's installed, and it works."
+`rustc` is Rust's **compiler**, which turns the program you write into something the computer can run. We'll talk about it in the next episode. For now, it's enough that it answers.
 
 ## Recap
 
-- Install Rust with **rustup**, which sets up all the tools you need in one go.
-- After installing, open a new terminal and confirm the installation with `rustc --version`.
-- `rustc` is the Rust compiler, which turns your code into something the computer can run.
+- Install Rust with **rustup**; if it says the system's developer tools are missing, follow the prompts to install them too.
+- Open a new terminal afterwards, then check with `rustc --version`.
+- `rustc` is Rust's compiler.

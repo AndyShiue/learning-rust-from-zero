@@ -2,110 +2,58 @@
 
 ## Goal of This Episode
 
-Re-declare a variable of the same name with `let` (shadowing), and see the key difference from `mut`.
+Reuse a name with `let`, and tell this apart from `mut`.
 
 ## Main Text
-
-Rust has a really interesting feature called **shadowing**. In short: you can use `let` to declare a variable with the same name again, and the new one "covers up" the old one.
 
 ```rust,editable
 fn main() {
     let x = 5;
     let x = x + 1;
-    println!("x = {}", x);
+    println!("{}", x); // 6
 }
 ```
 
-The second line, `let x = x + 1;`, is really saying: "I want to create a **brand-new** `x`, whose value is the old `x` plus 1." The old `x` gets covered up, and from then on `x` is 6.
+`x` has no `mut`, so how can it become 6? Because the second line writes `let` again, it creates a **brand-new variable** that just happens to be called `x` too. From that line on, the name `x` refers to the new one, and the old one is hidden behind it. This is called **shadowing**.
 
-You can even shadow several times in a row:
+### The Type Can Change
+
+Since it's a new variable, it can of course have a different type:
 
 ```rust,editable
 fn main() {
-    let x = 1;
-    let x = x + 1; // x = 2
-    let x = x * 3; // x = 6
-    println!("x = {}", x);
+    let input = "42";
+    let input = input.parse::<i32>().expect("Not a number");
+    println!("{}", input + 1); // 43
 }
 ```
 
-### Shadowing vs `mut`: The Biggest Difference
+The first `input` is text, and the second is an integer. This is the most common use of shadowing: when the same piece of data takes on a new form, you don't have to come up with names like `input_text` and `input_number`.
 
-"Wait — how is this different from `mut`? Aren't both just changing the value?"
+`mut` can't do this, because `mut` only lets you change the value, not the type.
 
-The biggest difference: **shadowing can change the type; `mut` can't.**
-
-```rust,editable
-fn main() {
-    // Shadowing: can go from a number to a string
-    let x = 5;
-    let x = "hello";
-    println!("x = {}", x);
-}
-```
-
-Perfectly legal! Because the second `let x` is a **brand-new variable** that just happens to share the name.
-
-But try it with `mut`:
-
-```rust,compile_fail
-fn main() {
-    let mut x = 5;
-    x = "hello"; // ❌ Compile error! Can't stuff a string into an i32
-}
-```
-
-`mut` only lets you change the "value" — the type stays locked. Shadowing creates an entirely new variable, so the type can be completely different.
-
-### Practical Use
-
-The most common use of shadowing is "converting the type while keeping the name":
-
-```rust,editable
-fn main() {
-    let input = "42"; // This is a string
-    let input = input.trim().parse::<i32>().expect("not a number"); // Now i32, same name
-    println!("input + 1 = {}", input + 1);
-}
-```
-
-Without shadowing, you'd have to invent two different names, like `input_str` and `input_num` — a bit long-winded.
-
-### Shadowing and Scope
-
-Remember scopes from Chapter 1, Episode 9? Shadowing works inside curly braces `{}` too — and once you leave the braces, the shadowing ends and the old variable "comes back":
+### Leave the Scope, and the Old One Is Back
 
 ```rust,editable
 fn main() {
     let x = 1;
     {
-        let x = 2; // From this line on inside the block, x is shadowed as 2
-        println!("Inside the block, x = {}", x); // 2
+        let x = 2;
+        println!("Inside: {}", x); // 2
     }
-    println!("Outside the block, x = {}", x);     // 1
+    println!("Outside: {}", x); // 1
 }
 ```
 
-The `let x = 2;` inside the braces creates a new `x`, shadowing the outer `x`. But this shadowing is only effective inside the braces — the moment you leave them, the new `x` vanishes and the original `x` (with value 1) is usable again.
+The inner `x` disappears when we leave the braces. The outer `x` was never changed at all; it was only hidden for a while.
 
-This is completely different from `mut`. If you change the value in a block with `mut`, the value really has changed once you leave the block:
+If you change the inner `let x = 2;` to `x = 2;` (and the outer one to `let mut x`), the result is different: that really does change the outer `x`, and both lines print 2.
 
-```rust,editable
-fn main() {
-    let mut x = 1;
-    {
-        x = 2; // Directly changing the value; not shadowing
-    }
-    println!("x = {}", x); // 2
-}
-```
-
-So, once more with emphasis: shadowing **creates a new variable**, while `mut` **changes the old variable's value**. The difference is especially clear where scopes are involved.
+**Whether there's a `let` is the difference between "create a new one" and "change the old one".**
 
 ## Recap
 
-- Re-declaring a variable of the same name with `let` is called shadowing.
-- The new variable covers up the old one.
-- The biggest difference from `mut`: **shadowing can change the type**.
-- In reality, each `let` creates an entirely new variable — the names just match.
-- A variable shadowed inside braces vanishes once you exit them, and the original "comes back."
+- Using `let` with the same name again creates a new variable that hides the old one.
+- The new variable can have a different type.
+- If you shadow a variable inside braces, the old one comes back after you leave them.
+- `let x = ...` creates a new variable, and `x = ...` changes the old one.

@@ -2,57 +2,61 @@
 
 ## Goal of This Episode
 
-Understand the "region" created by curly braces `{}`, and why a variable can't be used once you're outside its braces.
+Understand where a variable is valid, and why you can't use it once you've left the braces.
 
 ## Main Text
 
-This episode covers a very important concept — **scope**.
+### Braces Are Like a Room
 
-### What Is a Scope?
-
-You can think of a pair of curly braces `{}` as a room. Things created inside the room can't be seen once you leave it.
-
-Take a look at this example:
-
-```rust,editable
-fn main() {
-    {
-        let y = 10;
-        println!("{}", y);
-    }
-}
-```
-
-So far so good.
-
-### What Happens Outside the Braces?
-
-Now try using `y` outside the braces:
+The area enclosed by a pair of braces `{}` is called a **scope**. Braces don't have to belong to `main` or `if`; you can also write them on their own. A variable created inside disappears once you leave the braces:
 
 ```rust,compile_fail
 fn main() {
     {
         let y = 10;
-        println!("{}", y);
+        println!("{}", y); // Fine, we're still in the room
     }
-    println!("{}", y); // This line causes an error!
+    println!("{}", y); // Error: there's no y out here
 }
 ```
 
-You'll get a compile error — Rust is telling you: "I can't find this thing called `y`."
+The compiler says it can't find `y`. It's like leaving a chair in a room: once you walk out into the hallway, you can't see it anymore.
 
-Why? Because `y` was created inside that pair of curly braces, and the moment you step outside them, `y` is gone. It's like putting a chair in a room: once the door is closed, you can't see that chair from the hallway.
+The other way around works. From inside, you can see what's outside:
 
-### Why Have Scopes at All?
+```rust,editable
+fn main() {
+    let x = 5;
+    {
+        let y = 10;
+        println!("{}", x + y); // 15
+    }
+    println!("{}", x); // 5
+}
+```
 
-This is actually a good thing. It keeps your variables from wandering into places they shouldn't be. Imagine if every variable were usable anywhere in the program — once the program got big, it would be utter chaos. Scopes keep things neat and organized for you.
+### The Braces of an `if` Are a Scope Too
 
-### Not Just Standalone Braces
+```rust,compile_fail
+fn main() {
+    if 3 > 1 {
+        let message = "It's true";
+    }
+    println!("{}", message); // Error: message is already gone
+}
+```
 
-The `if` we learned last episode has curly braces too, right? Well, the braces of an `if` also form a scope — variables inside can't be seen from outside. When you see `{}`, the inside is often a scope. It's a very consistent rule in Rust.
+This makes sense when you think about it. If the condition were false, `message` would never have been created, so what would there be to print?
+
+### This Is a Good Thing
+
+Once a program grows, it may have hundreds of variables. Scopes let you read with confidence: if a variable was created inside a pair of braces, you don't have to worry about anyone outside using it.
+
+This rule will become even more important later. In Chapter 4, Episode 1, you'll see that "a variable leaves its scope" is exactly how Rust knows when it's time to clean up.
 
 ## Recap
 
-- Curly braces `{}` often enclose a scope.
-- A variable created inside a scope disappears once you leave the `{}` — it can't be used anymore.
-- An `if` forms its own scope.
+- A pair of braces `{}` encloses a **scope**.
+- A variable created inside can't be used after you leave the braces.
+- The inside can use variables from the outside, but the outside can't use variables from the inside.
+- The braces of an `if` are a scope too.

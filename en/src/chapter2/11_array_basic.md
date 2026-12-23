@@ -2,120 +2,95 @@
 
 ## Goal of This Episode
 
-Use an array to line up multiple values of the same type, and learn how to access and create them.
+Line up many values of the same type in a row.
 
 ## Main Text
 
-We've learned that tuples can package values of different types together. Today let's meet another good friend — the **array**. An array is "a bunch of values of the **same type**, lined up in a row."
-
-### Creating an Array
+To store a week's temperatures, you don't need to think of seven variable names:
 
 ```rust,editable
 fn main() {
-    let arr = [1, 2, 3, 4, 5];
-    println!("{:?}", arr);
+    let temps = [28, 30, 31, 29, 27, 33, 32];
+
+    println!("{:?}", temps);
+    println!("First day: {}", temps[0]);
+    println!("Last day: {}", temps[6]);
 }
 ```
 
-We used `{:?}` (the `Debug` format) to print the array — remember Episode 5 of this chapter? Like tuples, arrays only have the `Debug` format; `{}` doesn't work.
+This row of values in square brackets is called an **array**, and each value inside is called an **element**. To take one out, write `[number]` after the array. That number is called an **index**. As with tuples, it starts at 0, so seven values have indexes 0 to 6.
 
-Wrap the values in square brackets `[]`, separated by commas. Note: the values in an array **must all be the same type**.
+To print a whole array, use `{:?}`.
 
-```rust,compile_fail
-# fn main() {
-    let arr = [1, "hello", 3.14]; // ❌ No! Different types
-# }
-```
+### How It Differs from a Tuple
 
-Want to mix types? Use the tuple from a few episodes back.
-
-### Accessing by Index
-
-```rust,editable
-fn main() {
-    let arr = [1, 2, 3, 4, 5];
-    println!("First: {}", arr[0]);
-    println!("Third: {}", arr[2]);
-    println!("Last: {}", arr[4]);
-}
-```
-
-Key point: **indexing starts at 0**! So the indices of 5 elements are 0, 1, 2, 3, 4.
-
-### Going Out of Bounds Panics
-
-If you access an index that doesn't exist:
-
-```rust,should_panic
-# #![allow(unconditional_panic)]
-#
-fn main() {
-    let arr = [1, 2, 3, 4, 5];
-    println!("{}", arr[10]); // 💥 index out of bounds!
-}
-```
-
-The program **crashes** (panics) and prints an error. Rust won't let you sneak a read of memory you shouldn't touch. Compared to silently handing you a garbage value, crashing outright is actually safer — at least you know immediately where things went wrong.
+| | Tuple | Array |
+|---|---|---|
+| Types of the values | Can differ | **Must be the same** |
+| Good for | A few values with different meanings | Many values of the same kind |
+| Taking a value | `t.0` | `a[0]`, and the index can be a variable |
 
 ### The Type of an Array
 
-An array's type is written `[element_type; length]`:
+It's written `[Type; length]`. The length is part of the type, so `[i32; 3]` and `[i32; 5]` are different types:
 
 ```rust,editable
 fn main() {
-    let arr: [i32; 5] = [1, 2, 3, 4, 5];
-    println!("{:?}", arr);
+    let scores: [i32; 3] = [85, 92, 78];
+    let zeros = [0; 5]; // Five 0s
+    println!("{:?} {:?}", scores, zeros);
 }
 ```
 
-`[i32; 5]` means "an array holding 5 `i32`s." Note that **the length is part of the type** — `[i32; 3]` and `[i32; 5]` are different types!
+`[0; 5]` is a quick way to create an array: the value goes before the semicolon, and how many you want goes after it.
 
-Most of the time Rust infers this automatically, no annotation needed. But knowing how to write the type will be useful later.
+### An Index Has Type `usize`
 
-### Quick Creation: The Repeat Syntax
-
-If you want an array of "5 zeros":
+When you write `temps[0]` directly, you don't need to think about types. But if the index is in a variable, it must be a `usize`:
 
 ```rust,editable
 fn main() {
-    let zeros = [0; 5];
-    println!("{:?}", zeros);
+    let temps = [28, 30, 31];
+    let day: usize = 1; // Change this to i32, and it won't compile
+    println!("{}", temps[day]);
 }
 ```
 
-`[0; 5]` means "the value 0, repeated 5 times." Before the semicolon is the value; after it, the count.
+Chapter 1, Episode 16 said we'd be seeing a lot of `usize`, and this is where. A position can't be negative, so its type has no minus sign. If you don't write a type, as in `let day = 1;`, Rust sees that it's used as an index and infers `usize` on its own.
 
-A few more examples:
+### Changing One of the Slots
 
 ```rust,editable
 fn main() {
-    let ones = [1; 10];    // Ten 1s
-    let flags = [true; 3]; // Three trues
-    println!("{:?}", ones);
-    println!("{:?}", flags);
+    let mut seats = [false; 4];
+    seats[2] = true;
+    println!("{:?}", seats); // [false, false, true, false]
 }
 ```
 
-### Overwriting One Slot
+### When the Index Is out of Range
 
-To change the second slot's 0 to 7, declare the array mutable first, then put that slot on the left of `=`. Indexing starts at 0, so the second slot's index is 1:
-
-```rust,editable
+```rust,should_panic
 fn main() {
-    let mut a = [0; 3];
-    a[1] = 7;
-    println!("{:?}", a); // [0, 7, 0]
+    let temps = [28, 30, 31];
+    let mut day = 0;
+    while day < 10 {
+        println!("{}", temps[day]); // Goes wrong when day is 3
+        day += 1;
+    }
 }
 ```
 
-The left side of `=` says which slot to change; the right side is the value to put there.
+After printing three temperatures, `temps[3]` doesn't exist, so the program stops immediately and prints an error message. Stopping on the spot because something happened that never should have is called a **panic**.
+
+If you wrote `temps[10]` directly, the compiler would see the problem at a glance and refuse to compile. Only when the index can't be known until the program runs, as here, is the check left until runtime.
+
+Stopping may sound terrible, but some languages would calmly read whatever unrelated data sits next door and carry on with a wrong value. That makes the problem much harder to find.
 
 ## Recap
 
-- Create arrays with `[value1, value2, ...]`; all elements must share a type.
-- Indexing starts at 0; access values with `arr[0]`.
-- Accessing an out-of-range index panics (crashes the program).
-- Array types are written `[type; length]`, e.g. `[i32; 5]` (the length is part of the type).
-- `[value; count]` quickly creates a repeated array, e.g. `[0; 5]`.
-- Once an array is declared with `let mut`, you can overwrite one slot with `arr[1] = 7;`.
-- Print whole arrays with `{:?}`.
+- Create an array with `[value, value, ...]`; all the values must have the same type.
+- Read or change a value with `a[index]`; indexes start at 0.
+- An index stored in a variable must be a `usize`.
+- The type looks like `[i32; 5]`, and the length is part of the type; `[0; 5]` creates five 0s.
+- An index out of range causes a **panic**, and the program stops immediately.

@@ -2,141 +2,76 @@
 
 ## Goal of This Episode
 
-Learn to add extra conditional checks (guards) to `match` arms.
+Add an extra condition on top of a pattern.
 
-## Concept
+## Main Text
 
-Patterns are good at checking the shape of data, fixed values, and ranges. However, a pattern does not evaluate comparisons between fields such as `from == to`, and a variable created with `let` cannot be used as the bound of a range pattern. A `match` guard handles these extra computations.
-
-A **`match` guard** adds an `if condition` after a pattern:
-
-```text
-pattern if condition => ...
-```
-
-For example, a sensor reading carries a room number and a measured value. A pattern can first destructure those fields, and a guard can then check whether the measurement has crossed a warning level:
+Patterns are good at checking "what it looks like", but there are questions they can't ask. For example, "is there enough battery to walk this far?" takes a calculation. For that, add `if condition` after the pattern, which is called a **guard**:
 
 ```rust,editable
-enum Reading {
-    Temperature { room: i32, celsius: i32 },
-    Humidity { room: i32, percent: i32 },
-    Offline { room: i32 },
+enum Command {
+    Wait(i32),
+    Walk(i32),
+}
+
+fn run(command: Command, battery: i32) {
+    match command {
+        Command::Walk(steps) if steps > battery => {
+            println!("Not enough battery to walk {} steps", steps);
+        }
+        Command::Walk(steps) => println!("Walk {} steps", steps),
+        Command::Wait(seconds) => println!("Wait {} seconds", seconds),
+    }
 }
 
 fn main() {
-    let reading = Reading::Temperature {
-        room: 3,
-        celsius: 34,
-    };
-    let heat_warning = 30;
+    run(Command::Walk(5), 80);
+    run(Command::Walk(200), 80);
+    run(Command::Wait(3), 80);
+}
+```
 
-    match reading {
-        Reading::Temperature { room, celsius } if celsius >= heat_warning => {
-            println!("Room {} is too hot: {} degrees", room, celsius);
-        }
-        Reading::Temperature { room, celsius } => {
-            println!("Room {} has a normal temperature: {} degrees", room, celsius);
-        }
-        Reading::Humidity { room, percent } if percent > 70 => {
-            println!("Room {} is too humid: {}%", room, percent);
-        }
-        Reading::Humidity { room, percent } => {
-            println!("Room {} has normal humidity: {}%", room, percent);
-        }
-        Reading::Offline { room } => {
-            println!("The sensor in room {} is offline", room);
-        }
+The first arm looks at the pattern first: is it a `Walk`? If so, it takes out `steps` and then checks `steps > battery`. It only runs if **both checks pass**.
+
+If the guard fails, that isn't the end of the `match`; it **keeps looking further down**. So `Walk(5)` is stopped at the first arm and then handled by the second.
+
+### To Compare with a Variable, Use a Guard
+
+```rust,editable
+fn main() {
+    let target = 50;
+    let position = 50;
+
+    match position {
+        p if p == target => println!("We're there"),
+        p if p < target => println!("{} more steps to go", target - p),
+        _ => println!("Walked too far"),
     }
 }
 ```
 
-The first arm happens in two steps:
+Why not write `target` directly where the pattern goes? Because a lone name in a pattern means "**create a new variable**". It would match any value and have nothing to do with the outer `target`; it would just happen to share its name. This is very easy to misunderstand. (A `const` is the exception: if you write `MAX_SCORE` in a pattern, it really is compared with that value.)
 
-1. `Reading::Temperature { room, celsius }` first confirms that the value is a `Temperature` reading and binds its two fields to `room` and `celsius`.
-2. `if celsius >= heat_warning` then uses the newly bound `celsius` in an extra check.
+The same goes for ranges: `0..=target` doesn't compile. Both ends of a range in a pattern must be settled at compile time, such as a number written directly or a `const`. Whenever a value is only known at runtime, put it in a guard.
 
-After the pattern matches, `room` and `celsius` are available in both the guard and the code on the right. A guard can also use variables that existed before the pattern, such as `heat_warning` above.
+### Leave One Arm at the End with No Condition
 
-## A Failed Guard Tries the Next Arm
-
-A matching pattern does not necessarily mean that its arm runs. If the guard is `false`, Rust continues trying the later arms.
-
-For the temperature example:
-
-- A `Temperature` with `celsius >= heat_warning` runs the first arm.
-- If it is a `Temperature` below the warning level, the first guard fails and the second `Temperature` arm handles it.
-- If it is not a `Temperature` at all, neither of those two patterns matches, so Rust continues looking for another variant.
-
-An arm with a guard therefore usually goes before the more general arm that handles its remaining cases.
-
-A guard can compare not only one field with a limit, but also multiple fields bound by the same pattern:
-
-In the example below, the first guard compares `from` with `to`, while the second compares `amount` with the outer `daily_limit`. Conditions involving calculations between fields or values chosen at runtime are where guards are more appropriate than plain patterns.
-
-## Example Code
-
-```rust,editable
-enum Request {
-    Transfer {
-        from: i32,
-        to: i32,
-        amount: i32,
-    },
-    CheckBalance {
-        account: i32,
-    },
-}
-
+```rust,compile_fail
 fn main() {
-    let request = Request::Transfer {
-        from: 1001,
-        to: 2002,
-        amount: 1500,
-    };
-    let daily_limit = 1000;
-
-    match request {
-        Request::Transfer { from, to, amount } if from == to => {
-            println!(
-                "Account {} does not need to transfer {} to itself",
-                from, amount
-            );
-        }
-        Request::Transfer { from, to, amount } if amount > daily_limit => {
-            println!(
-                "Transfer {} from account {} to account {}: extra confirmation required",
-                amount, from, to
-            );
-        }
-        Request::Transfer { from, to, amount } => {
-            println!(
-                "Transfer {} from account {} to account {}",
-                amount, from, to
-            );
-        }
-        Request::CheckBalance { account } => {
-            println!("Check the balance of account {}", account);
-        }
+    let n = 5;
+    match n { // Error: the compiler thinks some cases aren't covered
+        x if x >= 0 => println!("{} isn't negative", x),
+        x if x < 0 => println!("{} is negative", x),
     }
 }
 ```
 
-## Guards and Exhaustiveness
-
-Suppose we write two arms for `Temperature`:
-
-- One guard is `celsius >= heat_warning`.
-- The other guard is `celsius < heat_warning`.
-
-We can see that every temperature must satisfy one of those conditions, so the two arms logically cover every possibility. However, Rust's exhaustiveness check may not be able to infer from the logical relationship between the guards that every temperature has been handled. Even with both arms present, the compiler may still consider `Temperature` not fully covered.
-
-To make the coverage clear to the compiler as well, keep a **pattern without a guard**. That is why the second `Temperature` arm in the earlier example has no guard: the first arm handles temperatures at or above the warning level, and the second catches every remaining temperature. The `Humidity` and `Transfer` arms follow the same arrangement.
+We can see that these two conditions cover every number, but the compiler doesn't reason about how conditions relate to each other. Just remove the `if` from the last one; anything that gets that far must be negative anyway.
 
 ## Recap
 
-- A `match` guard has the syntax `pattern if condition => ...`.
-- Rust first matches the pattern and creates its bindings, then checks the guard.
-- A guard can use variables bound by the same pattern as well as variables that already exist outside it.
-- If the pattern matches but the guard is `false`, Rust continues trying the later arms.
-- Even when several guards logically cover every possibility, the compiler may still need an arm without a guard to confirm that the `match` is exhaustive.
-- Guards are especially useful for comparisons between fields, calculations, and comparisons with runtime limits.
+- `pattern if condition => ...` runs only if the pattern matches and the condition is true.
+- The condition can use the variables just taken out, as well as variables from outside.
+- A name in a pattern is a new variable; to compare with an outside variable, use a guard.
+- If the condition is false, the arms after it are checked next.
+- The compiler doesn't analyze the logic of conditions, so you usually need to leave one arm without a guard.

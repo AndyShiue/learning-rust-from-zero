@@ -1,3 +1,7 @@
 # Ownership and Borrowing
 
-This chapter approaches the Rust language from an angle very different from the previous chapters. Besides its high-level-language ability to build abstractions, Rust also aims for the performance of low-level languages that sit closer to the hardware. To fulfill this design philosophy, Rust must build numerous restrictions into the language to guarantee runtime efficiency.
+This chapter is about the thing that sets Rust apart from other languages the most, and the main reason people find Rust difficult.
+
+The problem it solves is actually quite concrete. While a program runs, it borrows memory from the computer, and **what's borrowed must be given back**. If you forget to give it back, there's less and less memory left. If you give it back twice, or keep using it after giving it back, the program goes wrong, and it can even become a security hole. Many languages leave this to the programmer's care, or have something clean up regularly in the background.
+
+Rust chose a third way: it lays down a set of rules and has the compiler check them before the program ever runs. Those rules are **ownership** and **borrowing**. At first, you may feel that the compiler is picking on you at every turn, but the code it stops is code that really would cause trouble.

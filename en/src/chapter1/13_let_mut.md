@@ -2,59 +2,45 @@
 
 ## Goal of This Episode
 
-Understand that Rust variables are immutable by default, and that you need `mut` to change their values.
+Learn that variables can't be changed by default, and that you need `mut` if you want to change one.
 
 ## Main Text
 
-Today let's talk about one of Rust's most distinctive design decisions — **variables are immutable by default**.
-
-### First, See What Happens
+This program looks perfectly normal, yet it doesn't compile:
 
 ```rust,compile_fail
 fn main() {
     let x = 5;
-    x = 10;
+    x = 10; // Error: x can't be given a new value
     println!("{}", x);
 }
 ```
 
-Do you think it prints 10? It doesn't. You get a compile error. Rust is telling you: "`x` is immutable — you can't give it a new value."
+In Rust, variables are **immutable by default**: once given a value, they can't be switched to another one.
 
-### Wait, Why Not?
+### Say So If You Want to Change It
 
-In many programming languages, variables can be changed freely. But Rust's attitude is: **if you don't intend to change it, don't let it be changeable**.
-
-Why? Because if you know a value never changes, you don't have to worry about it being modified behind your back while reading the code. This matters a lot in large programs.
-
-### To Change It, Add `mut`
-
-If you really do need to change the value, add `mut` (short for "mutable"):
+Add `mut`, which is short for mutable, meaning "can be changed":
 
 ```rust,editable
 fn main() {
     let mut x = 5;
-    println!("x was originally {}", x);
+    println!("It was {}", x);
     x = 10;
-    println!("x is now {}", x);
+    println!("Now it is {}", x);
 }
 ```
 
-This time it works! By writing `let mut`, you've told Rust: "I'm going to change this variable later."
+Declare it with `let mut` the first time. After that, just write `x = new value;` without another `let`.
 
-### Quick Summary
+### Why Go to the Trouble?
 
-```rust,noplayground
-# fn main() {
-    let x = 5;     // Immutable; can't be changed later
-    let mut x = 5; // Mutable; can be changed later
-# }
-```
+Imagine you're reading a very long program. When you see `let price = 100;`, you know right away that `price` will still be 100 several hundred lines later. When you see `let mut price = 100;`, you know to look out for the place where it changes.
 
-Rust isn't forbidding you from changing variables — it just wants you to **say so explicitly**. This is part of Rust's design philosophy: **make choices consciously**.
+The writer types three extra letters, and the reader saves a lot of effort. Many parts of Rust are designed this way: **it doesn't forbid you from doing something, but it wants you to say so clearly**.
 
 ## Recap
 
-- Rust variables are **immutable** by default; they can't be reassigned.
-- To make a variable changeable, add `mut` when declaring it: `let mut x = 5;`.
-- To modify a mutable variable's value, just write `x = new_value;` (no `let` needed again).
-- This is Rust's design philosophy: make you choose explicitly, rather than silently allowing modification.
+- Variables are **immutable** by default; once given a value, they can't be changed.
+- Only variables declared with `let mut` can be changed.
+- To change one, just write `x = new value;` without another `let`.

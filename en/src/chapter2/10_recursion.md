@@ -2,26 +2,39 @@
 
 ## Goal of This Episode
 
-Have a function call itself to solve a problem — a technique called "recursion."
+Understand functions that call themselves.
 
 ## Main Text
 
-Have you ever wondered: can a function call itself from inside itself?
+A function can call another function, and it can also call itself. This is called **recursion**:
 
-The answer is **yes**, and the technique is called **recursion**. It sounds mystical, but the concept is actually simple.
+```rust,editable
+fn countdown(n: i32) {
+    if n == 0 {
+        println!("Liftoff!");
+        return;
+    }
+    println!("{}", n);
+    countdown(n - 1);
+}
 
-### The Classic Example: Factorial
+fn main() {
+    countdown(3);
+}
+```
 
-"The factorial of 5" is written `5!`, meaning `5 × 4 × 3 × 2 × 1 = 120`.
+This prints 3, 2, 1, Liftoff!. After `countdown(3)` prints 3, it hands the rest of the work to `countdown(2)`, which hands it to `countdown(1)`, and finally `countdown(0)` just ends.
 
-Thinking recursively:
-- `5! = 5 × 4!`
-- `4! = 4 × 3!`
-- `3! = 3 × 2!`
-- `2! = 2 × 1!`
-- `1! = 1` (stop here)
+### The Two Parts of Recursion
 
-See it? Each step is "myself times the factorial one size smaller than me," stopping once we reach 1.
+1. **When to stop**: when `n == 0`, it ends without calling itself again. This is called the **base case**.
+2. **Making the problem smaller**: it passes `n - 1` when it calls itself, moving one step closer to the stopping point each time. This is called the **recursive case**.
+
+Without either one, the function would call itself over and over. Every call takes up a little memory (where the computer keeps data for the time being), and once the memory runs out, the program crashes.
+
+### Recursion with a Return Value
+
+5 factorial is `5 × 4 × 3 × 2 × 1`. Look at it another way, and it's `5 × (4 factorial)`:
 
 ```rust,editable
 fn factorial(n: u32) -> u32 {
@@ -33,79 +46,31 @@ fn factorial(n: u32) -> u32 {
 }
 
 fn main() {
-    println!("5! = {}", factorial(5));
-    println!("3! = {}", factorial(3));
-    println!("1! = {}", factorial(1));
+    println!("{}", factorial(5)); // 120
 }
 ```
 
-### The Two Keys to Recursion
-
-Every recursive function needs two things:
-
-**1. The base case**: when to stop
-
-```rust,ignore
-if n <= 1 {
-    1 // Stop! No more calling myself
-}
-```
-
-**2. The recursive case**: how to shrink the problem
-
-```rust,ignore
-n * factorial(n - 1) // Shrink the problem: n becomes n - 1
-```
-
-If you forget the base case, the function calls itself endlessly and the program eventually blows up.
-
-### Tracing the Execution
-
-Let's trace how `factorial(5)` executes:
+`factorial(5)` has to wait for `factorial(4)` before it can multiply, and `factorial(4)` has to wait for `factorial(3)`... It unfolds all the way down, then folds back up layer by layer, like a set of nesting dolls being opened and closed again:
 
 ```ignore
-factorial(5)
-= 5 * factorial(4)
-= 5 * (4 * factorial(3))
-= 5 * (4 * (3 * factorial(2)))
-= 5 * (4 * (3 * (2 * factorial(1))))
-= 5 * (4 * (3 * (2 * 1)))
-= 5 * (4 * (3 * 2))
-= 5 * (4 * 6)
-= 5 * 24
-= 120
+factorial(4)
+= 4 * factorial(3)
+= 4 * (3 * factorial(2))
+= 4 * (3 * (2 * factorial(1)))
+= 4 * (3 * (2 * 1))
+= 24
 ```
 
-Like Russian nesting dolls: unfold layer by layer, hit the bottom, then fold back up layer by layer.
+### A Trick for Reading Recursion
 
-### Another Example: Countdown
+You don't really need to unfold every layer in your head. First make sure it stops. Then **assume** the inner call gives the right answer, and check whether this layer is right: if `factorial(n - 1)` is correct, then multiplying it by `n` does give the factorial of `n`.
 
-```rust,editable
-fn countdown(n: u32) {
-    if n == 0 {
-        println!("Liftoff! 🚀");
-        return;
-    }
-    println!("{}...", n);
-    countdown(n - 1);
-}
+### Recursion or a Loop?
 
-fn main() {
-    countdown(5);
-}
-```
-
-### Recursion vs Loops
-
-All the examples above could be written with loops. So when to use recursion, and when loops?
-
-- **Simple repetition** → loops are more intuitive.
-- **The problem itself has a recursive structure** → recursion is more natural.
-
-For now, just knowing how to write recursion is enough — the right scenarios will come along later.
+For plain repetition, a loop is more direct. Recursion suits things that "contain smaller versions of themselves", such as folders inside folders. We'll meet data like that later on.
 
 ## Recap
 
 - Recursion is a function calling itself.
-- There must be a **base case** (stopping condition), or you get infinite recursion.
-- Each call must make the problem **smaller**, moving toward the base case.
+- There must be a **base case** that stops it, and every call must move closer to it.
+- When reading recursion, first assume the inner call is correct, then look at this layer.

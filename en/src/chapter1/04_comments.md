@@ -2,67 +2,60 @@
 
 ## Goal of This Episode
 
-Learn to write notes (comments) inside your code, so you and others can tell what you're doing.
+Write notes in your code so that you and others can understand it.
 
 ## Main Text
 
-When writing code, sometimes you'll want to jot a note beside it, reminding yourself "here's what this part does." That's what **comments** are for.
+**Comments** are text for people to read. The compiler ignores them completely.
 
-Comments are never executed by the computer — they exist purely for humans to read.
+### Single-line Comments: `//`
 
-### Single-line Comments
-
-Start with `//`, and the rest of the line becomes a comment:
+Everything from `//` to the end of the line is a comment:
 
 ```rust,editable
 fn main() {
-    // This is a comment; the computer ignores this line
-    let x = 5; // You can also put one after code
+    // This entire line is a comment
+    let x = 5; // A comment can also follow code
     println!("{}", x);
 }
 ```
 
-Running this still prints just `5` — those two comments have no effect on the program at all.
+When you run it, only `5` is printed.
 
-### Multi-line Comments
-
-If you want to write a longer note, you can wrap it in `/* */`:
+### Multi-line Comments: `/* */`
 
 ```rust,editable
 fn main() {
     /*
-        This is a multi-line comment
-        It can span several lines
-        The computer ignores all of it
+        Everything wrapped in here
+        is a comment,
+        no matter how many lines there are
     */
     let x = 10;
     println!("{}", x);
 }
 ```
 
-### When Should You Write Comments?
+### Switching Off a Line for a While
 
-- When the logic of a piece of code isn't obvious.
-- When you're worried you'll forget what it does when you come back a few days later.
-- When you want to temporarily stop a line of code from running (i.e., "comment it out").
+If you want to stop a line from running without deleting it, turn it into a comment. This is known as "commenting it out":
 
 ```rust,editable
 fn main() {
-    let x = 5;
-    // println!("{}", x); // Not printing for now, but don't want to delete it
-    println!("Program finished");
+    println!("Line one");
+    // println!("Line two");
+    println!("Line three");
 }
 ```
 
-Now `println!("{}", x);` won't be executed, but you can bring it back to life at any time by removing the `//`.
+Now only the first and third lines are printed. Remove the `//`, and the second one comes back. Later examples use this trick to include code that "breaks if you remove the `//`", so you can try it yourself.
 
-### A Small Reminder
+### When Should You Write a Comment?
 
-You don't need a comment on every line! Good code should be clear enough on its own. Comments are for the "non-obvious" spots — not for explaining every single line.
+There's no need when the code already speaks for itself. Save comments for what the code can't show, especially **why it's done this way**. When you come back in a few months, you'll thank your present self.
 
 ## Recap
 
-- `//` is a single-line comment; `/* */` is a multi-line comment.
-- Comments are for humans; the computer ignores them completely.
-- You can use comments to temporarily "switch off" a line of code without deleting it.
-- Good code should be clear on its own; save comments for the non-obvious parts.
+- `//` is a single-line comment, and `/* */` is a multi-line comment.
+- The compiler ignores comments.
+- You can use a comment to switch off a line of code for a while.

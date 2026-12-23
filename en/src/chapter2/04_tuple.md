@@ -2,97 +2,49 @@
 
 ## Goal of This Episode
 
-Use a tuple to bundle several values of different types into one, and learn how to get the values back out.
+Tie several values together as a group.
 
 ## Main Text
 
-So far, one variable has held one value. But what if I want to tie together "an integer, a decimal, and a boolean"? That's what a **tuple** is for.
-
-### Creating a Tuple
+A point has two coordinates, x and y; a product has a name and a price. When values always appear together like this, you can tie them together with a **tuple**:
 
 ```rust,editable
 fn main() {
-    let t = (1, 3.14, true);
-    println!("{}", t.0); // 1
-    println!("{}", t.1); // 3.14
-    println!("{}", t.2); // true
+    let product = ("Apple", 30, true);
+
+    println!("Name: {}", product.0);
+    println!("Price: {}", product.1);
+    println!("In stock: {}", product.2);
 }
 ```
 
-Wrap the values in parentheses `()`, separate them with commas, and you've got a tuple.
+Wrap the values in parentheses and separate them with commas. Each value can have a different type.
 
-To get values out, use **a dot plus an index**: `t.0`, `t.1`, `t.2`. Note that indexing starts at 0!
+To take a value out, write a dot followed by its number. **Numbering starts at 0**, so the first value is `.0`. Counting from 0 is a common habit in programming languages, and it's the same for arrays later on.
 
-### The Unit Type — the Empty Tuple
+### The Type of a Tuple
 
-Rust has one special tuple with nothing inside:
+Write the types of the values in order, inside parentheses:
 
 ```rust,editable
 fn main() {
-    let _u: () = ();
+    let point: (i32, i32) = (3, 4);
+    let mut mixed: (i32, f64, bool) = (1, 2.5, true);
+
+    mixed.0 = 100; // With mut, you can change the values inside
+    println!("{} {} {}", point.0, point.1, mixed.0);
 }
 ```
 
-This `()` is called the **unit type**. It's "a type with only one value" — and that value is also written `()`.
+### Two Special Tuples
 
-### Annotating the Type
+A tuple with **only one value** needs a comma after it: `(5,)`. Without the comma, `(5)` is just a 5 in parentheses. The type needs the comma as well: `(i32,)`.
 
-If you want to spell out a tuple's type explicitly:
-
-```rust,editable
-fn main() {
-    let t: (i32, f64, bool) = (1, 3.14, true);
-    println!("{} {} {}", t.0, t.1, t.2);
-}
-```
-
-Each position's type must correspond.
-
-### Single-element Tuples — Don't Forget the Comma!
-
-If you want a tuple with just one element, remember the comma:
-
-```rust,editable
-fn main() {
-    let not_a_tuple = (5);     // This is just the number 5, wrapped in parentheses
-    let a_tuple = (5,);        // THIS is a tuple! Note the comma
-
-    println!("{}", a_tuple.0); // 5
-}
-```
-
-`(5)` is merely a number in parentheses, not a tuple. `(5,)` is. That comma matters!
-
-The same goes for the type:
-
-```rust,editable
-fn main() {
-    let t: (i32,) = (5,);
-    println!("{}", t.0);
-}
-```
-
-`(i32)` is just `i32` in parentheses; `(i32,)` is the type of a single-element tuple.
-
-### Modifying Values inside a Tuple
-
-If the tuple is declared with `let mut`, you can modify the values inside:
-
-```rust,editable
-fn main() {
-    let mut t = (1, 2, 3, 4);
-    println!("Before: {}", t.1); // 2
-    t.1 = 99;
-    println!("After: {}", t.1); // 99
-}
-```
-
-Same as any other `mut` variable — no `mut`, no changes.
+A tuple with **nothing at all** is written `()` and is called the **unit**. It's a type, and that type has only one value, which is also written `()`. It may look useless, but Rust uses it to mean "there's no meaningful value here", and we'll run into it when we get to functions.
 
 ## Recap
 
-- A tuple packs values of different types together with `()`.
-- Get values with `t.0`, `t.1`, `t.2`... (indexing starts at 0).
-- `()` is the unit type, representing "no meaningful value."
-- Single-element tuples need the comma: `(5,)` is a tuple; `(5)` is just a number.
-- A `let mut` tuple allows modifying inner values with `t.0 = new_value`.
+- A tuple ties several values together in parentheses, and their types can differ.
+- Take out the values inside with `.0`, `.1`, and so on; numbering starts at 0.
+- The type is written like `(i32, f64, bool)`.
+- A one-value tuple is written `(5,)`; `()` is the unit, meaning there's no meaningful value.

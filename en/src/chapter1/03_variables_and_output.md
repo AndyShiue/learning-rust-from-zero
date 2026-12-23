@@ -2,17 +2,13 @@
 
 ## Goal of This Episode
 
-Learn to create variables with `let`, then print them out with `println!`.
+Give a value a name with `let`, then print it with `println!`.
 
 ## Main Text
 
-Last episode we successfully printed "Hello, Rust!", but that text was hard-coded into the program. What if we want to be a bit more flexible? That's where **variables** come in.
+In the last episode, the text was written directly inside `println!`. If we want to use the same value many times, or we'll only know it after a calculation, we need to give it a name first. That name is a **variable**.
 
-### What Is a Variable?
-
-A variable gives a value a name, so you can use that value later by that name.
-
-Let's see how to use one:
+### Creating a Variable with `let`
 
 ```rust,editable
 fn main() {
@@ -21,13 +17,13 @@ fn main() {
 }
 ```
 
-Here, `let x = 5;` binds the name `x` to the value `5`.
+`let x = 5;` means: from now on, the name `x` stands for `5`.
 
-Then, in `println!("{}", x);`, the `{}` is a placeholder — it means "at this spot, please fill in the value of `x`."
+The `{}` inside `println!` is a **placeholder**. It means "save this spot for the value that follows". What comes after the comma is `x`, so `5` gets printed.
 
-### Text Variables
+### Variables Can Hold Text Too
 
-A variable name can be bound to more than just a number — it can be bound to text too:
+Anything wrapped in double quotes is text:
 
 ```rust,editable
 fn main() {
@@ -36,13 +32,11 @@ fn main() {
 }
 ```
 
-See that? The `{}` was replaced by the value of `name`, which is `"Rust"`.
+`{}` is replaced by the value of `name`, so this prints `Hello, Rust!`. Try changing `"Rust"` to your own name and running it again.
 
-Try changing `"Rust"` to your own name and see what gets printed!
+Note that `"x"` and `x` are different things. With double quotes, it's the text itself; without them, it's the name of a variable.
 
-### A `let` Variable Doesn't Have to Be Assigned Right Away
-
-When you declare a variable with `let`, you don't have to give it a value immediately. You can declare first and assign later:
+### Name First, Value Later
 
 ```rust,editable
 fn main() {
@@ -52,12 +46,11 @@ fn main() {
 }
 ```
 
-This is perfectly legal, but you must assign to it exactly once before using it — using it without assigning causes a compile error.
+This works too. The condition is that `x` must have been given a value before you use it, and it can only be given one once. If you try to use it before it has a value, the compiler stops you right there.
 
 ## Recap
 
-- `let` creates a variable.
-- Text is wrapped in `"double quotes"`.
-- `println!("{}", variable)` prints out the value of a variable.
-- `{}` is a placeholder that gets replaced by the value that follows.
-- A variable declared with `let` doesn't have to be assigned right away, but it must be assigned exactly once before use.
+- `let name = value;` creates a variable.
+- Anything wrapped in double quotes is text.
+- `println!("{}", variable)` replaces `{}` with the variable's value.
+- You can declare a variable first and give it a value later, but it must have been given a value exactly once before you use it.

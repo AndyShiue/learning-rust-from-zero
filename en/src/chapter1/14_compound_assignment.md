@@ -2,15 +2,11 @@
 
 ## Goal of This Episode
 
-Learn to update a variable's value using shorthand like `+=` and `-=`.
+Update a variable's value with a shorter notation.
 
 ## Main Text
 
-Last episode we learned `let mut`, which makes variables changeable. Today let's learn a lazier way to write updates.
-
-### What Does `x = x + 5` Mean?
-
-First, a very important idea. Suppose you have a variable `x` that's 10, and you want to add 5 to it:
+### First, Understand `x = x + 5`
 
 ```rust,editable
 fn main() {
@@ -20,47 +16,16 @@ fn main() {
 }
 ```
 
-Here `x` appears on both the left and right sides of `=`. This is not the mathematical statement "`x` equals `x + 5`" (which makes no sense in math, right?). In programming it means: **first compute the right side, `x + 5` (that is, 10 + 5 = 15), then store the result back into the `x` on the left**. So `x` goes from 10 to 15.
+If you read `=` as the equals sign from math, this line could never be true. But in a program, `=` gives a value, and the order is to **work out the right side first, then put the result into the left side**:
 
-### The `+=` Shorthand
+1. On the right, `x + 5` uses the current `x` and gives 15.
+2. That 15 is put back into `x`.
 
-That line actually has a shorter way of being written:
+### The Short Form
 
-```rust,editable
-fn main() {
-    let mut x = 10;
-    x += 5;
-    println!("{}", x); // 15
-}
-```
+"Take a variable, calculate with it, and store the result back" is so common that it has a short form:
 
-`x += 5` means exactly `x = x + 5`, just more concise.
-
-### The Other Compound Assignment Operators
-
-Subtraction, multiplication, division, and remainder all have corresponding shorthands:
-
-```rust,editable
-fn main() {
-    let mut a = 20;
-
-    a -= 3;
-    println!("20 - 3 = {}", a); // 17
-
-    a *= 2;
-    println!("17 * 2 = {}", a); // 34
-
-    a /= 4;
-    println!("34 / 4 = {}", a); // 8 (integer division)
-
-    a %= 3;
-    println!("8 % 3 = {}", a);  // 2
-}
-```
-
-### At a Glance
-
-| Shorthand | Equivalent to |
+| Short form | Same as |
 |------|--------|
 | `x += 5` | `x = x + 5` |
 | `x -= 5` | `x = x - 5` |
@@ -68,12 +33,21 @@ fn main() {
 | `x /= 5` | `x = x / 5` |
 | `x %= 5` | `x = x % 5` |
 
-### A Small Reminder
+```rust,editable
+fn main() {
+    let mut coins = 20;
+    coins -= 3; // 17
+    coins *= 2; // 34
+    coins /= 4; // 8, integer division
+    coins %= 3; // 2
+    println!("{}", coins);
+}
+```
 
-To use these operators, the variable must be declared with `let mut`, because you are **changing** its value.
+All of these change the variable's value, so the variable must be declared with `let mut`.
 
 ## Recap
 
-- The compound assignment operators: `+=`, `-=`, `*=`, `/=`, `%=`.
-- `x += 5` is shorthand for `x = x + 5` — compute the right side first, then store it back on the left.
-- Requirement: the variable must be declared with `let mut`.
+- `=` works out the right side first, then puts the result into the left side.
+- `x += 5` means `x = x + 5`, and the other operators have matching short forms.
+- The variable must be `let mut`.

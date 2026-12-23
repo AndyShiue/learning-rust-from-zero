@@ -2,84 +2,66 @@
 
 ## Goal of This Episode
 
-Use a `for` loop to walk through every element in an array.
+Process each value in an array in turn with `for`.
 
 ## Main Text
 
-Last episode we learned to fetch values one at a time with `arr[0]`, `arr[1]`. But if an array has 100 elements, you can't write 100 lines, right? That's when we use a `for` loop to **iterate** over the whole array.
-
-### Basic Syntax
-
 ```rust,editable
 fn main() {
-    let arr = [1, 2, 3, 4, 5];
-
-    for x in arr {
-        println!("{}", x);
-    }
-}
-```
-
-`for x in arr` means: "Take the elements of `arr` out one by one, putting each into `x`, then run the code in the curly braces."
-
-### Computing with the Elements
-
-```rust,editable
-fn main() {
-    let scores = [80, 95, 72, 88, 100];
-
-    for score in scores {
-        if score >= 90 {
-            println!("{} points → Excellent!", score);
-        } else {
-            println!("{} points → Keep it up!", score);
-        }
-    }
-}
-```
-
-### Summing All the Elements
-
-```rust,editable
-fn main() {
-    let arr = [1, 2, 3, 4, 5];
+    let scores = [80, 95, 72, 88];
     let mut total = 0;
 
-    for x in arr {
-        total += x;
+    for score in scores {
+        println!("{} points", score);
+        total += score;
     }
 
-    println!("Total: {}", total);
+    println!("Total: {}", total); // 335
 }
 ```
 
-First create a mutable accumulator with `let mut total = 0;`, then add each value onto it in the loop.
+In Chapter 1, Episode 25, `for i in 0..5` made `i` walk through a range of numbers. Here, `for score in scores` makes `score` walk through each value in the array. The notation is the same; only what comes after `in` has become an array.
 
-### `for` `in` a Range vs `for` `in` an Array
+Going from start to finish and taking out one value at a time like this is called **iterating**.
 
-The `for i in 0..5` from Chapter 1 iterates over a **range of numbers**. This episode's `for x in arr` iterates over an **array**. Same syntax — only the thing after `in` differs:
+### Finding the Largest
+
+Iterating plus "the best answer so far" can do a lot:
 
 ```rust,editable
 fn main() {
-    let arr = [10, 20, 30];
+    let scores = [80, 95, 72, 88];
+    let mut best = scores[0];
 
-    // Iterating over a range: i is 0, 1, 2 in turn
-    for i in 0..3 {
-        println!("Index {}: {}", i, arr[i]);
+    for score in scores {
+        if score > best {
+            best = score;
+        }
     }
 
-    // Iterating over the array: x is 10, 20, 30 in turn
-    for x in arr {
-        println!("Value: {}", x);
+    println!("Highest score: {}", best); // 95
+}
+```
+
+We start by assuming the first one is the largest, then compare one by one and replace it whenever we meet something larger. After going through them all, what's left is the largest. Adding up a total has the same shape; only the way we update the answer is different.
+
+### When You Need the Index
+
+```rust,editable
+fn main() {
+    let scores = [80, 95, 72, 88];
+    for i in 0..4 {
+        println!("No. {}: {} points", i + 1, scores[i]);
     }
 }
 ```
 
-When walking an array, `for x in arr` is cleaner, safer, and possibly faster than using indices — no worrying about going out of bounds. For when you need both the index and the value, we'll learn a better way later.
+`0..4` is exactly the indexes of four values, which is why it's convenient that a range leaves out its end.
+
+If you don't need the index, iterating over the array directly is better: you don't have to count its length yourself, so you can't get it wrong and go out of range. If you want both the index and the value, Chapter 6, Episode 13 introduces the more convenient `enumerate`.
 
 ## Recap
 
-- `for x in arr { ... }` iterates over each element of the array.
-- Inside the loop you can compute, test, and accumulate with each element.
-- `for x in arr` (over an array) and `for i in 0..n` (over a range) share the same syntax; only the thing after `in` differs.
-- When iterating over an array, `for x in arr` beats indexing: cleaner, safer, possibly faster.
+- `for x in array` takes out each value in turn.
+- With a variable outside the loop that remembers "the answer so far", you can add up a total or find the largest value.
+- Only use `for i in 0..length` when you need the index.

@@ -2,137 +2,76 @@
 
 ## Goal of This Episode
 
-Make a function return a value, and learn Rust's distinctive "no semicolon means return value" style.
+Have a function hand back the result it worked out.
 
 ## Main Text
 
-Last episode's functions just printed their results. But often what we want is: "Once you've computed it, **hand the answer back** — I'll decide what to do with it."
-
-### Basic Syntax
+The function in the last episode printed its result directly, so the outside had no way to get it. If we want to go on calculating with the total, the function has to **return** it:
 
 ```rust,editable
-fn add(a: i32, b: i32) -> i32 {
-    a + b
+fn total(price: i32, count: i32) -> i32 {
+    price * count
 }
 
 fn main() {
-    let result = add(3, 4);
-    println!("3 + 4 = {}", result);
+    let apples = total(30, 5);
+    let books = total(120, 2);
+    println!("{} dollars in total", apples + books); // 390
 }
 ```
 
-The key points:
+There are two new things here:
 
-1. `-> i32` after the parameters tells Rust "this function returns an `i32`." The `i32` here is the function's **return type**.
-2. The function's last line, `a + b`, has **no semicolon** → that's the return value.
+1. `-> i32` says that this function hands back an `i32`. This is called the **return type**.
+2. The last line, `price * count`, has **no semicolon**. It's the value being handed back.
 
-The declaration `fn add(a: i32, b: i32) -> i32` is called the function's **signature**. It describes the function's name, parameters and their types, and return type. The part inside the braces `{ ... }` is the **function body**, which is not part of the function signature.
+This is the same rule as in Chapter 1, Episode 19: the last thing inside the braces, if it has no semicolon, is the value of those braces.
 
-### No Semicolon = Return Value
+When you read `total(30, 5)`, you can think of the whole thing as `150`. Anywhere a number can go, this call can go too.
 
-This is one of Rust's most distinctive designs. If the last line of a function has **no semicolon**, its value automatically becomes the return value:
-
-```rust,noplayground
-fn double(x: i32) -> i32 {
-    x * 2 // ✅ No semicolon — this is the return value
-}
-#
-# fn main() {}
-```
-
-### What If You Add a Semicolon?
-
-If you accidentally add one:
+### What If There's an Extra Semicolon?
 
 ```rust,compile_fail
-fn double(x: i32) -> i32 {
-    x * 2; // ❌ Semicolon added
+fn total(price: i32, count: i32) -> i32 {
+    price * count; // Error: an extra semicolon
 }
 #
 # fn main() {}
 ```
 
-The compiler reports an error. Why? With the semicolon, the result of `x * 2` gets thrown away, and the function ends without leaving any meaningful value. In that case, what's actually returned is `()` (the unit type — remember Episode 4?). But you promised to return an `i32`; the types don't match, so the compiler complains.
+A semicolon means "calculate it, then throw it away". The function is left with nothing at the end, even though you promised to hand back an `i32`. This is one of the most common beginner mistakes. When the compiler says the types don't match, first check whether there's an extra semicolon on the last line.
 
-### Functions with No Declared Return Value
+### Functions without `->`
 
-Look back at the `greet` function from Episode 6 of this chapter — it has no `->` return type:
+They actually do have a return value: the `()` from Episode 4. Leaving out `->` is the same as writing `-> ()`, which means "I have nothing meaningful to give you".
 
-```rust,noplayground
-fn greet() {
-    println!("Hello!");
-}
-#
-# fn main() {}
-```
+### Returning Two or More Values
 
-In Rust, every function has a return value. Omitting `->` is the same as writing `-> ()`:
-
-```rust,noplayground
-fn greet() -> () {
-    println!("Hello!");
-}
-#
-# fn main() {}
-```
-
-It's just that `-> ()` is usually left out. `println!("Hello!");` ends with a semicolon, its result is discarded, and the function returns `()` — exactly matching the declaration.
-
-### Catching the Return Value
+A function can only return one value, but that value can be a tuple:
 
 ```rust,editable
-fn add(a: i32, b: i32) -> i32 {
-    a + b
+fn sort_two(a: i32, b: i32) -> (i32, i32) {
+    if a < b { (a, b) } else { (b, a) }
 }
 
 fn main() {
-    let result = add(3, 4);
-    println!("Result: {}", result);
-
-    // You can also use it directly inside an expression
-    println!("Plus 10 more: {}", add(3, 4) + 10);
+    let result = sort_two(7, 3);
+    println!("The smaller is {}, the larger is {}", result.0, result.1);
 }
 ```
 
-### Returning Multiple Values with a Tuple
+The function ends with an `if` expression, whose value is the return value.
 
-A function can only return "one" value — so what if you want to return several? Just pack them in a tuple:
+### Signature and Body
 
-```rust,editable
-fn swap(a: i32, b: i32) -> (i32, i32) {
-    (b, a)
-}
+The line `fn total(price: i32, count: i32) -> i32` is called the function's **signature**. It says what the function is called, what it needs, and what it gives. The part inside the braces is called the **body**, and it says how the function does it.
 
-fn main() {
-    let result = swap(1, 2);
-    println!("First: {}, second: {}", result.0, result.1);
-}
-```
-
-`-> (i32, i32)` means returning a tuple containing two `i32`s. After the call, use `.0` and `.1` to pull the values out.
-
-Here's a more practical example:
-
-```rust,editable
-fn min_max(a: i32, b: i32) -> (i32, i32) {
-    if a < b {
-        (a, b)
-    } else {
-        (b, a)
-    }
-}
-
-fn main() {
-    let result = min_max(7, 3);
-    println!("Smallest: {}, largest: {}", result.0, result.1);
-}
-```
+When you read someone else's program, reading just the signatures is often enough.
 
 ## Recap
 
-- Declare a function's return type with `-> type`.
-- A function signature describes the function's name, parameters and their types, and return type; the part inside the braces `{ ... }` is the function body.
-- The last line **without a semicolon** is the return value (the idiomatic Rust style).
-- With a semicolon, it becomes an ordinary statement, and `()` gets returned instead.
-- A function without a declared return type actually returns `()`.
-- Want to return multiple values? Wrap them in a tuple: `-> (i32, i32)`, retrieved with `.0` and `.1`.
+- `-> Type` says what a function returns.
+- The last line of a function, **without a semicolon**, is the return value; with an extra semicolon, the function returns `()` instead.
+- A function without `->` returns `()`.
+- To return several values, wrap them in a tuple.
+- The **signature** says what a function needs and gives; the **body** is how it does it.
