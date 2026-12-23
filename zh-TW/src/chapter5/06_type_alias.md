@@ -2,86 +2,60 @@
 
 ## 本集目標
 
-學會用 `type` 為型別建立別名，讓複雜的泛型型別變得更好讀。
+替長的型別取一個短名字。
 
-## 概念說明
+## 正文
 
-隨著我們學了泛型，型別會越來越複雜。比如一個三維的資料結構：
-
-```rust,ignore
-Vec<Vec<Vec<i32>>>
-```
-
-每次都寫完整型別有點累，而且不好讀。Rust 提供了 `type` 關鍵字來建立**型別別名**：
-
-```rust,noplayground
-type Grid3D = Vec<Vec<Vec<i32>>>;
-#
-# fn main() {}
-```
-
-從此以後，`Grid3D` 和 `Vec<Vec<Vec<i32>>>` 就是同一個型別——只是換了個名字。它不會建立新型別，就只是一個簡寫。
-
-### 簡單的別名
-
-```rust,noplayground
-type Name = String;
-#
-# fn main() {}
-```
-
-`Name` 和 `String` 完全等價，可以互換使用。
-
-### 帶參數的型別別名
-
-型別別名也可以帶泛型參數：
-
-```rust,noplayground
-type Pair<T> = (T, T);
-#
-# fn main() {}
-```
-
-這樣 `Pair<i32>` 就等於 `(i32, i32)`，`Pair<String>` 就等於 `(String, String)`。
-
-### 注意
-
-型別別名只是簡寫，不是新型別。`Name` 和 `String` 完全可以互換使用，編譯器視它們為同一個型別。
-
-## 範例程式碼
+型別一層包一層之後，可能變得很長。可以用 `type` 取別名：
 
 ```rust,editable
-// 簡單的型別別名
-type Name = String;
+type Grid = Vec<Vec<i32>>;
 
-// 簡化複雜的巢狀型別
-type Grid3D = Vec<Vec<Vec<i32>>>;
-
-// 帶泛型參數的別名
-type Pair<T> = (T, T);
+fn total(grid: &Grid) -> i32 {
+    let mut sum = 0;
+    for row in grid {
+        for n in row {
+            sum += n;
+        }
+    }
+    sum
+}
 
 fn main() {
-    // Name 就是 String
-    let greeting: Name = String::from("你好");
-    println!("{}", greeting);
-
-    // 三維 Vec 用別名就很清爽
-    let mut grid: Grid3D = vec![vec![vec![0; 3]; 3]; 3];
-    grid[1][1][1] = 42;
-    println!("grid[1][1][1] = {}", grid[1][1][1]);
-
-    // Pair<i32> 就是 (i32, i32)
-    let point: Pair<i32> = (3, 7);
-    println!("{:?}", point);
-
-    let coords: Pair<f64> = (1.5, 3.7);
-    println!("{:?}", coords);
+    let grid: Grid = vec![vec![1, 2, 3], vec![4, 5, 6]];
+    println!("{}", total(&grid)); // 21
 }
 ```
 
+`Grid` 和 `Vec<Vec<i32>>` 是**同一個型別**，兩個名字可以互相替換。
+
+別名也可以有型別參數：
+
+```rust,noplayground
+type Pair<T> = (T, T);
+#
+# fn main() {
+#     let _p: Pair<i32> = (1, 2);
+# }
+```
+
+### 別名不會幫你檢查
+
+```rust,editable
+type Meters = f64;
+type Feet = f64;
+
+fn main() {
+    let a: Meters = 3.0;
+    let b: Feet = a; // 可以編譯！
+    println!("{}", b);
+}
+```
+
+兩個都只是 `f64` 的別名，所以混用也沒有人會攔你。想讓編譯器分辨公尺和英尺，要用第 3 章第 6 集的 `struct Meters(f64)`，那才是真正的新型別。
+
 ## 重點整理
 
-- `type Name = ExistingType;` 建立型別別名，只是簡寫，不是新型別。
-- 型別別名可以帶泛型參數：`type Pair<T> = (T, T);`。
-- 常見用途：簡化複雜的巢狀型別（如 `Vec<Vec<Vec<i32>>>`）。
-- 別名和原型別完全等價，可以互換使用。
+- `type 新名字 = 型別;` 取別名，可以帶型別參數。
+- 別名和原本的型別完全相同，只是比較好讀。
+- 要讓編譯器區分意義不同的值，用 newtype，不是別名。

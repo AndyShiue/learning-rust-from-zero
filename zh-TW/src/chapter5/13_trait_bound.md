@@ -2,156 +2,102 @@
 
 ## 本集目標
 
-學會用 `trait` bound 限制泛型參數的能力，以及用條件式 `impl` 為符合條件的型別加方法。
+要求型別參數必須有某種能力。
 
-## 概念說明
-
-第一集學泛型函數的時候，我們寫了 `fn first<T>(a: T, b: T) -> T`。但如果你想在泛型函數裡 `clone` 一個值呢？
+## 正文
 
 ```rust,compile_fail
-fn duplicate<T>(x: &T) -> (T, T) {
-    (x.clone(), x.clone()) // 編譯錯誤！
+fn make_two<T>(x: &T) -> (T, T) {
+    (x.clone(), x.clone()) // 錯誤：不是每個 T 都有 clone
 }
 #
 # fn main() {}
 ```
 
-編譯器會報錯：「不是所有 `T` 都有 `.clone()` 方法。」
+`T` 可以是**任何**型別，包括沒有 `Clone` 的型別，所以編譯器不讓你呼叫 `clone`。
 
-這很合理——`T` 可以是任何型別，萬一有個型別沒有實作 `Clone` 呢？
-
-### `trait` bound：限制 `T` 的能力
-
-解法是加上 **`trait` bound**，告訴 Rust「`T` 必須實作 `Clone`」：
+把要求講清楚就好：
 
 ```rust,editable
-fn duplicate<T: Clone>(x: &T) -> (T, T) {
+fn make_two<T: Clone>(x: &T) -> (T, T) {
     (x.clone(), x.clone())
 }
 
-fn main() {}
-```
-
-`T: Clone` 的意思是「`T` 必須實作 `Clone` `trait`」。這樣 Rust 就知道 `x.clone()` 一定可以呼叫。
-
-### 到處都能加 `trait` bound
-
-`trait` bound 不只能用在函數上。幾乎所有有泛型參數的地方都能加——`struct`、`enum`、`impl` 定義裡都可以：
-
-```rust,noplayground
-struct Wrapper<T: Clone> {
-    value: T,
+fn main() {
+    println!("{:?}", make_two(&5));
+    println!("{:?}", make_two(&String::from("茶")));
 }
-#
-# fn main() {}
 ```
 
-### 條件式 `impl`
+`T: Clone` 讀作「`T` 必須有 `Clone`」，叫做 **`trait` bound**（約束）。它像一份雙方都要遵守的合約：
 
-其中最實用的是在 `impl` 區塊上加 `trait` bound。這叫做**條件式 `impl`**——只有當型別參數符合某些條件時，才提供特定的方法。
+- 對**寫函數的人**：可以放心使用 `Clone` 的方法，但其他能力都不能假設。
+- 對**呼叫的人**：只能傳符合條件的型別。
 
-```rust,noplayground
-# #[derive(Debug)]
-# struct Pair<T> {
-#     first: T,
-#     second: T,
-# }
-#
-impl<T: Clone> Pair<T> {
-    fn to_tuple(&self) -> (T, T) {
-        (self.first.clone(), self.second.clone())
-    }
-}
-#
-# fn main() {}
-```
+所以出錯的時候，一定能分清楚是誰的責任。編譯器檢查函數內容時，只看約束，不必等到有人呼叫。
 
-這段的意思是：只有當 `T` 實作了 `Clone` 的時候，`Pair<T>` 才有 `to_tuple` 方法。
-
-### 實際效果
-
-```rust,compile_fail
-# #[derive(Debug)]
-# struct Pair<T> {
-#     first: T,
-#     second: T,
-# }
-#
-# impl<T> Pair<T> {
-#     fn new(first: T, second: T) -> Pair<T> {
-#         Pair { first, second }
-#     }
-# }
-#
-# impl<T: Clone> Pair<T> {
-#     fn to_tuple(&self) -> (T, T) {
-#         (self.first.clone(), self.second.clone())
-#     }
-# }
-#
-# fn main() {
-    let p1 = Pair::new(1, 2); // i32 有 Clone
-    let t = p1.to_tuple();    // 可以呼叫 ✓
-
-    let p2 = Pair::new(Pair::new(1, 2), Pair::new(3, 4)); // Pair 沒有 derive Clone
-    p2.to_tuple(); // 編譯錯誤！Pair<i32> 沒有實作 Clone
-# }
-```
-
-`Pair<Pair<i32>>` 不能呼叫 `.to_tuple()`，因為 `Pair<i32>` 沒有實作 `Clone`（我們沒有幫它 `derive` `Clone`）。
-
-## 範例程式碼
+### 自己的 `trait` 也可以
 
 ```rust,editable
-#[derive(Debug)]
+trait Area {
+    fn area(&self) -> f64;
+}
+
+struct Square(f64);
+struct Circle(f64);
+
+impl Area for Square {
+    fn area(&self) -> f64 {
+        self.0 * self.0
+    }
+}
+
+impl Area for Circle {
+    fn area(&self) -> f64 {
+        3.14 * self.0 * self.0
+    }
+}
+
+fn bigger_than<T: Area>(shape: &T, limit: f64) -> bool {
+    shape.area() > limit
+}
+
+fn main() {
+    println!("{}", bigger_than(&Square(2.0), 5.0)); // false
+    println!("{}", bigger_than(&Circle(2.0), 5.0)); // true
+}
+```
+
+`bigger_than` 不在乎它是方形還是圓形，只在乎能不能算面積。之後新增三角形，這個函數一個字都不用改。
+
+### 有條件的 `impl`
+
+約束也能放在 `impl` 上：
+
+```rust,editable
 struct Pair<T> {
     first: T,
     second: T,
 }
 
-// 所有 Pair<T> 都有 new
-impl<T> Pair<T> {
-    fn new(first: T, second: T) -> Pair<T> {
-        Pair { first, second }
-    }
-}
-
-// 只有 T: Clone 的 Pair<T> 才有 to_tuple
 impl<T: Clone> Pair<T> {
     fn to_tuple(&self) -> (T, T) {
         (self.first.clone(), self.second.clone())
     }
 }
 
-// 泛型函數 + trait bound
-fn duplicate<T: Clone>(x: &T) -> (T, T) {
-    (x.clone(), x.clone())
-}
-
 fn main() {
-    // i32 有 Clone，所以 Pair<i32> 有 to_tuple
-    let p = Pair::new(10, 20);
-    let t = p.to_tuple();
-    println!("{:?}", t);
-
-    // 泛型函數也可以用
-    let pair = duplicate(&42);
-    println!("{:?}", pair);
-
-    let pair2 = duplicate(&String::from("hello"));
-    println!("{:?}", pair2);
-
-    // Pair<Pair<i32>> 不能呼叫 to_tuple
-    // 因為 Pair<i32> 沒有 derive Clone
-    let nested = Pair::new(Pair::new(1, 2), Pair::new(3, 4));
-    println!("{:?}", nested);
-    // nested.to_tuple(); // 編譯錯誤！Pair<i32> 沒有實作 Clone
+    let p = Pair { first: 1, second: 2 };
+    println!("{:?}", p.to_tuple());
 }
 ```
 
+「只有當 `T` 有 `Clone` 時，`Pair<T>` 才有 `to_tuple`。」其他的 `Pair` 還是可以建立，只是沒有這個方法。
+
+`struct` 和 `enum` 的定義上也能寫約束，但通常不需要。把約束放在真正用到它的 `impl` 或函數上，限制比較少。
+
 ## 重點整理
 
-- `trait` bound `T: Clone` 限制 `T` 必須實作特定 `trait`。
-- `trait` bound 可以加在函數、`struct`、`enum`、`impl` 等各種泛型參數上。
-- 沒有 `trait` bound 的話，泛型函數或方法不能假設 `T` 有任何能力。
-- 條件式 `impl`：`impl<T: Clone> Pair<T> { ... }` 只在 `T` 符合條件時提供方法。
+- `<T: 某trait>` 要求 `T` 必須有那種能力。
+- 函數裡只能使用約束保證過的能力。
+- `impl<T: Clone> Pair<T>` 只替符合條件的型別加方法。

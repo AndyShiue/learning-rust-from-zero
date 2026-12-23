@@ -2,84 +2,66 @@
 
 ## 本集目標
 
-用 `for` 迴圈走過陣列裡的每一個元素。
+用 `for` 依序處理陣列裡的每個值。
 
 ## 正文
 
-上一集我們學了怎麼用 `arr[0]`、`arr[1]` 一個一個取值。但如果陣列有 100 個元素，總不能寫 100 行吧？這時候就要用 `for` 迴圈來**走訪**（iterate）整個陣列。
-
-### 基本語法
-
 ```rust,editable
 fn main() {
-    let arr = [1, 2, 3, 4, 5];
-
-    for x in arr {
-        println!("{}", x);
-    }
-}
-```
-
-`for x in arr` 的意思是：「把 `arr` 裡的元素一個一個拿出來，每次放進 `x`，然後執行大括號裡的程式碼。」
-
-### 幫元素做運算
-
-```rust,editable
-fn main() {
-    let scores = [80, 95, 72, 88, 100];
-
-    for score in scores {
-        if score >= 90 {
-            println!("{} 分 → 優秀！", score);
-        } else {
-            println!("{} 分 → 加油！", score);
-        }
-    }
-}
-```
-
-### 加總所有元素
-
-```rust,editable
-fn main() {
-    let arr = [1, 2, 3, 4, 5];
+    let scores = [80, 95, 72, 88];
     let mut total = 0;
 
-    for x in arr {
-        total += x;
+    for score in scores {
+        println!("{} 分", score);
+        total += score;
     }
 
-    println!("總和：{}", total);
+    println!("總分：{}", total); // 335
 }
 ```
 
-先用 `let mut total = 0;` 建立一個可變的累加器，每次迴圈把值加上去。
+第 1 章第 25 集的 `for i in 0..5` 讓 `i` 走過一段數字；這裡的 `for score in scores` 讓 `score` 走過陣列的每個值。寫法相同，只是 `in` 後面換成了陣列。
 
-### `for` `in` range vs `for` `in` 陣列
+這種從頭到尾一個一個拿出來的動作叫做**走訪**（iterate）。
 
-第 1 章學的 `for i in 0..5` 是走訪一個**數字範圍**。這集的 `for x in arr` 是走訪一個**陣列**。語法一樣，只是 `in` 後面放的東西不同：
+### 找出最大的
+
+走訪加上一個「目前為止的答案」，可以做很多事：
 
 ```rust,editable
 fn main() {
-    let arr = [10, 20, 30];
+    let scores = [80, 95, 72, 88];
+    let mut best = scores[0];
 
-    // 走訪數字範圍：i 依序是 0, 1, 2
-    for i in 0..3 {
-        println!("索引 {}：{}", i, arr[i]);
+    for score in scores {
+        if score > best {
+            best = score;
+        }
     }
 
-    // 走訪陣列：x 依序是 10, 20, 30
-    for x in arr {
-        println!("值：{}", x);
+    println!("最高分：{}", best); // 95
+}
+```
+
+先假設第一個最大，再一個一個比，遇到更大的就換掉。走完一遍，留下來的就是最大的。累加總分也是一樣的形狀，只是更新答案的方法不同。
+
+### 需要索引的時候
+
+```rust,editable
+fn main() {
+    let scores = [80, 95, 72, 88];
+    for i in 0..4 {
+        println!("第 {} 位：{} 分", i + 1, scores[i]);
     }
 }
 ```
 
-走訪陣列時用 `for x in arr` 比用索引更簡潔、更安全、也可能更快速——不用擔心索引越界。需要同時拿到索引和值的時候，之後會學到更好的方式。
+`0..4` 剛好是四個值的索引，這就是範圍不包含結尾的方便之處。
+
+不需要索引時，直接走訪陣列比較好：不用自己數長度，也不會數錯而超出範圍。如果索引和值都想要，第 6 章第 13 集會介紹更方便的 `enumerate`。
 
 ## 重點整理
 
-- `for x in arr { ... }` 走訪陣列的每個元素。
-- 可以在迴圈裡對每個元素做運算、判斷、累加。
-- `for x in arr`（走訪陣列）和 `for i in 0..n`（走訪範圍）語法一樣，差在 `in` 後面的東西。
-- 走訪陣列時用 `for x in arr` 比用索引更簡潔、更安全、也可能更快速。
+- `for x in 陣列` 會依序拿出每個值。
+- 用一個迴圈外的變數記住「目前為止的答案」，可以加總、找最大值。
+- 需要索引時才用 `for i in 0..長度`。

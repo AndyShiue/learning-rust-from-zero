@@ -2,82 +2,53 @@
 
 ## 本集目標
 
-學會定義帶型別參數的 `enum`。
+定義可以帶任何型別資料的 `enum`。
 
-## 概念說明
+## 正文
 
-上一集學了泛型 `struct`，這一集來看泛型 `enum`。其實概念完全一樣——在 `enum` 名稱後面加 `<T>`，讓 variant 攜帶的資料可以是任何型別。
-
-### 定義泛型 `enum`
-
-假設我們想做一個「也許有值」的型別，裡面可能有東西，也可能是空的：
-
-```rust,noplayground
-enum Maybe<T> {
-    Something(T),
-    Nothing,
-}
-#
-# fn main() {}
-```
-
-`Something(T)` 攜帶一個 `T` 型別的值，`Nothing` 什麼都不帶。
-
-泛型 `enum` 也可以有多個型別參數。比如一個「二選一」的型別：
-
-```rust,noplayground
-enum Either<L, R> {
-    Left(L),
-    Right(R),
-}
-#
-# fn main() {}
-```
-
-`Either<L, R>` 要嘛是 `Left(L)`，要嘛是 `Right(R)`——兩個型別完全獨立。
-
-## 範例程式碼
+查詢商品的價格，可能找到，也可能沒有。查詢使用者的名字，也是一樣。「有，或沒有」這個結構不斷出現，只是裡面的東西不同：
 
 ```rust,editable
-// 自己定義的泛型 enum
-#[derive(Debug)]
 enum Maybe<T> {
     Something(T),
     Nothing,
 }
 
-// 兩個型別參數的泛型 enum
-#[derive(Debug)]
-enum Either<L, R> {
-    Left(L),
-    Right(R),
+fn price_of(item: &str) -> Maybe<i32> {
+    match item {
+        "茶" => Maybe::Something(30),
+        "咖啡" => Maybe::Something(60),
+        _ => Maybe::Nothing,
+    }
 }
 
 fn main() {
-    let a: Maybe<i32> = Maybe::Something(42);
-    let b: Maybe<i32> = Maybe::Nothing;
-
-    println!("{:?}", a);
-    println!("{:?}", b);
-
-    // 用 match 取出值
-    match a {
-        Maybe::Something(val) => println!("裡面有：{}", val),
-        Maybe::Nothing => println!("空的"),
+    for item in ["茶", "果汁"] {
+        match price_of(item) {
+            Maybe::Something(price) => println!("{}：{} 元", item, price),
+            Maybe::Nothing => println!("{}：沒有賣", item),
+        }
     }
-
-    // 兩個型別參數
-    let x: Either<i32, &str> = Either::Left(100);
-    let y: Either<i32, &str> = Either::Right("hello");
-
-    println!("{:?}", x);
-    println!("{:?}", y);
 }
 ```
 
+`Maybe<i32>` 是「也許有一個 `i32`」，`Maybe<String>` 是「也許有一個 `String`」。
+
+也可以有多個參數，例如「不是這個，就是那個」：
+
+```rust,noplayground
+enum Either<L, R> {
+    Left(L),
+    Right(R),
+}
+#
+# fn main() {}
+```
+
+這兩個 `enum` 實在太有用了，所以標準庫裡有幾乎一模一樣的東西。過幾集就會遇到。
+
 ## 重點整理
 
-- `enum` 也可以帶型別參數：`enum Maybe<T> { ... }`。
-- variant 攜帶的資料型別可以用 `T` 來泛化。
-- 可以有多個型別參數：`enum Either<L, R> { Left(L), Right(R) }`。
-- 標準庫裡有很多重要的泛型 `enum`，之後會陸續認識。
+- `enum 名字<T> { ... }` 定義泛型 `enum`，變體可以帶 `T` 型別的資料。
+- 可以有多個型別參數。
+- 適合表達「結構相同，內容不同」的多選一。

@@ -2,143 +2,57 @@
 
 ## 本集目標
 
-揭開 `for` 迴圈的真面目，透過 `IntoIterator` + `while let` 理解它的運作方式。
+了解 `for` 背後做了什麼。
 
-## 概念說明
-
-### `for` 迴圈不是魔法
-
-從第 1 章開始我們就在用 `for` 迴圈：
+## 正文
 
 ```rust,editable
 fn main() {
-    let v = vec![1, 2, 3];
+    let v = vec![10, 20, 30];
+
     for x in v {
         println!("{}", x);
     }
 }
 ```
 
-看起來很簡單對吧？但這背後到底發生了什麼事？
-
-### 概念上的改寫
-
-概念上，可以把上面的 `for` 迴圈理解成這樣：
+編譯器會把它看成大概這樣：
 
 ```rust,editable
 fn main() {
-    let v = vec![1, 2, 3];
-    let mut iter = v.into_iter();
-    while let Some(x) = iter.next() {
+    let v = vec![10, 20, 30];
+
+    let mut it = v.into_iter();
+    while let Some(x) = it.next() {
         println!("{}", x);
     }
 }
 ```
 
-三個步驟：
+也就是先取得迭代器，再用 `while let` 一直要下一個，直到 `None`。每一個零件都學過了。
 
-1. 呼叫 `v.into_iter()` 把 `v` 轉成迭代器。
-2. 反覆呼叫 `iter.next()`。
-3. 用 `while let Some(x)` 解構（還記得第 3 章的 `while let` 嗎？），直到拿到 `None` 就結束。
+### `IntoIterator`
 
-### `IntoIterator` `trait`
+`into_iter` 來自另一個 `trait`，意思是「可以變成迭代器」：
 
-`IntoIterator` 是一個 `trait`，定義了「如何把自己轉成迭代器」：
-
-```rust,noplayground
+```rust,ignore
 trait IntoIterator {
     type Item;
-    type IntoIter: Iterator<Item = Self::Item>;
+    type IntoIter: Iterator<Item = Self::Item>; // 會變成哪一種迭代器
     fn into_iter(self) -> Self::IntoIter;
 }
-#
-# fn main() {}
 ```
 
-任何實作了 `IntoIterator` 的型別都可以用 `for` 迴圈。`Vec`、陣列、字串切片的 `.chars()`……背後都是因為實作了這個 `trait`。
+`for` 的 `in` 後面，可以放任何有 `IntoIterator` 的東西。`Vec` 本身不是迭代器，它沒有「目前走到哪裡」，但它可以**變成**迭代器。
 
-### `Iterator` 也實作了 `IntoIterator`
+迭代器自己也有 `IntoIterator`，做法是直接交出自己，所以 `for x in v.iter()` 也可以。
 
-有個很方便的設計：每個 `Iterator` 都自動實作了 `IntoIterator`（`into_iter()` 直接回傳自己）。所以你可以把迭代器直接丟進 `for`：
+### 為什麼 `for` 會用掉 `Vec`？
 
-```rust,editable
-fn main() {
-    let v = vec![1, 2, 3];
-    let iter = v.iter(); // 這是一個 Iterator
-    for x in iter {      // Iterator 也實作了 IntoIterator
-        println!("{}", x);
-    }
-}
-```
-
-## 範例程式碼
-
-```rust,editable
-fn main() {
-    // 正常的 for 迴圈
-    let fruits = vec!["蘋果", "香蕉", "橘子"];
-    println!("--- for 迴圈 ---");
-    for fruit in fruits {
-        println!("水果：{}", fruit);
-    }
-
-    // 手動改寫成 while let（概念上等價）
-    let fruits = vec!["蘋果", "香蕉", "橘子"];
-    println!("\n--- 手動改寫 ---");
-    let mut iter = fruits.into_iter();
-    while let Some(fruit) = iter.next() {
-        println!("水果：{}", fruit);
-    }
-
-    // 自訂迭代器（Iterator 自動實作 IntoIterator，所以能用 for）
-    println!("\n--- 自訂 Iterator ---");
-    let countdown = Countdown { value: 5 };
-    for n in countdown {
-        print!("{} ", n);
-    }
-    println!("發射！");
-
-    // 迭代器本身也可以放進 for
-    println!("\n--- Iterator 直接用 for ---");
-    let numbers = vec![10, 20, 30, 40, 50];
-    for n in numbers.iter() {
-        if *n > 20 {
-            println!("大於 20 的：{}", n);
-        }
-    }
-
-    // Range 也實作了 IntoIterator
-    println!("\n--- Range ---");
-    for i in 1..=5 {
-        print!("{} ", i);
-    }
-    println!();
-}
-
-// 自訂迭代器
-struct Countdown {
-    value: i32,
-}
-
-impl Iterator for Countdown {
-    type Item = i32;
-
-    fn next(&mut self) -> Option<i32> {
-        if self.value > 0 {
-            let current = self.value;
-            self.value -= 1;
-            Some(current)
-        } else {
-            None
-        }
-    }
-}
-```
+看 `into_iter(self)` 的簽名就知道了：它拿的是 `self`，不是 `&self`。這就是第 4 章第 14 集裡 `for name in names` 之後不能再用 `names` 的原因。那 `for name in &names` 為什麼可以？下一集揭曉。
 
 ## 重點整理
 
-- `for x in v` 是簡寫；概念上可以理解成 `v.into_iter()` + `while let Some(x) = iter.next()`。
-- `IntoIterator` `trait` 定義了「如何把自己轉成迭代器」。
-- 任何實作了 `IntoIterator` 的型別都能用 `for` 迴圈。
-- 每個 `Iterator` 自動實作了 `IntoIterator`。
-- 之所以能寫 `for i in 1..5` 或 `for i in 1..=5`，就是因為 range 實作了 `IntoIterator`。
+- `for x in v` 等於先呼叫 `v.into_iter()`，再用 `while let Some(x) = it.next()`。
+- 有 `IntoIterator` 的東西才能放在 `in` 後面。
+- `into_iter` 拿的是 `self`，所以會用掉原本的值。

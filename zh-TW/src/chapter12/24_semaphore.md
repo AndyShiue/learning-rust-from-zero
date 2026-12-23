@@ -2,67 +2,57 @@
 
 ## 本集目標
 
-學會用 `Semaphore` 限制「同時進行的數量」，並理解 backpressure 這個觀念。
+限制同時進行的數量。
 
 ## 正文
 
-### 限制同時進行的數量
+要下載一千個檔案，一口氣開一千個連線，對方的伺服器可能會受不了，直接把你擋下來。我們希望**同時最多只有三個**。
 
-有些事情你不希望「無限制地一起做」。例如：同時下載的檔案數別太多（不然頻寬爆掉）、同時開啟的檔案數有上限、同時對某個 API 的請求數要節制（不然對方會擋你）。
-
-`tokio::sync::Semaphore` 就是管這個的。它的核心是一些固定數量的 **permit（許可證）**：你設定總共有幾張 permit，誰要做事就得先拿一張，做完還回去。permit 被拿光時，後來的人就得等，直到有人還回一張。
+`Semaphore`（號誌）就像停車場門口的號碼牌：總共三張，拿到才能進去，離開時還回來。沒有牌子了，就在門口等。
 
 ```rust,editable
-extern crate tokio;
-
+# extern crate tokio;
+#
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::sync::Semaphore;
-use tokio::time::{sleep, Duration};
 
 #[tokio::main]
 async fn main() {
-    // 總共只有 3 張 permit，所以最多 3 個 task 能同時工作
-    let semaphore = Arc::new(Semaphore::new(3));
+    let tickets = Arc::new(Semaphore::new(3));
+    let mut handles = Vec::new();
 
-    let mut handles = vec![];
-    for i in 0..10 {
-        let semaphore = Arc::clone(&semaphore);
+    for i in 1..=9 {
+        let tickets = Arc::clone(&tickets);
         handles.push(tokio::spawn(async move {
-            // 拿一張 permit，拿不到就 .await 等著
-            let _permit = semaphore.acquire().await.expect("semaphore 已關閉");
-            println!("task {} 拿到 permit，開始工作", i);
-            sleep(Duration::from_millis(100)).await;
-            // _permit 在這裡離開作用域，自動把名額還回去
-        }));
+            let _ticket = tickets.acquire().await.expect("號誌已經關閉");
+            println!("開始下載 {}", i);
+            tokio::time::sleep(Duration::from_millis(300)).await;
+        })); // _ticket 在這裡自動歸還
     }
 
-    for h in handles {
-        h.await.expect("task 失敗");
+    for handle in handles {
+        handle.await.expect("下載失敗");
     }
 }
 ```
 
-雖然我們 `spawn` 了 10 個 `Task`，但因為只有 3 張 permit，任何時刻最多只有 3 個在工作，其餘的乖乖排隊等 permit。
+執行時會看到三個三個一組出現。
 
-### permit 靠 `Drop` 自動歸還
-
-注意上面我們拿到 permit 後，**完全沒有手動把它還回去**——它怎麼自己回來的？
-
-因為 permit 實作了 `Drop`。當 `_permit` 離開作用域時，它的 `Drop` 實作就自動把名額還給 `Semaphore`。所以你只要讓 permit 在「該結束」的時候離開作用域，歸還就自動發生，不會忘記。這也是為什麼我們用 `let _permit = ...` 把它綁成一個變數——是為了讓它**活到工作結束**才被 `drop`；如果寫成 `let _ = ...`，它會立刻被 `drop`，permit 馬上就還回去了，等於沒限制到名額。
+`acquire().await` 會拿到一張 **permit**（許可）。它和鎖的 guard 一樣，離開作用域時會自動歸還。所以變數要取名字，寫成 `_ticket` 可以，寫成 `_` 就會立刻歸還，等於沒有限制。這和第 10 章第 12 集的 guard 是同一個陷阱。
 
 ### backpressure
 
-`Semaphore` 帶出一個更一般的觀念：**backpressure**。
+這個例子背後有一個重要的觀念。想像一條生產線，前面的人每秒做十個，後面的人每秒只能包裝三個。如果前面的人不管後面，東西會越堆越高，最後把倉庫塞爆。
 
-想像一條生產線：上游一直送東西進來，下游慢慢處理。如果上游送得比下游處理得快，東西就會越積越多——記憶體被塞爆只是時間問題。backpressure 的意思就是：**當下游忙不過來時，要有辦法讓上游「慢下來、等一等」**，而不是讓它無限制地塞。
+比較好的做法是：**後面忙不過來時，讓前面慢下來**。這就叫做 **backpressure**（背壓）。
 
-`Semaphore` 可以用來做出這種 backpressure：permit 代表「容量」，容量滿了，想進來的人就被擋在 `acquire().await` 等待，自然就慢了下來。
+在程式裡，塞爆的倉庫就是記憶體。設計伺服器時，每個地方都應該想一想：「如果東西來得比處理得快，會怎麼樣？」答案通常應該是「容量有限，滿了就請對方等一下」。
 
-下一集要講的 **bounded channel** 也是同一個道理——它的容量有限，滿了的時候 `send().await` 就會等待，逼上游放慢腳步。所以你可以用「**容量有限，滿了就等**」這個角度，去理解各種帶 backpressure 的工具。
+`Semaphore` 就是一種方法。下一集的 channel 也有同樣的功能。
 
 ## 重點整理
 
-- `tokio::sync::Semaphore` 用固定數量的 **permit** 表示容量，限制「同時進行的數量」：同時下載數、同時開檔數、同時進入某段流程的 `Task` 數等。
-- `acquire().await` 拿一張 permit，拿不到就等；permit 實作 `Drop`，離開作用域時自動把名額還回去。
-- 用 `let _permit = ...` 讓 permit 活到工作結束才歸還；別寫成 `let _ = ...`（會馬上 `drop`）。
-- **backpressure**：下游忙不過來時讓上游等一等，避免無限堆積；`Semaphore`（和下一集的 bounded channel）都可以用「容量有限、滿了就等」來理解。
+- `Semaphore` 限制同時進行的數量，`acquire().await` 拿到 permit 才能繼續。
+- permit 離開作用域時自動歸還，不要寫成 `let _ = ...`。
+- backpressure：後面忙不過來時，讓前面慢下來。

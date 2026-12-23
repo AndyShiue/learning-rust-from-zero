@@ -2,107 +2,101 @@
 
 ## 本集目標
 
-學會處理「大量、動態產生、誰先好先處理」的並行工作，並理解 `JoinSet` 和 `FuturesUnordered` 的取捨。
+處理數量不固定的工作，誰先完成就先處理誰。
 
 ## 正文
 
-### `join!` 的不足
+`join!` 的數量在寫程式時就固定了，而且要等全部完成。如果要下載一整串網址，希望完成一個就處理一個，就要用別的方法。
 
-`join!` 很好用，但它有兩個限制：數量**固定**（你寫程式時就得列出所有 branch），而且它要等**全部**完成。
-
-可是很多時候你的工作是「**大量、動態產生、而且誰先好就先處理誰**」——例如爬一千個網頁。這種需求 `join!` 應付不來，得換工具。有兩條路，差別在於「要不要變成獨立 `Task`」。
-
-### 路線一：`JoinSet`（`spawn` 的動態版）
-
-`tokio::task::JoinSet` 可以想成「**`spawn` 的動態版**」。你往裡面 `spawn` 任意多個工作，每一個都是**獨立的 `Task`**。在多執行緒 runtime 上，Tokio 可以把它們排到不同的 worker `Thread`，因此能夠平行執行（而且和 `spawn` 一樣需要 `Send + 'static`）。然後用 `join_next().await` 把完成的結果一個一個收回來——**誰先完成就先拿到誰**：
+### `JoinSet`：一群背景工作
 
 ```rust,editable
 # extern crate tokio;
 #
+use std::time::Duration;
 use tokio::task::JoinSet;
-use tokio::time::{sleep, Duration};
+use tokio::time::sleep;
 
 #[tokio::main]
 async fn main() {
     let mut set = JoinSet::new();
 
-    // 動態 spawn 五個工作，故意讓延遲長短不同
-    for i in 0..5 {
+    for (name, millis) in [("大檔案", 300), ("小檔案", 100), ("中檔案", 200)] {
         set.spawn(async move {
-            sleep(Duration::from_millis(100 * (5 - i))).await;
-            i
+            sleep(Duration::from_millis(millis)).await;
+            name
         });
     }
 
-    // 誰先做完就先收到誰（不是按 spawn 的順序）
     while let Some(result) = set.join_next().await {
-        let value = result.expect("task panic 或被取消");
-        println!("完成：{}", value);
+        match result {
+            Ok(name) => println!("{}下載完成", name),
+            Err(e) => println!("有工作失敗了：{}", e),
+        }
     }
 }
 ```
 
-`join_next()` 回傳 `Option<Result<T, JoinError>>`：
+順序是小、中、大，誰先完成就先拿到誰。
 
-- `None`：已經沒有 `Task` 了，收完了。
-- `Some(Ok(value))`：一個 `Task` 順利完成。
-- `Some(Err(...))`：那個 `Task` panic 或被取消（所以要處理這個 `Err`）。
+- `spawn` 和 `tokio::spawn` 一樣，每個都是獨立的 `Task`，可以平行，也要求 `Send + 'static`。
+- `join_next().await` 拿到下一個完成的結果。全部都拿完了，就回傳 `None`。
+- `abort_all()` 會取消全部的工作。
+- 和單獨的 `JoinHandle` 不同，**`JoinSet` 消失時，裡面沒做完的工作都會被取消**。不用擔心有工作忘在背景。
 
-`JoinSet` 還支援 `.abort_all()` 把所有工作一次取消，而且 `JoinSet` 被 `drop` 時會**自動取消**裡面所有還沒完成的 `Task`——這在做 graceful shutdown 時很方便（下一集會用到）。
+想限制同時進行的數量，可以搭配 `Semaphore`，或是在 `spawn` 之前先看看 `set.len()`，太多的話就先 `join_next`。
 
-### 路線二：`FuturesUnordered`（`join!` 的動態版）
+### `FuturesUnordered`：都在同一個 `Task` 裡
 
-`futures::stream::FuturesUnordered` 則是「**`join!` 的動態版**」。它在**同一個 `Task` 內**輪流推進一堆 `Future`，**不**把它們變成獨立 `Task`，也**不一定**跨 `Thread`。代價和好處都從這裡來：
+`futures` 這個 `crate` 提供了另一種選擇：
 
-- 因為它不會把這些 `Future` `spawn` 成獨立 `Task`，所以 `FuturesUnordered` 本身**不要求這些 `Future` 是 `Send + 'static`**——它可以放借用了區域變數的 `Future`（`JoinSet` 因為要 `spawn` 就做不到）。
-- 但因為大家在同一個 `Task` 上輪流，如果一個 `Future` 的 `poll` 阻塞或執行太久，就會延後其他 `Future` 被 `poll`（又是「不要 block 住執行緒」那條鐵律）。
-
-`FuturesUnordered` 定義在 `futures` 這個 `crate` 裡，使用前要加上依賴（上一集加過的 `tokio-stream` 這裡也會用到）：
-
-```toml
-[dependencies]
-futures = "0.3"
-tokio-stream = "0.1"
+```bash
+cargo add futures
 ```
 
-`FuturesUnordered` 本身其實就是一個 `Stream`——它會追蹤喚醒通知，只 `poll` 剛加入或已被喚醒的 `Future`，不會把它們 `spawn` 成 `Task`。所以它**不依賴特定 runtime**，這是它相對於 `JoinSet` 的一大優點（`JoinSet` 的 `spawn` 就綁死 Tokio runtime）。用 `Stream` 的方式走訪它：
-
 ```rust,editable
-extern crate futures;
-extern crate tokio;
-extern crate tokio_stream;
-
-use futures::stream::FuturesUnordered;
-use tokio_stream::StreamExt;
+# extern crate futures;
+# extern crate tokio;
+#
+use futures::stream::{FuturesUnordered, StreamExt};
+use std::time::Duration;
+use tokio::time::sleep;
 
 #[tokio::main]
 async fn main() {
-    let mut futures = FuturesUnordered::new();
+    let names = vec![String::from("三個字"), String::from("字"), String::from("兩字")];
+    let mut tasks = FuturesUnordered::new();
 
-    // 動態塞進一堆 Future（不會變成獨立 Task）
-    for i in 0..5 {
-        futures.push(async move { i * 2 });
+    for name in &names { // 只是借用
+        tasks.push(async move {
+            let count = name.chars().count();
+            sleep(Duration::from_millis(100 * count as u64)).await;
+            (name, count)
+        });
     }
 
-    // 它是個 Stream，誰先完成就先冒出來
-    while let Some(value) = futures.next().await {
-        println!("完成：{}", value);
+    while let Some((name, count)) = tasks.next().await {
+        println!("{}：{}", name, count);
     }
 }
 ```
 
+它比較像「數量可以改變的 `join!`」。所有的 `Future` 都在**目前的 `Task`** 裡輪流前進，不需要 `spawn`，所以可以借用區域變數，也不要求 `Send`。它自己是一個 `Stream`，所以用 `next().await` 拿結果。
+
+和我們在第 9 集寫的 `JoinAll` 比起來，它更聰明：只會 `poll` 真的被叫醒的那幾個，不會每次都全部問一遍。
+
 ### 怎麼選
 
-兩者都是「誰先完成就先產生結果」，都很適合爬蟲、批次請求這類工作。差別在：
+| | `JoinSet` | `FuturesUnordered` |
+|---|---|---|
+| 每個工作是獨立的 `Task` 嗎？ | 是 | 不是 |
+| 可以平行嗎？ | 可以 | 不行，一個卡住大家一起卡 |
+| 可以借用區域變數嗎？ | 不行 | 可以 |
+| 限定 Tokio 嗎？ | 是 | 不是 |
 
-- 想讓每個工作成為**能夠平行執行的獨立 `Task`，並有較高的排程隔離** → 用 **`JoinSet`**（但要 `Send + 'static`、綁 Tokio）。
-- 想**就地借用區域變數、工作輕量、不想依賴特定 runtime** → 用 **`FuturesUnordered`**（同一個 `Task` 內多工，不需 `Send`，但一個 `Future` 的 `poll` 阻塞或執行太久，就會延後其他 `Future` 被 `poll`）。
-
-下一集，我們把目前學的這些工具——`select!`、channel、`JoinSet`——兜成一個完整的 graceful shutdown 流程。
+不確定的話，先選 `JoinSet`。
 
 ## 重點整理
 
-- 處理「大量、動態、誰先好先處理」的工作，`join!` 不夠用，改用 `JoinSet` 或 `FuturesUnordered`。
-- **`JoinSet`**（`spawn` 的動態版）：每個工作是獨立 `Task`、在多執行緒 runtime 上能夠平行執行、需 `Send + 'static`、綁 Tokio；`join_next()` 回 `Option<Result<T, JoinError>>`，支援 `.abort_all()` 與 `drop` 時自動取消。
-- **`FuturesUnordered`**（`join!` 的動態版）：在同一個 `Task` 內多工，不會 spawn 成獨立 `Task`，而且本身不要求其中的 `Future` 是 `Send + 'static`（因此在周圍情境允許時可以借用區域變數）；但一個 `Future` 的 `poll` 阻塞或執行太久，就會延後其他 `Future` 被 `poll`。它本身是個不綁 runtime 的 `Stream`。
-- 要獨立 `Task`、可以平行執行並有較高的排程隔離，用 `JoinSet`；要就地借用、工作輕量、不綁 runtime，用 `FuturesUnordered`。
+- `JoinSet` 管理一群獨立的背景工作，先完成的先拿到，消失時會取消剩下的。
+- `FuturesUnordered` 在同一個 `Task` 裡輪流，可以借用區域變數。

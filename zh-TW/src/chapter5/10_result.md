@@ -2,103 +2,67 @@
 
 ## 本集目標
 
-學會使用 `Result<T, E>` 處理可能失敗的操作，理解它和 `Option` 的對稱關係。
+表示「可能失敗，而且要說明原因」。
 
-## 概念說明
+## 正文
 
-上兩集學了 `Option<T>`——「可能有值，可能沒有」。但有時候，「沒有值」不夠——你還需要知道**為什麼**沒有。
+`Option` 只說「沒有」，沒說為什麼。把文字轉成數字失敗，是因為裡面有英文字，還是數字太大？這時候要用 `Result`：
 
-比如解析數字，失敗時你想知道是「格式錯誤」還是「數字太大」。這就是 `Result<T, E>` 的用途。
-
-### `Result` 的定義
-
-```rust,noplayground
+```rust,ignore
 enum Result<T, E> {
-    Ok(T),
-    Err(E),
+    Ok(T),  // 成功，帶著結果
+    Err(E), // 失敗，帶著錯誤的說明
 }
-#
-# fn main() {}
 ```
 
-- `Ok(T)` 表示成功，裡面包著成功的值。
-- `Err(E)` 表示失敗，裡面包著錯誤資訊。
-
-和 `Option` 一樣，`Result`、`Ok`、`Err` 也是 Rust 預設就引入到每個檔案裡的。
-
-### `Option` 和 `Result` 的對稱
-
-| `Option` | `Result` |
-|----------|----------|
-| `Some(T)` | `Ok(T)` |
-| `None` | `Err(E)` |
-
-`Option` 只知道「有或沒有」，`Result` 還知道「為什麼沒有」。
-
-### 回顧第 1 章的黑盒子
-
-還記得第 1 章的 `.expect("讀取失敗")` 和 `.parse::<i32>().expect("不是數字")` 嗎？
-
-`.parse()` 回傳的就是 `Result`。`expect` 的行為和 `Option` 的 `expect` 一模一樣——成功就取出 `Ok` 的值，失敗就 panic 並印出你的訊息。
-
-現在我們終於能完整理解第 1 章的那段「黑盒子」程式碼了。
-
-### 常用方法
-
-和 `Option` 一樣，`Result` 也有：
-
-- `.unwrap()`：成功取出值，失敗 panic。
-- `.expect("訊息")`：和 `unwrap` 一樣，但自訂 panic 訊息。
-- `.unwrap_or(預設值)`：失敗時用預設值。
-
-## 範例程式碼
+`T` 是成功時的型別，`E` 是錯誤（error）的型別。它和 `Option` 一樣，可以直接使用：
 
 ```rust,editable
 fn divide(a: i32, b: i32) -> Result<i32, String> {
     if b == 0 {
-        Err(String::from("除數不能是零"))
-    } else {
-        Ok(a / b)
+        return Err(String::from("不能除以 0"));
     }
+    Ok(a / b)
 }
 
 fn main() {
-    // 用 match 處理 Result
-    let result = divide(10, 3);
-    match result {
-        Ok(value) => println!("10 / 3 = {}", value),
-        Err(msg) => println!("錯誤：{}", msg),
+    for b in [2, 0] {
+        match divide(10, b) {
+            Ok(answer) => println!("答案是 {}", answer),
+            Err(message) => println!("失敗：{}", message),
+        }
     }
-
-    // 除以零的情況
-    let bad = divide(10, 0);
-    match bad {
-        Ok(value) => println!("結果：{}", value),
-        Err(msg) => println!("錯誤：{}", msg),
-    }
-
-    // unwrap_or：失敗時用預設值
-    let safe = divide(10, 0).unwrap_or(0);
-    println!("安全的結果：{}", safe);
-
-    // 回顧第 1 章：parse 回傳 Result
-    let input = "42";
-    let num: Result<i32, _> = input.parse();
-    match num {
-        Ok(n) => println!("解析成功：{}", n),
-        Err(e) => println!("解析失敗：{:?}", e),
-    }
-
-    // expect：確定不會失敗時使用
-    let num2 = "100".parse::<i32>().expect("這不應該失敗");
-    println!("{}", num2);
 }
 ```
 
+光看簽名 `-> Result<i32, String>`，就知道這個函數可能失敗，而且會用文字說明原因。
+
+### 第 1 章的謎底
+
+```rust,editable
+fn main() {
+    println!("{:?}", "42".parse::<i32>());
+    println!("{:?}", "abc".parse::<i32>());
+    println!("{:?}", "99999999999".parse::<i32>());
+}
+```
+
+`parse` 回傳的就是 `Result`。成功是 `Ok(數字)`，失敗是 `Err(原因)`。所以才需要在後面接 `.expect("不是數字")`。
+
+`Option` 有的方法，`Result` 大多也有：`expect`、`unwrap`、`unwrap_or`，還有對應的 `is_ok()` 和 `is_err()`。
+
+### 不能假裝沒看到
+
+呼叫了會回傳 `Result` 的函數，卻不理會結果，編譯器會發出警告。錯誤可以選擇不處理，但不能是因為忘記。
+
+### 用 `Option`、`Result` 還是 panic？
+
+- 沒有是很正常的事（查不到這個商品）→ `Option`。
+- 可能失敗，而且呼叫的人會想知道原因（讀檔、解析文字）→ `Result`。
+- 程式本身寫錯了，繼續跑沒有意義 → panic。
+
 ## 重點整理
 
-- `Result<T, E>` 表示「成功（`Ok`）或失敗（`Err`）」，比 `Option` 多了錯誤資訊。
-- `Ok(T)` 對應成功，`Err(E)` 對應失敗。
-- `Result`、`Ok`、`Err` 和 `Option` 一樣，是 Rust 預設就引入每個檔案的。
-- `unwrap`、`expect`、`unwrap_or` 的用法和 `Option` 完全對稱。
-- 第 1 章的 `.parse().expect(...)` 就是在用 `Result`——現在我們能理解了。
+- `Result<T, E>` 是 `Ok(T)` 或 `Err(E)`，失敗時會帶著原因。
+- `parse` 回傳 `Result`，`expect` 把 `Ok` 裡的值取出來，遇到 `Err` 就 panic。
+- 預期中的失敗用 `Result`，程式寫錯才用 panic。

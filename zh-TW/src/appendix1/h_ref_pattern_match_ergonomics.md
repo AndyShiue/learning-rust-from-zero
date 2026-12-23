@@ -2,119 +2,90 @@
 
 ## 本集目標
 
-了解 `ref` 關鍵字在模式匹配中的作用，以及為什麼在現代 Rust 中幾乎不需要手動寫 `ref`。
+了解 `match` 一個參考時發生了什麼事，並看懂舊程式的 `ref`。
 
-> 本集是**第 3 章**的補充。
+## 正文
 
-## 概念說明
+> 補充第 3、4 章。
 
-這集要講一個你可能在舊程式碼裡看過、但在現代 Rust 中幾乎用不到的語法：`ref`。理解它的存在和原理，有助於你讀懂別人的程式碼。
-
-### `ref` 是什麼？
-
-在模式中，`ref` 會把綁定的變數變成一個參考，而不是取得所有權：
-
-```rust,noplayground
-# fn main() {
-    let val = String::from("hello");
-    let ref r = val; // r 的型別是 &String
-    // 等同於：let r = &val;
-# }
-```
-
-你可能會想：那我直接寫 `&val` 不就好了？沒錯，在 `let` 綁定中，兩者完全等價。`ref` 的存在感主要在 `match` 裡面。
-
-### 在 `match` 中的 `ref`
-
-以前（Rust 1.26 之前），如果你想在 `match` 裡借用而不是 move，必須手動寫 `ref`：
+### `match` 一個參考
 
 ```rust,editable
 fn main() {
-    let opt = Some(String::from("hello"));
-    match opt {
-        Some(ref s) => println!("{}", s), // 借用，不 move
-        None => println!("nothing"),
+    let name = Some(String::from("小明"));
+
+    match &name {
+        Some(n) => println!("嗨，{}", n), // n 是 &String
+        None => println!("沒有名字"),
     }
-    // opt 還能用，因為我們只是借用了裡面的值
+
+    println!("{:?}", name); // 還在
 }
 ```
 
-如果不寫 `ref`，`s` 會拿走 `String` 的所有權，之後就不能再用 `opt` 了。
+仔細想想會覺得奇怪：`&name` 的型別是 `&Option<String>`，但 pattern 寫的是 `Some(n)`，前面沒有 `&`。
 
-### `match` ergonomics（Rust 1.26+）
+這是 Rust 刻意提供的方便。拿一個參考去配對時，它會自動往裡面看，而且**裡面拿到的東西也都會變成參考**。所以 `n` 是 `&String`，沒有拿走所有權。這個功能叫做 **match ergonomics**（讓 `match` 更順手的意思）。
 
-從 Rust 1.26 開始，編譯器變聰明了。當你 `match` 一個**參考**的時候，裡面的綁定會自動變成參考：
+`&mut` 也一樣，會拿到 `&mut`：
 
 ```rust,editable
 fn main() {
-    let opt = Some(String::from("hello"));
-    match &opt {     // 注意這裡是 &opt
-        Some(s) => { // s 自動是 &String，不需要寫 ref
-            println!("{}", s);
-        }
-        None => println!("nothing"),
+    let mut name = Some(String::from("小明"));
+    if let Some(n) = &mut name {
+        n.push_str("同學"); // n 是 &mut String
     }
-    // opt 還能用！
+    println!("{:?}", name);
 }
 ```
 
-這就是所謂的 **`match` ergonomics**：以前得自己寫 `ref` 才有的效果，現在編譯器看到你 `match` 的是一個參考（`&opt`），就自動幫你做到了。
+`for` 也一樣。如果 `list` 是 `Vec<(String, i32)>`，`for (name, price) in &list` 拿到的 `name` 和 `price` 都是參考。
 
-### 所以現在還需要寫 `ref` 嗎？
+### 舊程式裡的 `ref`
 
-幾乎不需要了。99% 的情況你只要 `match` 參考（`match &value`），編譯器就會自動處理。但讀舊程式碼的時候，看到 `ref` 至少要知道它在做什麼。
-
-## 範例程式碼
+以前沒有這個功能，要自己說「這個變數只要借用」：
 
 ```rust,editable
 fn main() {
-    // ===== ref 基本用法 =====
-    let name = String::from("Rust");
-    let ref r = name; // r: &String
-    println!("ref 綁定：{}", r);
-    println!("原本還能用：{}", name);
+    let name = Some(String::from("小明"));
 
-    // ===== 舊寫法：match 中用 ref 避免 move =====
-    let data = Some(String::from("重要資料"));
-
-    match data {
-        Some(ref s) => println!("舊寫法借用：{}", s),
-        None => println!("空的"),
+    match name {
+        Some(ref n) => println!("嗨，{}", n), // 借用，不拿走
+        None => println!("沒有名字"),
     }
-    println!("data 還在：{:?}", data); // 因為用了 ref，沒有 move
 
-    // ===== 新寫法：match ergonomics =====
-    let data2 = Some(String::from("新世界"));
-
-    match &data2 {   // match 參考
-        Some(s) => { // s 自動是 &String
-            println!("新寫法借用：{}", s);
-        }
-        None => println!("空的"),
-    }
-    println!("data2 還在：{:?}", data2);
-
-    // ===== 更複雜的例子 =====
-    let pairs = vec![
-        (String::from("台北"), 25),
-        (String::from("東京"), 10),
-        (String::from("紐約"), 5),
-    ];
-
-    // match ergonomics 讓 for 迴圈中的解構也很自然
-    for (city, temp) in &pairs {
-        // city: &String, temp: &i32（自動借用）
-        println!("{} 氣溫 {} 度", city, temp);
-    }
-    println!("pairs 還在，共 {} 筆", pairs.len());
+    println!("{:?}", name);
 }
 ```
+
+`ref n` 和 `&` 的方向相反：
+
+- pattern 裡的 `&x`：這裡**原本就是**參考，把它拆開。
+- pattern 裡的 `ref x`：這裡是一個值，**建立**一個參考指向它。
+
+也有 `ref mut`。現在幾乎都會寫 `match &name`，看得懂 `ref` 就好。
+
+### 只借用一部分
+
+`ref` 還有一個用途：同一個 pattern 裡，有些欄位想拿走，有些只想借用。
+
+```rust,editable
+struct User {
+    name: String,
+    email: String,
+}
+
+fn main() {
+    let user = User { name: String::from("小明"), email: String::from("a@b.c") };
+    let User { name, ref email } = user; // name 拿走，email 借用
+    println!("{} {}", name, email);
+}
+```
+
+這種情況很少見。
 
 ## 重點整理
 
-- `let ref x = val;` 等同於 `let x = &val;`——在 `let` 中兩者完全一樣。
-- 在 `match` 中，`Some(ref x)` 會借用而不是 move 內部的值。
-- **`match` ergonomics（Rust 1.26+）**：`match` 一個參考時，模式中的變數自動變成參考。
-- 現代 Rust 幾乎不需要手動寫 `ref`，用 `match &value` 就好。
-- `for (k, v) in &collection` 也受 `match` ergonomics 影響，`k` 和 `v` 自動是參考。
-- 認識 `ref` 主要是為了讀懂舊程式碼。
+- 對參考做 `match`，裡面的變數也會是參考，不會拿走所有權。
+- `match &值` 是現在的習慣寫法。
+- `ref x` 是舊寫法，意思是「借用這個部分」。

@@ -2,168 +2,78 @@
 
 ## 本集目標
 
-認識四種會觸發 panic 的巨集，以及它們各自的使用時機。
+認識四個會讓程式停下來的巨集，以及它們各自想告訴讀者什麼。
 
-> 本集是通用補充，不特定屬於哪一章。
+## 正文
 
-## 概念說明
+這四個執行到的時候都會 panic。差別在於**意思**，寫給讀程式的人看。
 
-你可能注意到 `println!()`、`format!()` 這些名字後面都有 `!`。在 Rust 裡，名字帶 `!` 的東西叫做**巨集（macro）**——它和函數不太一樣，但目前你只需要知道怎麼用就好，巨集的原理以後會教。
-
-這集要介紹四個常用的巨集，程式執行到它們時就會觸發 panic。panic 會中斷正常執行；在目前學過的程式中，未被處理的 panic 會讓程式結束。這四個巨集都會造成 panic，但語義不同，傳達給讀程式碼的人的訊息也不同。
-
-### `panic!("訊息")`
-
-最基本的「程式出事了，現在 panic」。當你遇到無法處理的錯誤時使用：
+### `panic!`：出了嚴重的錯
 
 ```rust,should_panic
-# fn main() {
-    panic!("發生了不該發生的事！");
-# }
-```
-
-你可以帶格式化訊息：`panic!("找不到 id: {}", id);`
-
-### `todo!()`
-
-「我還沒寫完，先放個佔位符」。開發中最常用，讓你先把程式架構搭好，細節之後再填：
-
-```rust,noplayground
-fn calculate_tax(income: f64) -> f64 {
-    todo!() // 之後再實作
-}
-#
-# fn main() {}
-```
-
-編譯可以通過，但執行到這裡就會 panic，訊息是「not yet implemented」。
-
-### `unimplemented!()`
-
-「這個功能沒有實作」。跟 `todo!()` 很像，但語義不同——`todo!()` 明確表示「之後會做」，`unimplemented!()` 則**不保證之後會做**。可能是不打算做，可能是目前沒需求，也可能是 `trait` 要求的方法但對這個型別沒意義：
-
-```rust,editable
-trait Foo {
-    fn bar(&self) -> u8;
-    fn baz(&self);
-}
-
-struct MyStruct;
-
-impl Foo for MyStruct {
-    fn bar(&self) -> u8 {
-        1 + 1
+fn set_volume(v: i32) {
+    if v < 0 {
+        panic!("音量不能是負數，收到 {}", v);
     }
-
-    fn baz(&self) {
-        // 對 MyStruct 來說 baz 沒意義，但 trait 要求必須定義
-        unimplemented!()
-    }
-}
-
-fn main() {}
-```
-
-### `unreachable!()`
-
-「這行程式碼不應該被執行到」。如果你確定某段邏輯不可能走到，用這個來標記：
-
-```rust,editable
-fn main() {
-    let direction = "north";
-    match direction {
-        "north" | "south" | "east" | "west" => println!("有效方向"),
-        _ => unreachable!("方向只有四種，不可能走到這裡"),
-    }
-}
-```
-
-如果真的走到了，表示你的假設有誤，panic 會幫你發現這個 bug。
-
-### 四者比較
-
-- `panic!` — 出事了。用於無法處理的錯誤。
-- `todo!` — 還沒寫，之後會實作。開發中的佔位符。
-- `unimplemented!` — 沒有實作，不保證之後會做。可能是沒需求、可能是 `trait` 要求但沒意義。
-- `unreachable!` — 不該走到這裡。標記邏輯上不可能的分支。
-
-## 範例程式碼
-
-```rust,editable
-enum Shape {
-    Circle(f64),
-    Rectangle(f64, f64),
-    Triangle(f64, f64, f64),
-}
-
-fn area(shape: &Shape) -> f64 {
-    match shape {
-        Shape::Circle(r) => 3.14159 * r * r,
-        Shape::Rectangle(w, h) => w * h,
-        Shape::Triangle(_, _, _) => todo!("三角形面積之後再實作"),
-    }
-}
-
-fn describe_score(score: u32) -> &'static str {
-    match score {
-        90..=100 => "優秀",
-        80..=89 => "良好",
-        70..=79 => "普通",
-        60..=69 => "及格",
-        0..=59 => "不及格",
-        _ => unreachable!("分數應該在 0-100 之間"),
-    }
-}
-
-trait Storage {
-    fn save(&mut self, data: &str);
-    fn load(&self) -> String;
-}
-
-struct LocalStorage;
-
-impl Storage for LocalStorage {
-    fn save(&mut self, data: &str) {
-        println!("儲存到本地：{}", data);
-    }
-
-    fn load(&self) -> String {
-        // trait 要求定義，但 LocalStorage 不需要這個功能
-        unimplemented!()
-    }
+    println!("音量 {}", v);
 }
 
 fn main() {
-    // todo! — 開發中的佔位符
-    let circle = Shape::Circle(5.0);
-    println!("圓形面積：{}", area(&circle));
-
-    let rect = Shape::Rectangle(3.0, 4.0);
-    println!("矩形面積：{}", area(&rect));
-
-    // 如果取消下面兩行的註解，會 panic 並顯示 todo! 訊息
-    // let tri = Shape::Triangle(3.0, 4.0, 5.0);
-    // println!("三角形面積：{}", area(&tri));
-
-    // unreachable! — 不該走到的分支
-    let grade = describe_score(85);
-    println!("85 分的評等：{}", grade);
-
-    // unimplemented! — 沒有實作的功能
-    let mut storage = LocalStorage;
-    storage.save("hello");
-    // storage.load(); // 取消註解會 panic：not implemented
-
-    // panic! — 觸發 panic
-    // panic!("故意 panic！");
-    println!("程式正常結束");
+    set_volume(30);
+    set_volume(-5);
 }
 ```
+
+用在「呼叫的人用錯了」或「繼續下去只會更糟」的時候。如果是合理會發生的失敗，例如使用者打錯字，應該回傳 `Result`。
+
+### `todo!`：還沒寫，之後會寫
+
+```rust,editable
+fn load_users() -> Vec<String> {
+    vec![String::from("小明")]
+}
+
+fn send_email(user: &str) -> Result<(), String> {
+    todo!("等選好寄信的服務")
+}
+
+fn main() {
+    println!("{:?}", load_users());
+}
+```
+
+`send_email` 說好要回傳 `Result`，裡面卻什麼都沒回傳，照樣可以編譯。這讓你先決定好所有函數的樣子，確定組合起來沒問題，再一個一個填進去。設計程式的時候很好用。
+
+為什麼可以？因為 `todo!()` 執行到就會停止，永遠不會真的交出一個值，所以放在任何型別的位置都說得通。
+
+### `unimplemented!`：沒有做
+
+和 `todo!` 幾乎相同，但沒有承諾之後會做。例如 `trait` 規定了某個方法，但對這個型別來說沒有意義。
+
+### `unreachable!`：不可能到這裡
+
+```rust,editable
+fn main() {
+    let n: i32 = 17;
+    let kind = match n.rem_euclid(3) {
+        0 => "整除",
+        1 => "餘 1",
+        2 => "餘 2",
+        _ => unreachable!("除以 3 的餘數只會是 0、1、2"),
+    };
+    println!("{}", kind);
+}
+```
+
+（`rem_euclid` 是結果不會是負數的 `%`。）
+
+我們知道不會有其他結果，但編譯器只看到 `i32`，堅持要處理。`unreachable!` 是在說：「我確定這裡走不到。如果真的走到了，就是我的邏輯有錯。」
+
+不過，如果能調整型別，讓不可能的情況根本寫不出來，會比 `unreachable!` 更好，就像用 `enum` 代替數字。
 
 ## 重點整理
 
-- `panic!("msg")` 是最基本的 panic 方式，用於無法處理的錯誤。
-- `todo!()` 是開發佔位符，明確表示「之後會實作」。
-- `unimplemented!()` 表示「沒有實作」，不保證之後會做——可能是沒需求、可能是 `trait` 要求但對該型別沒意義。
-- `unreachable!()` 標記邏輯上不可能到達的程式碼路徑。
-- 它們都會造成 panic，差別在於傳達的**意圖**不同——選對的那個，讓程式碼更有表達力。
+- 四個都會 panic，差別是想表達的意思。
+- `panic!`：嚴重的錯；`todo!`：還沒寫。
+- `unimplemented!`：沒有做；`unreachable!`：照理說走不到。
+- `todo!()` 可以放在任何型別的位置，適合先搭好架構。

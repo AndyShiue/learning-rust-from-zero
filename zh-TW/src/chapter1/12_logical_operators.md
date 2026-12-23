@@ -2,15 +2,15 @@
 
 ## 本集目標
 
-學會用 `&&`（而且）、`||`（或者）、`!`（不是）來組合多個條件。
+把好幾個條件組合成一個。
 
 ## 正文
 
-上幾集我們學了 `if`，但條件都很簡單——只有一個。現實中常常需要同時考慮好幾個條件，比如「年滿 18 歲**而且**是學生」。這就需要邏輯運算子。
+「年滿 18 歲**而且**是學生」、「週末**或者**國定假日」、「**沒有**下雨」，這些話在程式裡用三個符號來寫：`&&`、`||`、`!`。
 
-### `&&` —— 而且（AND）
+### `&&`：而且
 
-兩個條件**都要成立**，結果才是 `true`：
+兩邊**都**是 `true`，結果才是 `true`：
 
 ```rust,editable
 fn main() {
@@ -18,18 +18,16 @@ fn main() {
     let is_student = true;
 
     if age >= 18 && is_student {
-        println!("是個成年學生");
+        println!("成年的學生");
     }
 }
 ```
 
-因為 24 >= 18 是 `true`，`is_student` 也是 `true`，兩個都成立，所以整體是 `true`。
+把 `age` 改成 15，或把 `is_student` 改成 `false`，都不會印出東西。
 
-如果把 `age` 改成 15，15 >= 18 是 `false`，不管 `is_student` 是不是 `true`，整體就是 `false`，就不會印了。
+### `||`：或者
 
-### `||` —— 或者（OR）
-
-只要**其中一個**條件成立，結果就是 `true`：
+只要**有一邊**是 `true`，結果就是 `true`。兩邊都是 `true` 也算：
 
 ```rust,editable
 fn main() {
@@ -42,11 +40,9 @@ fn main() {
 }
 ```
 
-雖然 `is_weekend` 是 `false`，但 `is_holiday` 是 `true`，只要有一個是 `true` 就夠了。
+### `!`：不是
 
-### `!` —— 不是（NOT）
-
-把 `true` 變成 `false`，把 `false` 變成 `true`：
+把 `true` 和 `false` 對調：
 
 ```rust,editable
 fn main() {
@@ -58,13 +54,27 @@ fn main() {
 }
 ```
 
-`raining` 是 `false`，加上 `!` 之後就變成 `true`，所以條件成立。
+`!raining` 可以讀成「沒有在下雨」。
 
-你可以讀成：「如果**沒有**在下雨，就出門走走。」
+### 混在一起時加上括號
+
+`&&` 會比 `||` 先算，就像乘法比加法先算。與其記住順序，不如直接加括號：
+
+```rust,editable
+fn main() {
+    let is_member = false;
+    let has_ticket = true;
+    let is_open = true;
+
+    if (is_member || has_ticket) && is_open {
+        println!("請進");
+    }
+}
+```
 
 ## 重點整理
 
-- `&&`（而且）：兩邊都為 `true` 才是 `true`。
-- `||`（或者）：只要一邊為 `true` 就是 `true`。
-- `!`（不是）：把 `true` 變 `false`，`false` 變 `true`。
-- 用邏輯運算子組合多個條件，寫出更精確的判斷。
+- `&&`（而且）：兩邊都是 `true` 才是 `true`。
+- `||`（或者）：至少一邊是 `true` 就是 `true`。
+- `!`（不是）：把 `true` 和 `false` 對調。
+- 混用時加上括號，意思才清楚。

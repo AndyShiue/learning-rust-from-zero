@@ -2,130 +2,119 @@
 
 ## 本集目標
 
-學會使用標準庫的 `From` 和 `Into` `trait` 做型別轉換，理解「實作 `From` 就自動獲得 `Into`」的機制。
+用標準的方式在型別之間轉換。
 
-## 概念說明
+## 正文
 
-上一集我們自己定義了 `Convert<T>` `trait`。其實 Rust 標準庫已經有一套更完整的轉換機制：`From` 和 `Into`。
-
-### `From`
-
-`From<T>` 的定義（簡化版）：
-
-```rust,noplayground
-trait From<T> {
-    fn from(value: T) -> Self;
-}
-#
-# fn main() {}
-```
-
-它的意思是：「我可以從 `T` 轉換而來。」
-
-你一定見過這個：
-
-```rust,noplayground
-# fn main() {
-    let s = String::from("hello");
-# }
-```
-
-這就是 `String` 實作了 `From<&str>`——從 `&str` 轉換成 `String`。
-
-### `Into`
-
-`Into<T>` 是 `From` 的反方向：
-
-```rust,noplayground
-trait Into<T> {
-    fn into(self) -> T;
-}
-#
-# fn main() {}
-```
-
-重點：**你只需要實作 `From`，就自動獲得 `Into`。** 不需要自己實作 `Into`。
-
-這又是一個 blanket implementation——Rust 有一個規則是「如果 `Y: From<X>`，那 `X` 自動實作 `Into<Y>`」。
-
-### `TryFrom` / `TryInto`
-
-有些轉換可能失敗——比如把一個很大的 `i64` 轉成 `i32` 可能會溢位。這時候用 `TryFrom` 和 `TryInto`，它們回傳 `Result` 而不是直接回傳值。
-
-和 `From` / `Into` 一樣，實作 `TryFrom` 就自動獲得 `TryInto`。
-
-## 範例程式碼
+`From<T>` 的意思是「可以**從** `T` 做出來」：
 
 ```rust,editable
-use std::fmt::Display;
-use std::fmt::Formatter;
+struct Celsius(f64);
+struct Fahrenheit(f64);
 
-struct Celsius {
-    value: f64,
-}
-
-struct Fahrenheit {
-    value: f64,
-}
-
-impl Display for Celsius {
-    fn fmt(&self, f: &mut Formatter) -> std::fmt::Result {
-        write!(f, "{}°C", self.value)
-    }
-}
-
-impl Display for Fahrenheit {
-    fn fmt(&self, f: &mut Formatter) -> std::fmt::Result {
-        write!(f, "{}°F", self.value)
-    }
-}
-
-// 實作 From：從 Celsius 轉成 Fahrenheit
 impl From<Celsius> for Fahrenheit {
-    fn from(c: Celsius) -> Fahrenheit {
-        Fahrenheit {
-            value: c.value * 1.8 + 32.0,
-        }
+    fn from(c: Celsius) -> Self {
+        Fahrenheit(c.0 * 1.8 + 32.0)
     }
 }
 
 fn main() {
-    // String::from——我們一直在用的
-    let s = String::from("hello");
-    println!("{}", s);
+    let f = Fahrenheit::from(Celsius(100.0));
+    println!("{}", f.0); // 212
 
-    // 自訂的 From
-    let boiling = Celsius { value: 100.0 };
-    println!("攝氏：{}", boiling);
-    let f = Fahrenheit::from(Celsius { value: 100.0 });
-    println!("華氏：{}", f);
-
-    // 自動獲得 Into（不需要另外實作）
-    let body_temp = Celsius { value: 37.0 };
-    let f2: Fahrenheit = body_temp.into();
-    println!("體溫：{}", f2);
-
-    // TryFrom 的例子：i32 轉 u8 可能失敗
-    let big: i32 = 300;
-    let result = u8::try_from(big);
-    match result {
-        Ok(n) => println!("轉換成功：{}", n),
-        Err(e) => println!("轉換失敗：{:?}", e),
-    }
-
-    let small: i32 = 42;
-    let ok = u8::try_from(small);
-    match ok {
-        Ok(n) => println!("轉換成功：{}", n),
-        Err(e) => println!("轉換失敗：{:?}", e),
-    }
+    let f: Fahrenheit = Celsius(37.0).into();
+    println!("{}", f.0);
 }
 ```
 
+看看 `Fahrenheit::from(...)` 的樣子，是不是很眼熟？`String::from("你好")` 就是這個：`String` 實作了 `From<&str>`。
+
+### `Into`：反過來說
+
+`Fahrenheit::from(c)` 和 `c.into()` 做的是同一件事，只是從不同的角度說：
+
+- `from`：「華氏，請**從**這個攝氏做出來。」
+- `into`：「攝氏，請**變成**華氏。」
+
+我們只寫了 `From`，`into` 是自動送的，又是一個 blanket implementation。所以永遠只要實作 `From`。
+
+用 `into()` 時，要讓 Rust 知道目標是什麼，例如標註變數的型別。
+
+### 讓參數更好用
+
+```rust,editable
+struct Robot {
+    name: String,
+}
+
+impl Robot {
+    fn new(name: impl Into<String>) -> Self {
+        Self { name: name.into() }
+    }
+}
+
+fn main() {
+    let a = Robot::new("小鐵");
+    let b = Robot::new(String::from("小銅"));
+    println!("{} {}", a.name, b.name);
+}
+```
+
+`impl Into<String>` 是「任何可以變成 `String` 的東西」，所以 `&str` 和 `String` 都能直接傳。這種寫法在別人的函式庫（寫好給大家使用的程式碼）裡很常見。
+
+### 可能失敗的轉換
+
+`i32` 變 `i64` 一定裝得下，反過來就不一定。可能失敗的轉換用 `TryFrom` 和 `TryInto`，它們會給你 `Result`：
+
+```rust,editable
+fn main() {
+    let small: i64 = i64::from(300);
+    println!("{}", small);
+
+    println!("{:?}", u8::try_from(200)); // Ok(200)
+    println!("{:?}", u8::try_from(300)); // 失敗：u8 最多到 255
+}
+```
+
+和前面一樣，只要實作 `TryFrom`，就會自動得到 `TryInto`，可以寫成 `值.try_into()`。
+
+### `?` 會自動幫你轉換錯誤
+
+第 11 集說過，`?` 的錯誤型別要對得上。更精確地說，遇到 `Err(e)` 時，`?` 會先對 `e` 呼叫 `From`，再 return。所以只要替自己的錯誤型別實作 `From`，就不用手動轉換：
+
+```rust,editable
+#[derive(Debug)]
+enum MyError {
+    NotANumber,
+    Negative,
+}
+
+impl From<std::num::ParseIntError> for MyError {
+    fn from(_: std::num::ParseIntError) -> Self {
+        MyError::NotANumber
+    }
+}
+
+fn parse_age(text: &str) -> Result<i32, MyError> {
+    let age = text.parse::<i32>()?; // 失敗時自動變成 MyError
+    if age < 0 {
+        return Err(MyError::Negative);
+    }
+    Ok(age)
+}
+
+fn main() {
+    println!("{:?}", parse_age("20"));
+    println!("{:?}", parse_age("二十"));
+    println!("{:?}", parse_age("-5"));
+}
+```
+
+`ParseIntError` 是 `parse::<i32>()` 失敗時的錯誤型別。
+
 ## 重點整理
 
-- `From<T>` 定義「從 `T` 轉換而來」：`String::from("hello")` 就是這個。
-- 實作 `From` 就自動獲得 `Into`——不需要另外實作。
-- `.into()` 是 `.from()` 的反方向：`let f: Fahrenheit = celsius.into();`。
-- `TryFrom` / `TryInto` 用於可能失敗的轉換，回傳 `Result`。
-- 實作 `TryFrom` 也會自動獲得 `TryInto`。
+- 實作 `From<A> for B`，就能用 `B::from(a)`，也自動得到 `a.into()`。
+- 永遠實作 `From`，不用自己寫 `Into`。
+- 可能失敗的轉換用 `TryFrom`、`TryInto`，結果是 `Result`。
+- `?` 會用 `From` 自動轉換錯誤的型別。

@@ -2,77 +2,69 @@
 
 ## 本集目標
 
-學會用 `.collect()` 把迭代器收集成各種集合型別。
+把迭代器的結果裝進集合裡。
 
-## 概念說明
+## 正文
 
-平常我們不會花這麼多集數在介紹方法，但迭代器實在太重要了——它是 Rust 日常寫程式碼最常用的工具之一，所以接下來幾集會多花點時間。不過就算介紹了很多方法，一定還是會漏掉不少。有需要的話，請參考[官方文件的 `Iterator` `trait` 頁面](https://doc.rust-lang.org/std/iter/trait.Iterator.html)。
-
-### `.collect()` —— 迭代器的終點站
-
-前幾集我們建立了迭代器，但迭代器本身是**惰性的**（第 15 集會詳細講）——它不會真的執行，直到有人「拉動」它。`.collect()` 就是最常用的拉動方式：把迭代器的所有元素收集成一個集合。
-
-```rust,noplayground
-# fn main() {
-    let v: Vec<i32> = (1..=5).into_iter().collect();
-# }
-```
-
-### 收集成 `String`
-
-`.collect()` 不只能收集成 `Vec`。如果迭代器產出的是 `char` 或 `&str`，可以直接收集成 `String`：
+迭代器一次給一個，但有時候需要全部存起來。`collect` 會把剩下的元素都收進一個集合：
 
 ```rust,editable
 fn main() {
-    let chars = vec!['R', 'u', 's', 't'];
-    let word: String = chars.into_iter().collect();
-    println!("{}", word); // "Rust"
+    let v: Vec<i32> = (1..=5).collect();
+    println!("{:?}", v); // [1, 2, 3, 4, 5]
 }
 ```
 
-### `.last()` —— 取最後一個元素
-
-`.last()` 會消耗整個迭代器，回傳最後一個元素（`Option<T>`）：
+`collect` 可以產生很多種集合，所以**一定要告訴它你要什麼**。有兩種方式：
 
 ```rust,editable
 fn main() {
-    let v = vec![10, 20, 30];
-    let last = v.iter().last();
-    println!("{:?}", last); // Some(&30)
+    let a: Vec<i32> = (1..4).collect();
+    let b = (1..4).collect::<Vec<_>>();
+    println!("{:?} {:?}", a, b);
 }
 ```
 
-視迭代器的實作而定，`.last()` 可能需要走過所有剩餘元素。有些迭代器能覆寫預設行為，提供更有效率的實作。
+`Vec<_>` 是第 5 章第 5 集學過的：我要 `Vec`，裡面是什麼你自己看。這就是它最常出現的地方。
 
-## 範例程式碼
+### 收成文字
 
 ```rust,editable
 fn main() {
-    // 基本 collect —— Range 轉 Vec
-    let numbers: Vec<i32> = (1..=10).into_iter().collect();
-    println!("1 到 10：{:?}", numbers);
+    let word: String = vec!['R', 'u', 's', 't'].into_iter().collect();
+    println!("{}", word);
 
-    // turbofish 語法
-    let numbers2 = (1..=5).into_iter().collect::<Vec<i32>>();
-    println!("turbofish：{:?}", numbers2);
-
-    // 收集成 String
-    let greeting: String = vec!['你', '好', '世', '界'].into_iter().collect();
-    println!("字串：{}", greeting);
-
-    // .last()
-    let last_num = (1..=100).into_iter().last();
-    println!("\n1..=100 的最後一個：{:?}", last_num);
-
-    let empty: Vec<i32> = vec![];
-    let last_empty = empty.iter().last();
-    println!("空 Vec 的 last：{:?}", last_empty);
+    let sentence: String = vec!["今天", "天氣", "很好"].into_iter().collect();
+    println!("{}", sentence);
 }
 ```
+
+元素是 `char` 或 `&str` 時，可以收成 `String`。
+
+### 收成 `Result`
+
+這是很多人不知道、但非常實用的用法。把一串「可能失敗的結果」收成「全部成功，或第一個錯誤」：
+
+```rust,editable
+fn main() {
+    let good: Result<Vec<i32>, _> = ["1", "2", "3"].iter().map(|s| s.parse::<i32>()).collect();
+    println!("{:?}", good); // Ok([1, 2, 3])
+
+    let bad: Result<Vec<i32>, _> = ["1", "二", "3"].iter().map(|s| s.parse::<i32>()).collect();
+    println!("{:?}", bad.is_err()); // true
+}
+```
+
+（`map` 會把每個元素加工成別的東西，第 14 集會仔細介紹。）
+
+原本是一串 `Result`，收完變成一個 `Result`，後面接 `?` 就很方便。
+
+### 只要最後一個
+
+`last()` 會走到底，給你最後一個元素，型別是 `Option`，因為可能一個都沒有。
 
 ## 重點整理
 
-- `.collect()` 把迭代器的元素收集成目標集合型別。
-- 用型別標註 `let v: Vec<i32>` 或 turbofish `.collect::<Vec<i32>>()` 告訴 Rust 目標型別。
-- 可以收集成 `Vec`、`String` 等多種型別。
-- `.last()` 消耗整個迭代器，回傳 `Some` 包裝的最後一個元素。
+- `collect()` 把迭代器收進集合，必須說明目標的型別。
+- 常見寫法是 `collect::<Vec<_>>()`。
+- 可以收成 `Vec`、`String`，也能把一串 `Result` 收成一個 `Result`。

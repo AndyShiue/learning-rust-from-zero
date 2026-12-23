@@ -2,99 +2,64 @@
 
 ## 本集目標
 
-認識 Rust 標準庫最重要的泛型 `enum`——`Option<T>`，理解它如何取代 null 並防止執行時期錯誤。
+用標準庫的 `Option` 表示「可能沒有」。
 
-## 概念說明
+## 正文
 
-### null 的問題
+還記得自己寫的 `Maybe<T>` 嗎？標準庫裡有一個一模一樣的：
 
-在某些程式語言裡，任何變數都可能是 null（空值）。這導致一個經典問題：你以為變數有值，用了它，結果執行時炸掉——「null pointer exception」。null 的發明者 Tony Hoare 甚至稱它為「十億美金的錯誤」。
-
-Rust 的解法很簡單：**沒有 null。**
-
-取而代之的是一個泛型 `enum`：`Option<T>`。
-
-### `Option` 的定義
-
-`Option<T>` 長這樣（標準庫已經幫你定義好了）：
-
-```rust,noplayground
+```rust,ignore
 enum Option<T> {
-    Some(T),
-    None,
+    Some(T), // 有
+    None,    // 沒有
 }
-#
-# fn main() {}
 ```
 
-看起來是不是很像第 3 集我們自己寫的 `Maybe<T>`？沒錯！概念完全一樣：
-
-- `Some(T)` 表示「有一個 `T` 型別的值」。
-- `None` 表示「沒有值」。
-
-### 強制處理 `None`
-
-`Option` 的厲害之處在於：編譯器**強制**你處理「沒有值」的情況。你不能直接把 `Option<i32>` 當成 `i32` 來用，必須先檢查它到底是 `Some` 還是 `None`。
-
-這就是用 `match` 的時候了：
-
-```rust,noplayground
-# fn main() {
-#     let maybe_value = Some("bruh");
-    match maybe_value {
-        Some(v) => println!("有值：{}", v),
-        None => println!("沒有值"),
-    }
-# }
-```
-
-### `Option` 不用寫完整路徑
-
-因為 `Option`、`Some`、`None` 實在太常用了，Rust 預設就把它們引入到每個檔案裡。所以你不需要寫 `Option::Some(42)`，直接寫 `Some(42)` 就好。
-
-### 零成本的秘密：niche optimization
-
-一個有趣的小知識：`Option<&T>` 和普通的參考 `&T` 佔用一樣大的記憶體！
-
-因為參考 `&T` 不可能是 null，所以 Rust 在記憶體中聰明地用 null 來代表 `None`，不需要額外的空間。這叫做 **niche optimization**——利用型別中「不可能出現的值」來塞額外的資訊。
-
-## 範例程式碼
+因為太常用，`Option`、`Some`、`None` 不用寫完整名稱就能使用：
 
 ```rust,editable
-// 在切片中找到第一個偶數，找不到就回傳 None
-fn find_even(numbers: &[i32]) -> Option<i32> {
-    for n in numbers {
-        if n % 2 == 0 {
-            return Some(*n);
-        }
+fn price_of(item: &str) -> Option<i32> {
+    match item {
+        "茶" => Some(30),
+        "咖啡" => Some(60),
+        _ => None,
     }
-    None
 }
 
 fn main() {
-    let nums = vec![1, 3, 5, 8, 11];
-    let result = find_even(&nums);
-
-    // 用 match 取出 Option 的值
-    match result {
-        Some(n) => println!("找到偶數：{}", n),
-        None => println!("沒有偶數"),
-    }
-
-    let odds = vec![1, 3, 5, 7];
-    let result2 = find_even(&odds);
-
-    match result2 {
-        Some(n) => println!("找到偶數：{}", n),
-        None => println!("沒有偶數"),
+    for item in ["茶", "果汁"] {
+        match price_of(item) {
+            Some(price) => println!("{}：{} 元", item, price),
+            None => println!("{}：沒有賣", item),
+        }
     }
 }
 ```
 
+### 它解決了什麼問題？
+
+很多語言用一個叫 **null** 的特殊值表示「沒有東西」，而且**任何變數**都可能是 null。寫程式的人只要有一次忘記檢查，程式就會在執行時期當掉。發明 null 的人後來說，這是他造成的「十億美元的錯誤」。
+
+Rust 沒有 null。一個 `i32` 就**一定**有數字；可能沒有的，型別會寫成 `Option<i32>`。這兩種型別不同，所以不能混用：
+
+```rust,compile_fail
+fn main() {
+    let price: Option<i32> = Some(30);
+    let total = price + 10; // 錯誤：Option<i32> 不是 i32
+    println!("{}", total);
+}
+```
+
+想用裡面的數字，就得先面對「如果沒有呢？」這個問題。忘記處理，不是等到執行時期才當掉，而是根本編譯不過。
+
+讀程式的人也受益：看到 `-> i32` 就知道一定有結果，看到 `-> Option<i32>` 就知道可能沒有。
+
+### 會不會多佔空間？
+
+參考一定指向某個東西，不可能是「位置 0」。Rust 就用這個不可能出現的值來代表 `None`，所以 `Option<&T>` 和 `&T` 一樣大，完全不用付出代價。這種技巧叫做 **niche optimization**，有興趣知道就好。
+
 ## 重點整理
 
-- `Option<T>` 是 Rust 用來表達「可能沒有值」的泛型 `enum`，取代了其他語言的 null。
-- `Some(T)` 表示有值，`None` 表示沒有值。
-- 編譯器強制你處理 `None` 的情況，執行時期不會有 null pointer exception。
-- `Option`、`Some`、`None` 太常用，Rust 預設就引入了，不需要額外路徑。
-- niche optimization：`Option<&T>` 和 `&T` 大小相同，零額外成本。
+- `Option<T>` 是 `Some(T)` 或 `None`，表示可能沒有值。
+- Rust 沒有 null；不是 `Option` 的型別就一定有值。
+- 要使用裡面的值，必須先處理 `None` 的情況。

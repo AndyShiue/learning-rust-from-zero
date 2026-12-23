@@ -2,91 +2,75 @@
 
 ## 本集目標
 
-建立一個關鍵的心智模型：呼叫 `async fn` 並不會執行它，你只是拿到一個還沒開始跑的 `Future`。
+知道呼叫 `async fn` 的時候，裡面其實還沒開始執行。
 
 ## 正文
 
-### 呼叫 `async fn` 不會執行它
+猜猜看會印出什麼：
 
-這是新手最常踩的坑，所以我們用實驗來證明。先看一個普通的 `async fn`：
-
-```rust,no_run
+```rust,editable
 # extern crate tokio;
 #
-async fn say_hello() {
-    println!("hello");
+async fn make_coffee() -> String {
+    println!("開始煮咖啡");
+    String::from("拿鐵")
 }
 
 #[tokio::main]
 async fn main() {
-    say_hello(); // 注意：這行不會印出 hello！
+    println!("準備點餐");
+    let order = make_coffee(); // 沒有 .await
+    println!("已經點餐了");
+    let coffee = order.await;
+    println!("拿到{}", coffee);
 }
 ```
 
-直覺上你會以為呼叫 `say_hello()` 就會印出 `hello`，但實際上**什麼都不會發生**。函數體裡的 `println!` 完全沒有執行。不只如此，編譯器還會給你一個警告：
+「已經點餐了」會出現在「開始煮咖啡」**之前**。`make_coffee()` 這一行，連第一句 `println!` 都沒有執行。
 
-```text
-warning: unused implementer of `Future` that must be used
-note: futures do nothing unless you `.await` or poll them
+### 得到的是一個計畫
+
+呼叫 `async fn` 不會執行內容，而是得到一個 **`Future`**。它描述了「之後要做的事，做完會得到什麼」。
+
+可以把簽名看成這樣：
+
+```rust,ignore
+async fn make_coffee() -> String
+
+// 大約等於
+fn make_coffee() -> impl Future<Output = String>
 ```
 
-這個警告（來自 `#[must_use]`）已經把真相說出來了：呼叫 `say_hello()` 得到的是一個 **`Future`**——一個「還沒跑的工作」。你只是把這個工作描述出來，但沒有人去執行它，所以它就被丟掉了。
+`order` 的型別不是 `String`，而是一個 `Future`，它完成時會給出 `String`。如果直接拿 `order` 當文字用，編譯器會告訴你型別不對。
 
-要真的讓它跑，得加上 `.await`：
+### 懶惰的 `Future`
 
-```rust,no_run
+第 6 章第 15 集的迭代器也是這樣：呼叫 `map` 什麼都不會發生，要有人來拿，才會開始算。`Future` 一樣是**懶惰**的，要有人推動，它才會前進。
+
+最常見的推動方式就是 `.await`。沒有任何人推動，就永遠不會執行：
+
+```rust,editable
 # extern crate tokio;
 #
-async fn say_hello() {
-    println!("hello");
+async fn save() {
+    println!("存檔了");
 }
 
 #[tokio::main]
 async fn main() {
-    say_hello().await; // 這次才會印出 hello
+    save(); // 忘了 .await，編譯器會警告
+    println!("結束");
 }
 ```
 
-### 讓編譯器親口證實它是 `Future`
+「存檔了」永遠不會出現。像這樣直接丟掉，編譯器會提醒你。但如果先存進變數 `let f = save();`，然後就忘了它，警告的內容可能不一樣，結果則是一樣的：沒有執行。
 
-如果你還不信，我們可以用另一招逼編譯器說實話：故意把回傳值的型別標錯，看它怎麼罵人。
+所以，當非同步的程式「好像沒有做事」，先檢查有沒有忘記 `.await`。
 
-```rust,compile_fail
-# extern crate tokio;
-#
-async fn say_hello() {
-    println!("hello");
-}
-
-#[tokio::main]
-async fn main() {
-    let x: () = say_hello(); // 編譯錯誤
-}
-```
-
-`say_hello` 的函數體沒有回傳值，照理說「應該」回傳 `()`，所以我們故意寫 `let x: () = ...`。但編譯器會報錯：
-
-```text
-expected `()`, found future
-```
-
-它清楚地告訴你：`say_hello()` 的型別**不是** `()`，而是一個 future。這就確認了——呼叫一個 `async fn`，拿到的是一個 `Future`，而不是函數體執行後的結果。
-
-### `Future` 是惰性的
-
-前面兩段分別看到兩件事：呼叫 `say_hello()` 不會立刻執行函數體；而且 `say_hello()` 的回傳值型別不是 `()`，是一個 `Future`。這兩件事合起來，就是這一集最重要的一句話：
-
-> 呼叫 `async fn` 只是得到一個 `Future`，這個 `Future` 是**惰性的**。
-
-「惰性」這個詞你應該不陌生。回想第 6 章的**迭代器**：當你寫 `v.iter().map(...).filter(...)`，這幾個方法其實一個元素都還沒處理，它們只是把「之後要做的事」描述出來；真正開始跑，是等到你 `.collect()` 或用 `for` 走訪的那一刻。
-
-`Future` 和 `Iterator` 骨子裡是同一套設計哲學：**先描述，晚執行**。`Iterator` 描述「一連串值要怎麼算出來」，等你索取才動；`Future` 描述「一個非同步工作要做什麼」，等你被 runtime 推進才動。
-
-下一集我們換個角度，把 `.await` 和你早就學過的 `?` 放在一起看，你會發現它們其實是同一類東西。
+有些語言的非同步函數，一呼叫就會自己在背景跑起來，Rust 不會。好處是沒有隱藏的成本，要不要執行、什麼時候執行，全部由你決定。
 
 ## 重點整理
 
-- 呼叫 `async fn` **不會**執行函數體，你只會拿到一個 `Future`。
-- `async fn main` 裡不做像是 `.await` 的動作的話，被呼叫的 `async` 函數一行都不會跑，還會收到 `#[must_use]` 警告。
-- 把回傳值標成 `()` 會讓編譯器報 `expected (), found future`，證明它真的是 `Future`。
-- `Future` 是**惰性的**，和第 6 章的 `Iterator` 一樣，都是「先描述、晚執行」的設計。
+- 呼叫 `async fn` 會得到 `Future`，內容還沒有執行。
+- `Future` 是懶惰的，要被 `.await` 或其他方式推動，才會前進。
+- 程式好像沒做事時，先檢查有沒有忘記 `.await`。

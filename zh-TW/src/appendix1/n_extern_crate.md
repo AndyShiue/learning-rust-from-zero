@@ -2,121 +2,40 @@
 
 ## 本集目標
 
-了解 `extern crate` 和 `use` 的差別，以及為什麼本教學的部分範例仍然會寫 `extern crate`。
-
-> 本集是**第 7 章**的補充。
+看懂舊程式裡的 `extern crate`。
 
 ## 正文
 
-第 7 章介紹過如何用 Cargo 加入外部 `crate`。例如要使用 `rand`，先執行：
+> 補充第 7 章。
 
-```bash
-cargo add rand
-```
-
-Cargo 會把 `rand` 加進 `Cargo.toml`。在新版 Rust 中，這樣就可以直接從程式裡使用它：
-
-```rust,noplayground
-# extern crate rand;
-#
-use rand::RngExt;
-
-fn main() {
-    let mut rng = rand::rng();
-    let n = rng.random_range(1..=100);
-    println!("{}", n);
-}
-```
-
-一般的 Cargo 專案不需要再寫 `extern crate rand;`。
-
-### `extern crate` 做了什麼？
-
-`extern crate` 會明確告訴編譯器要載入某個外部 `crate`：
+讀比較舊的程式時，檔案開頭可能會看到：
 
 ```rust,ignore
 extern crate rand;
 ```
 
-不過，它不會下載或安裝 `rand`，也不能取代 `Cargo.toml` 裡的 dependency。外部 `crate` 還是必須先由 Cargo 或其他建置工具準備好。
+它的意思是「我要使用 `rand` 這個外部的 `crate`」。以前每個外部 `crate` 都要寫一次。現在只要在 `Cargo.toml` 的 `[dependencies]` 裡列出來就可以直接用，所以**平常不必寫**。
 
-### `extern crate` 和 `use` 不一樣
+它不會幫你下載東西，`Cargo.toml` 還是要寫。
 
-下面兩行的工作不同：
+### 和 `use` 不一樣
 
-```rust,ignore
-extern crate rand;
+- `extern crate rand;`：讓程式認識 `rand` 這個 `crate`。
+- `use rand::random_range;`：把裡面的名字帶進來，讓你少打一點字。
 
-use rand::RngExt;
-```
+也可以在認識的時候順便取別名：`extern crate rand as random;`。現在寫成 `use rand as random;` 就好。
 
-- `extern crate rand;` 明確載入 `rand` 這個外部 `crate`。
-- `use rand::RngExt;` 把 `rand` 裡的 `RngExt` `trait` 引入目前的作用域。
+### 現在還會用到的地方
 
-也就是說，`extern crate` 處理的是外部 `crate` 本身，`use` 處理的是程式裡名稱的使用方式。
+有些很少見的情況還需要它，例如在不使用標準庫的程式裡，用 `extern crate alloc;` 取得 `Vec` 和 `String`。
 
-### 用 `as` 替外部 `crate` 取別名
-
-`extern crate` 也可以在載入外部 `crate` 時，替它建立一個在目前作用域中使用的名稱：
-
-```rust,ignore
-extern crate rand as random;
-```
-
-這個語法的一般形式是：
-
-```rust,ignore
-extern crate a as b;
-```
-
-其中：
-
-- `a` 是外部 `crate` 的名稱。
-- `b` 是這項宣告在目前作用域中建立的名稱。
-
-例如，替 `rand` 取名為 `random` 之後，就可以透過 `random` 使用它：
-
-```rust,editable
-extern crate rand as random;
-
-use random::RngExt;
-
-fn main() {
-    let mut rng = random::rng();
-    let n = rng.random_range(1..=100);
-    println!("{}", n);
-}
-```
-
-不過，在新版 Rust 的一般 Cargo 專案中，如果目的只是替名稱取別名，通常直接使用第 7 章介紹過的 `use ... as ...` 即可：
-
-```rust,ignore
-use rand as random;
-```
-
-雖然兩種語法都使用 `as`，用途仍然不同：`extern crate rand as random;` 明確載入外部 `crate`，並建立名稱 `random`；`use rand as random;` 則是替已經可以使用的 `rand` 建立別名。
-
-### 為什麼本教學仍然使用它？
-
-你可能已經在本教學的範例中看過：
-
-```rust,ignore
-extern crate rand;
-```
-
-這不代表新版 Rust 的一般 Cargo 專案仍然需要這樣寫。**本教學加入 `extern crate`，是為了通過內部測試。**
-
-本教學使用 `mdbook test`，自動編譯並測試書中的 Rust 程式碼。測試前會先把範例需要的外部 `crate` 編譯好，再使用 `-L` 告訴測試工具要去哪個資料夾尋找這些編譯結果。
-
-但 `-L` 只提供搜尋路徑，不會像 Cargo 一樣替每個 dependency 傳入完整的資訊。因此，範例需要用 `extern crate rand;` 明確告訴編譯器要載入 `rand`，內部測試才能找到並使用它。
-
-這是本教學測試方式的特殊需求，不是新版 Rust 的一般寫法。如果你把範例複製到自己的 Cargo 專案，而且已經用 `cargo add rand` 加入 dependency，通常可以刪除 `extern crate rand;`。
+另外，這份教學使用外部 `crate` 的範例，開頭也藏了一行 `extern crate`。那是因為我會自動測試每一個範例，而測試工具不是透過 Cargo 執行，需要這一行才找得到。你把範例複製到自己的專案時，可以把它刪掉。
 
 ## 重點整理
 
-- `extern crate name;` 會明確告訴編譯器載入某個外部 `crate`。
-- `extern crate` 不會下載套件，也不能取代 `Cargo.toml` 裡的 dependency。
-- `extern crate` 和 `use` 的用途不同：前者處理外部 `crate`，後者把名稱引入作用域。
-- `extern crate a as b;` 會明確載入外部 `crate` `a`，並在目前作用域中替它建立名稱 `b`；新版 Rust 若只需要別名，通常使用 `use a as b;`。
-- 新版 Rust 的一般 Cargo 專案通常不需要寫 `extern crate`。
-- 本教學加入 `extern crate`，是為了讓使用 `mdbook test -L` 的內部測試能找到外部 `crate`。
+- `extern crate` 是讓程式認識外部 `crate` 的舊寫法，現在只要寫 `Cargo.toml`。
+- `use` 是把名字帶進來，和它不一樣。
+
+恭喜你完成了第一部！🎉 從第一個 `println!` 到這裡，你已經走過 Rust 最核心的部分。接下來你完全可以自己找有興趣的東西來讀或寫。
+
+第二部會介紹比較進階的主題：多執行緒、進階的語言功能，以及非同步。它們沒有比較神祕，只是比較少在日常的程式裡一次全部用到。

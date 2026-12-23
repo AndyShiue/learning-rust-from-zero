@@ -2,128 +2,93 @@
 
 ## 本集目標
 
-學會用 `?` 運算子簡化錯誤傳播，避免一次又一次的 `match`。
+把錯誤往外傳，不用寫一堆 `match`。
 
-## 概念說明
+## 正文
 
-上一集學了 `Result`，我們用 `match` 來處理成功和失敗。但如果一個函數裡有好幾個可能失敗的操作呢？
+一個函數裡有好幾個步驟，每一步都可能失敗，而且一失敗就不用繼續：
 
-```rust,noplayground
-fn do_stuff() -> Result<i32, String> {
-    let a = match "42".parse::<i32>() {
+```rust,editable
+fn parse_number(text: &str) -> Result<i32, String> {
+    match text.parse::<i32>() {
+        Ok(n) => Ok(n),
+        Err(_) => Err(format!("「{}」不是數字", text)),
+    }
+}
+
+fn add(a: &str, b: &str) -> Result<i32, String> {
+    let a = match parse_number(a) {
         Ok(n) => n,
-        Err(e) => return Err(format!("{:?}", e)),
+        Err(e) => return Err(e),
     };
-    let b = match "10".parse::<i32>() {
+    let b = match parse_number(b) {
         Ok(n) => n,
-        Err(e) => return Err(format!("{:?}", e)),
+        Err(e) => return Err(e),
     };
     Ok(a + b)
 }
-#
-# fn main() {}
+
+fn main() {
+    println!("{:?}", add("1", "2"));
+    println!("{:?}", add("1", "二"));
+}
 ```
 
-每個 `parse` 都要 `match` 一次，太囉嗦了。`?` 運算子就是用來解決這個問題的。
+`add` 真正想說的只有最後一行，其他都在重複「成功就拿出來，失敗就交給呼叫我的人」。
 
-### `?` 的本質
-
-`?` 放在 `Result` 後面，做的事情就是：
-
-- 如果是 `Ok(v)`，把 `v` 取出來，繼續往下跑。
-- 如果是 `Err(e)`，回傳 `Err`，提前離開函數。
-
-所以 `?` 就是 `match` + early `return` 的簡寫。
-
-### 注意：錯誤型別要一致
-
-使用 `Result` 的時候，`Err` 裡的型別必須和函數回傳的 `Err` 型別一致或有某種關聯（之後會講具體是哪種關聯）。如果沒有關聯，就不能直接用 `?`——你得先把錯誤轉成對的型別。
-
-比如 `.parse()` 的錯誤型別是 `std::num::ParseIntError`，但你的函數回傳 `Result<_, String>`。這時候你可以用 `match` 自己轉換，然後再手動 `return`：
-
-```rust,noplayground
-# fn stringify_err() -> Result<i32, String> {
-#     let input = "1";
-    let n = match input.parse::<i32>() {
-        Ok(v) => Ok(v),
-        Err(e) => return Err(format!("{:?}", e)),
-    };
-#     n
-# }
-#
-# fn main() {}
-```
-
-或者先包一層把錯誤轉好的輔助函數，在那個函數回傳之後就能直接用 `?`——下面的範例程式碼就是這樣做的。
-
-後面我們會教到更方便處理這種狀況的做法，不用每次都自己手動轉換錯誤型別。
-
-### `?` 也能用在 `Option`
-
-`?` 不只能用在 `Result` 上，也能用在 `Option` 上——如果是 `None`，就直接 `return None`。
-
-### `main` 也能回傳 `Result`
-
-如果 `main` 函數回傳 `Result<(), String>`，你就可以在 `main` 裡使用 `?`。
-
-## 範例程式碼
+`?` 就是這件事的簡寫：
 
 ```rust,editable
-// 手動轉換錯誤型別的輔助函數
-fn parse_i32(input: &str) -> Result<i32, String> {
-    match input.parse::<i32>() {
-        Ok(n) => Ok(n),
-        Err(e) => Err(format!("解析 '{}' 失敗：{:?}", input, e)),
-    }
+# fn parse_number(text: &str) -> Result<i32, String> {
+#     match text.parse::<i32>() {
+#         Ok(n) => Ok(n),
+#         Err(_) => Err(format!("「{}」不是數字", text)),
+#     }
+# }
+#
+fn add(a: &str, b: &str) -> Result<i32, String> {
+    let a = parse_number(a)?;
+    let b = parse_number(b)?;
+    Ok(a + b)
 }
 
-// 使用 ? 簡化錯誤傳播
-fn add_two_strings(a: &str, b: &str) -> Result<i32, String> {
-    let x = parse_i32(a)?; // Ok 就取值，Err 就提前回傳
-    let y = parse_i32(b)?;
-    Ok(x + y)
-}
-
-// ? 用在 Option 上：第一個元素是正數嗎？
-fn first_is_positive(numbers: &[i32]) -> Option<bool> {
-    // 如果切片是空的，.first() 回傳 None，? 直接 return None
-    let first = numbers.first()?;
-    Some(*first > 0)
-}
-
-// main 也能回傳 Result，這樣就能用 ?
-fn main() -> Result<(), String> {
-    let result = add_two_strings("42", "10")?;
-    println!("42 + 10 = {}", result);
-
-    // 錯誤的情況
-    let bad = add_two_strings("42", "abc");
-    match bad {
-        Ok(n) => println!("結果：{}", n),
-        Err(e) => println!("錯誤：{}", e),
-    }
-
-    let nums = [3, 7, 2];
-    match first_is_positive(&nums) {
-        Some(true) => println!("第一個元素是正數"),
-        Some(false) => println!("第一個元素不是正數"),
-        None => println!("空的切片"),
-    }
-
-    let empty: &[i32] = &[];
-    match first_is_positive(empty) {
-        Some(b) => println!("結果：{}", b),
-        None => println!("空的切片，沒有第一個元素"),
-    }
-
-    Ok(())
+fn main() {
+    println!("{:?}", add("1", "2"));
+    println!("{:?}", add("1", "二"));
 }
 ```
+
+`parse_number(a)?` 的意思是：
+
+- 如果是 `Ok(值)`，`?` 之後就是那個值，繼續往下。
+- 如果是 `Err(錯誤)`，**立刻 `return Err(錯誤)`**。
+
+讀程式時，每個 `?` 都是一個「可能從這裡提早離開」的記號。只看沒有失敗的那條路，就能很快看懂主要的流程。
+
+### `Option` 也能用
+
+```rust,editable
+fn first_plus_last(nums: &[i32]) -> Option<i32> {
+    let first = nums.first()?;
+    let last = nums.last()?;
+    Some(first + last)
+}
+
+fn main() {
+    println!("{:?}", first_plus_last(&[1, 2, 3])); // Some(4)
+    println!("{:?}", first_plus_last(&[]));        // None
+}
+```
+
+`first()` 和 `last()` 拿第一個和最後一個元素，切片是空的就得到 `None`。遇到 `None`，`?` 就立刻 `return None`。
+
+### 兩個條件
+
+1. **函數自己也要回傳 `Result` 或 `Option`**，不然沒辦法把錯誤交出去。`main` 也可以寫成 `fn main() -> Result<(), String>`，這樣裡面就能用 `?`，失敗時程式會印出錯誤並結束。
+2. **錯誤的型別要對得上**。上面先用 `parse_number` 把 `parse` 的錯誤換成 `String`，所以 `add` 才能直接用 `?`。第 19 集會教怎麼讓 `?` 自動轉換。
 
 ## 重點整理
 
-- `?` 是 `match` + early `return` 的簡寫。
-- `Result` 上用 `?`：`Ok` 取值，`Err` 提前回傳。
-- `Option` 上用 `?`：`Some` 取值，`None` 提前回傳。
-- 使用 `?` 時，錯誤型別必須和函數回傳型別一致或有關聯，沒有的話得自己先轉換。
-- `fn main() -> Result<(), String>` 讓 `main` 也能使用 `?`。
+- `值?`：成功就取出值，失敗就立刻從函數 return。
+- 可以用在 `Result` 和 `Option`。
+- 函數的回傳型別必須能裝得下那個錯誤。

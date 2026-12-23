@@ -2,68 +2,100 @@
 
 ## 本集目標
 
-認識 `async` 版的 I/O 動作，並第一次接觸 `async` 特有的「取消（cancellation）」概念。
+認識非同步的讀寫，以及「取消」。
 
 ## 正文
 
-### `async` 版的讀寫
+### 非同步的讀寫
 
-我們在進階標準庫一章用過同步的 `Read` / `Write` `trait`。`async` 世界有對應的 `AsyncRead` / `AsyncWrite`，概念一樣，只是讀寫的動作變成可以 `.await`。
+標準庫有 `Read` 和 `Write`，Tokio 對應的是 `AsyncRead` 和 `AsyncWrite`。裡面的核心方法是 `poll_read` 和 `poll_write`，和我們自己寫的 `Read` 很像。
 
-有個重要性質要先講：`AsyncRead` / `AsyncWrite` `trait` 底層真正的核心方法是 `poll_read` / `poll_write`。它們只承諾「**嘗試推進一次**」；`poll_read` 會把讀到的資料填進 buffer，`poll_write` 會回報這次實際寫入了幾個 bytes。兩者都**不保證**一次就讀滿你的 buffer，也不保證一次就把資料全部寫完。比方說你想讀 100 個 bytes，某次 `poll_read` 可能只填進 30 個——剩下的得之後再讀。
+平常不會直接呼叫它們，而是用 `AsyncReadExt` 和 `AsyncWriteExt` 提供的方便方法：
 
-### 用 `AsyncReadExt` / `AsyncWriteExt` 的便利 helper
-
-每次都自己處理「沒讀滿、沒寫完」很煩。所以 Tokio 在 `AsyncReadExt` / `AsyncWriteExt` 這兩個擴充 `trait` 裡，提供了很多幫你包好迴圈的 helper。這些 helper 內部也是反覆推進底層的 `poll_read` / `poll_write`，以下為其中兩個 helper：
-
-- `.read_exact(&mut buf)`：一直讀，直到把 `buf` **填滿**為止。
-- `.write_all(buf)`：一直寫，直到把 `buf` **整個寫完**為止。
-
-```rust,no_run
+```rust,editable
 # extern crate tokio;
 #
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::TcpStream;
 
 #[tokio::main]
-async fn main() {
-    let mut stream = TcpStream::connect("127.0.0.1:8080").await.expect("連線失敗");
+async fn main() -> std::io::Result<()> {
+    // 在記憶體裡做出兩個相連的端點，用起來就像網路連線
+    let (mut a, mut b) = tokio::io::duplex(64);
 
-    // write_all：寫完整個 buffer（可能呼叫 poll_write 不只一次）
-    stream.write_all(b"GET / HTTP/1.0\r\n\r\n").await.expect("寫入失敗");
+    a.write_all(b"hello world").await?; // 前面加 b，表示這是一排 bytes
 
-    // read_exact：讀滿 16 個 bytes（可能呼叫 poll_read 不只一次）
-    let mut buf = [0u8; 16];
-    stream.read_exact(&mut buf).await.expect("讀取失敗");
-    println!("讀到 16 個 byte：{:?}", buf);
+    let mut first = [0; 5];
+    b.read_exact(&mut first).await?; // 一定要剛好讀滿 5 個
+    println!("{}", String::from_utf8_lossy(&first));
+
+    let mut rest = [0; 64];
+    let n = b.read(&mut rest).await?; // 讀到多少算多少
+    println!("{:?}", String::from_utf8_lossy(&rest[..n]));
+    Ok(())
 }
 ```
 
-### 第一次認識「取消」
+- `read`：讀一次，回傳讀到幾個 bytes。**不保證讀滿**，回傳 0 表示結束了。
+- `read_exact`：一直讀，直到讀滿為止。
+- `write_all`：一直寫，直到全部寫完。
 
-`read_exact` 這類 helper，剛好帶我們碰到一個 `async` 非常重要、卻容易忽略的概念：**取消（cancellation）**。
+網路上的資料是一段一段送到的，對方一次送 100 個 bytes，你可能會分成 30 和 70 兩次收到。所以需要固定長度時，要用 `read_exact`。
 
-還記得 `Future` 是惰性的嗎？它只有被 `poll` 才會動。反過來說——如果你**不再 `poll` 它**、直接把它 `drop` 掉，那這個 `async` 工作就等於被**喊停**了，它後面的程式碼再也不會執行。這就是 `async` 的取消：**`drop` 一個 `Future` 就是取消它**。
+### `drop` 就是取消
 
-這是 `async` 特有的能力。普通的 `Thread` 做不到這種乾淨的喊停——你沒辦法從外面安全地把一條正在跑的 `Thread` 中途叫停。但 `async` 工作只是一個還沒跑完的 `Future`，你不理它、把它丟掉，它就停了。
+`Future` 要有人 `poll` 才會前進。如果不再 `poll` 它，直接把它丟掉呢？它就停在那裡，永遠不會繼續，也就是被**取消**了：
 
-### `read_exact` 不是 cancellation safe
+```rust,editable
+# extern crate tokio;
+#
+use std::time::Duration;
+use tokio::time::{sleep, timeout};
 
-取消雖然方便，卻有個陷阱。像 `read_exact` 這種「**跨好幾次推進、中途累積狀態**」的操作要小心。
+struct Desk;
 
-想像你準備了一個 100 bytes 的 buffer，交給 `read_exact(&mut buf)`。它的目標是把整個 `buf` 填滿才回傳。可是底層 `poll_read` 可能第一次只讀到 30 bytes，所以 `read_exact` 會記住「目前已經讀到 30，還差 70」，然後繼續 `.await`。
+impl Drop for Desk {
+    fn drop(&mut self) {
+        println!("把桌子收乾淨");
+    }
+}
 
-問題在這裡：如果這個 `read_exact` 在中途被取消（被 `drop`），它記住的進度也會一起消失。沿用剛才「第一次只讀到 30 bytes」的情境，那 30 bytes 已經從 socket 取出、寫進 `buf` 的前面了；但 `read_exact` 還沒成功回傳，所以它也沒有把「目前已經讀了 30 bytes」這件事交還給你。換句話說，這次「讀滿 100 bytes」的動作停在半路，剩下 70 bytes 不會自動補完。
+async fn work() {
+    let _desk = Desk;
+    println!("開始工作");
+    sleep(Duration::from_secs(10)).await;
+    println!("工作完成"); // 不會執行到這裡
+}
 
-取消也可能發生在別的時間點：如果發生得更早，可能其實 0 bytes 都還沒讀到；如果發生得更晚，可能已經讀到 80 bytes；如果剛好讀滿 100 bytes，`read_exact` 就有可能正常完成。麻煩的是：只要它還沒正常完成就被丟掉，你就失去那個「目前到底讀到哪裡」的進度。對需要照順序解析的 I/O 來說，已經被讀走的 bytes 不能當作沒讀過重來一次；如果你沒有自己另外保存進度，後續就很難安全地接著讀。
+#[tokio::main]
+async fn main() {
+    match timeout(Duration::from_millis(200), work()).await {
+        Ok(()) => println!("準時完成"),
+        Err(_) => println!("等太久了，放棄"),
+    }
+}
+```
 
-我們說 `read_exact` 和 `write_all` **不是 cancellation safe**：它被中途取消會留下爛攤子（可能已經消費了一部分資料，但整個「填滿 buffer」的動作沒有完成）。所以你**不該**把 `read_exact` 或 `write_all` 這類操作，放進「可能會被中途丟掉」的地方。
+`timeout` 會在時間到的時候，把裡面的 `Future` 丟掉。`work` 停在 `sleep` 那一行，後面不會再執行，但區域變數還是會正常 `drop`，該清理的都會清理。
 
-那「可能會被中途丟掉的地方」是哪裡？最典型的就是下一集要講的 `select!`——它天生就會在某個 branch 完成時，把其他還沒完成的 branch `drop` 掉（也就是取消）。所以下一集我們會再回到 cancellation safety 的話題，看看在 `select!` 裡怎麼避免踩到這個坑。
+這是非同步很方便的能力。執行緒做不到，你沒有辦法從外面安全地停止一條正在執行的執行緒。
+
+注意，這裡丟掉的是 `Future`。第 21 集說過，丟掉 `tokio::spawn` 的 `JoinHandle` 不會取消工作。
+
+### 取消在最壞的時機
+
+取消只會發生在 `.await` 的地方，但**任何一個** `.await` 都有可能。想像 `read_exact` 要讀 100 個 bytes，已經讀到 30 個，這時候被取消了：
+
+- 那 30 個 bytes 已經從連線拿出來，放進你的陣列，不會再送來第二次。
+- 「讀到 30 個」這個進度存在 `read_exact` 的 `Future` 裡，也跟著一起消失了，所以你不知道陣列裡有幾個是有效的。
+
+如果重新呼叫一次 `read_exact`，就會從第 31 個開始讀，整個內容都錯位了。
+
+所以我們說 `read_exact` **不是 cancellation safe**（不能安全取消）。`write_all` 也一樣，不知道寫到哪裡了。相對地，`read` 是安全的：它要嘛讀到資料並告訴你，要嘛什麼都沒拿走。`mpsc` 的 `recv` 也是安全的。
+
+不確定的話，Tokio 的文件裡會有一段「Cancel safety」說明。下一集的 `select!` 會經常取消別人，到時候就要特別留意。
 
 ## 重點整理
 
-- `AsyncRead` / `AsyncWrite` 是 `async` 版的 `Read` / `Write`；底層核心是 `poll_read` / `poll_write`，每次只嘗試推進一次：`poll_read` 把資料填進 buffer，`poll_write` 回報本次寫入的 bytes 數，兩者都不保證讀滿或寫完。
-- `AsyncReadExt` / `AsyncWriteExt` 提供 `read_exact`、`write_all` 等 helper，幫你包好「讀滿 / 寫完」的迴圈。
-- **取消**：`Future` 是惰性的，`drop` 掉一個 `Future`（不再 `poll`）就等於取消這個 `async` 工作——這是 `async` 特有、`Thread` 做不到的。
-- `read_exact` 這類「跨多次推進、累積中間狀態」的操作**不是 cancellation safe**：中途被取消時，可能已經消費了一部分資料，但整個「讀滿 buffer」的動作沒有完成，不該放進會被中途 `drop` 的地方。
+- `read` 不保證讀滿，需要固定長度時用 `read_exact`，全部寫完用 `write_all`。
+- 丟掉一個 `Future` 就是取消它，區域變數會正常清理。
+- 取消之後會遺失進度的操作，不是 cancellation safe，例如 `read_exact` 和 `write_all`。

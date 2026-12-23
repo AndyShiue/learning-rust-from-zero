@@ -2,89 +2,32 @@
 
 ## 本集目標
 
-親手寫出第一個會真的回 `Pending` 的 `Future`——一個計時器 `Delay`，並用上一集的 executor 跑它。
+自己實作 `Future`，做一個會等待的計時器。
 
 ## 正文
 
-### 為什麼要做一個 `Delay`
-
-上一集說好了，這集要寫一個「會真的需要等」的 `Future`。但真實世界裡需要等的事件——等網路封包、等硬碟、等資料庫——背後都牽扯到作業系統的一堆概念，第一次認識 `Pending` 就碰這些太複雜了。
-
-所以我們先用最簡單的東西撐著：一個**計時器**。規則很單純：
-
-- 還沒到期 → 回 `Pending`（事情還沒好）。
-- 到期了 → 回 `Ready`（完成）。
-
-這個 `Delay` 就是我們接下來好幾集的主角，每當需要一個「要花時間才會好的事件」，我們就拿它來模擬，用它來研究 `.await`、join、還有 `Waker`。
-
-### 寫出 `Delay`
-
-`Delay` 記住一個「到期時間點」`when`，每次被 `poll` 時就比對現在的時間有沒有超過它：
-
-```rust,noplayground
-use std::future::Future;
-use std::pin::Pin;
-use std::task::{Context, Poll};
-use std::time::{Duration, Instant};
-
-struct Delay {
-    when: Instant, // 預計完成的時間點
-}
-
-impl Delay {
-    fn new(duration: Duration) -> Delay {
-        Delay {
-            when: Instant::now() + duration, // 從現在算起，過 duration 之後到期
-        }
-    }
-}
-
-impl Future for Delay {
-    type Output = ();
-
-    fn poll(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<()> {
-        if Instant::now() >= self.when {
-            println!("Delay 完成了");
-            Poll::Ready(()) // 到期了
-        } else {
-            Poll::Pending // 還沒到期，待會再來問
-        }
-    }
-}
-#
-# fn main() {}
-```
-
-`poll` 的邏輯就是這麼直接：時間到了回 `Ready(())`，沒到回 `Pending`。`Output` 是 `()`，因為這個計時器完成時不需要給出什麼值，純粹是「時間到了」這個事件本身。
-
-### 用我們的 executor 跑跑看
-
-把上一集那個最笨的 `block_on` 搬過來，就能執行自己寫的 `Delay` 了：
+真正的程式等的是網路，但網路比較複雜。先用時間代替：「過了 1 秒才算好」。
 
 ```rust,editable
-use std::future::Future;
 use std::pin::Pin;
 use std::task::{Context, Poll, Waker};
 use std::time::{Duration, Instant};
 
 struct Delay {
-    when: Instant,
+    when: Instant, // 什麼時候算好
 }
 
 impl Delay {
-    fn new(duration: Duration) -> Delay {
-        Delay {
-            when: Instant::now() + duration
-        }
+    fn new(duration: Duration) -> Self {
+        Self { when: Instant::now() + duration }
     }
 }
 
 impl Future for Delay {
     type Output = ();
 
-    fn poll(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<()> {
+    fn poll(self: Pin<&mut Self>, _cx: &mut Context) -> Poll<()> {
         if Instant::now() >= self.when {
-            println!("Delay 完成了");
             Poll::Ready(())
         } else {
             Poll::Pending
@@ -95,38 +38,38 @@ impl Future for Delay {
 fn block_on<F: Future>(future: F) -> F::Output {
     let mut future = Box::pin(future);
     let mut cx = Context::from_waker(Waker::noop());
+    let mut times = 0;
+
     loop {
-        match future.as_mut().poll(&mut cx) {
-            Poll::Ready(value) => return value,
-            Poll::Pending => {}
+        times += 1;
+        if let Poll::Ready(value) = future.as_mut().poll(&mut cx) {
+            println!("總共問了 {} 次", times);
+            return value;
         }
     }
 }
 
 fn main() {
     println!("開始");
-    block_on(Delay::new(Duration::from_secs(1)));
-    println!("一秒過去了");
+    block_on(Delay::new(Duration::from_millis(100)));
+    println!("時間到");
 }
 ```
 
-跑起來，你會看到「開始」之後停頓一秒，才印出「一秒過去了」。我們第一個會真正回傳 `Pending` 的 `Future` 成功了！在這一秒之內，`block_on` 的迴圈瘋狂地一直 `poll` 並一直拿到 `Pending`，直到時間終於到了才拿到 `Ready`。
+`Instant` 是一個時間點，`Instant::now()` 是現在。
 
-> **注意**：網頁版的程式碼沙盒不一定能清楚顯示出時間延遲。這一章後面還有不少類似的計時、等待範例；如果你想實際感受到「停一秒」「同時等不同工作」這類時間變化，建議把程式複製到自己的電腦上執行。
+`poll` 做的事很單純：看看時間到了沒。它**不會停下來等**，只會立刻回答「好了」或「還沒」。這是所有 `Future` 都要遵守的原則：**`poll` 要趕快回來**。如果在裡面 `thread::sleep`，整個 executor 就會被卡住，其他工作都不能前進。
 
-### 老實說：這個 `Delay` 被過度簡化了
+### 兩個問題
 
-這個版本能跑，但它其實**偷懶**了——`poll` 裡的 `cx` 參數被寫成 `_cx`，完全沒用到。
+看看它問了幾次，可能是幾百萬次。就像有個小孩一直問：「到了沒？到了沒？到了沒？」這一條執行緒全速空轉，什麼有用的事都沒做。
 
-`cx` 裡裝著一個叫 `Waker` 的東西，正常的 `Future` 在回 `Pending` 之前，應該用它通知 executor「等我好了再來叫我」。但我們的 `Delay` 完全沒這麼做。那為什麼它還能跑？因為我們搭配的 executor 也一樣笨——它根本不睡覺，回 `Pending` 就馬上再 `poll`，所以就算沒人通知它也無所謂。
+另一個問題是，`Delay` 從來沒有理會 `cx`。它沒有告訴任何人「我好了的時候要通知誰」。現在剛好沒事，因為 executor 會一直問。如果 executor 選擇先去睡覺，它就永遠醒不過來。
 
-換句話說，這個 `Delay` 是**綁定**在這個笨 executor 上才能正常運作的。如果把它丟到一個「會睡覺、要被 `Waker` 叫醒才繼續」的真實 executor 上，它回了 `Pending` 卻從不通知對方，executor 就會一睡不醒——這個 `Delay` 等於永遠不會完成。
-
-之後會修掉這個偷懶的部分。但在那之前，我們會先用這個 `Delay` 把 `.await` 和並行的一些觀念建立起來。下一集就來看在 `async` 裡 `.await` 這個 `Delay` 會發生什麼事。
+這兩個問題要一起解決，再等三集就會處理。在那之前，先看看這個簡單的版本能做到什麼。
 
 ## 重點整理
 
-- 真實 I/O 太複雜，所以先用最簡單的計時器來第一次認識 `Pending`。
-- `Delay` 用一個計時器模擬「要花時間才會好的事件」：沒到期回 `Pending`，到期回 `Ready`，之後幾集都拿它當替代品。
-- 自訂 `Future` 一旦 `impl Future`、實作 `poll`，搭配上一集的 `block_on` 就能跑。
-- 這個 `Delay` 被過度簡化了：`poll` 沒用到 `cx` 裡的 `Waker`，只因為搭配的 executor 也不睡覺才剛好能跑；換到會睡覺的 executor 就會出問題，我們後面會修。
+- 實作 `Future` 就是寫出 `poll`：好了回傳 `Ready`，還沒回傳 `Pending`。
+- `poll` 不能停下來等，要立刻回答。
+- 目前的 executor 一直空轉，很浪費。

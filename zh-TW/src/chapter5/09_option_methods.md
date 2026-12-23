@@ -2,108 +2,82 @@
 
 ## 本集目標
 
-學會 `Option` 的常用方法：`unwrap`、`expect`、`unwrap_or`、`flatten`，以及用 `if let` 取值。
+不用每次都寫 `match`。
 
-## 概念說明
-
-上一集我們用 `match` 來處理 `Option`，這是最安全的方式。但每次都寫 `match` 有時候太囉嗦了。Rust 提供了一些方便的方法。
-
-### `unwrap`：暴力取值
-
-```rust,noplayground
-# fn main() {
-    let x: Option<i32> = Some(42);
-    let value = x.unwrap(); // 42
-# }
-```
-
-如果是 `Some`，直接拿到裡面的值。但如果是 `None`，程式會 panic（崩潰）！所以 `unwrap` 要小心用——通常是在你確定不會是 `None` 的時候使用。
-
-### `expect`：帶訊息的 `unwrap`
-
-```rust,should_panic
-# #![allow(unused_variables)]
-#
-# fn main() {
-    let x: Option<i32> = None;
-    let value = x.expect("不應該是 None"); // panic，印出你的訊息
-# }
-```
-
-和 `unwrap` 一樣，但 panic 時會印出你自訂的訊息，方便除錯。
-
-### `unwrap_or`：提供預設值
-
-```rust,noplayground
-# fn main() {
-    let x: Option<i32> = None;
-    let value = x.unwrap_or(0); // 0
-# }
-```
-
-如果是 `Some` 就取出值，如果是 `None` 就用你給的預設值。不會 panic，很安全。
-
-### `flatten`：把巢狀 `Option` 壓平
-
-有時候你會碰到 `Option<Option<T>>` 這種巢狀結構：
-
-```rust,noplayground
-# fn main() {
-    let nested: Option<Option<i32>> = Some(Some(42));
-    let flat: Option<i32> = nested.flatten(); // Some(42)
-# }
-```
-
-`flatten` 把兩層 `Option` 壓成一層。如果外層或內層是 `None`，結果就是 `None`。
-
-## 範例程式碼
+## 正文
 
 ```rust,editable
-fn find_even(numbers: &[i32]) -> Option<i32> {
-    for n in numbers {
-        if n % 2 == 0 {
-            return Some(*n);
-        }
-    }
-    None
-}
-
 fn main() {
-    let nums = [1, 3, 5, 7];
-    let has_even = [2, 4, 6];
+    let price: Option<i32> = Some(30);
+    let missing: Option<i32> = None;
 
-    // unwrap_or：安全地提供預設值
-    let result = find_even(&nums).unwrap_or(0);
-    println!("偶數（沒找到就給 0）：{}", result);
+    println!("{}", price.unwrap_or(0));   // 30
+    println!("{}", missing.unwrap_or(0)); // 0
 
-    // expect：確定有值時使用
-    let result2 = find_even(&has_even).expect("應該要有偶數");
-    println!("找到偶數：{}", result2);
+    println!("{}", price.is_some());   // true
+    println!("{}", missing.is_none()); // true
 
-    // if let：第 3 章學過的語法
-    if let Some(n) = find_even(&has_even) {
-        println!("用 if let 取出：{}", n);
+    if let Some(p) = price {
+        println!("價格是 {}", p);
     }
-
-    // flatten：壓平巢狀 Option
-    let nested: Option<Option<i32>> = Some(Some(42));
-    let flat = nested.flatten();
-    println!("{:?}", flat);
-
-    let nested_none: Option<Option<i32>> = Some(None);
-    let flat_none = nested_none.flatten();
-    println!("{:?}", flat_none);
-
-    let outer_none: Option<Option<i32>> = None;
-    let flat_outer = outer_none.flatten();
-    println!("{:?}", flat_outer);
 }
 ```
+
+- `unwrap_or(預設值)`：有就取出來，沒有就用預設值。
+- `is_some()`、`is_none()`：只想知道有沒有。
+- `if let Some(x) = ...`：只關心有的情況。
+
+### `unwrap` 和 `expect`：沒有就 panic
+
+```rust,should_panic
+fn main() {
+    let price: Option<i32> = None;
+    let p = price.expect("應該要有價格"); // panic
+    println!("{}", p);
+}
+```
+
+`expect("訊息")` 是「我確定有，直接給我」。猜錯的話，程式會 panic 並顯示那段訊息。`unwrap()` 做一樣的事，只是不能附訊息。
+
+讀程式時看到這兩個方法，就代表作者認為這裡不可能是 `None`。自己寫的時候，除非真的有把握，不然最好處理 `None`。要用的話，`expect` 比 `unwrap` 好，因為出事時看得出原因。
+
+### `Vec` 也會給你 `Option`
+
+用 `nums[10]` 取不存在的元素會 panic。`get` 則是把「可能沒有」交給你決定：
+
+```rust,editable
+fn main() {
+    let mut nums = vec![10, 20, 30];
+
+    println!("{:?}", nums.get(1));  // Some(20)
+    println!("{:?}", nums.get(10)); // None
+
+    // pop 拿走最後一個，空了就給 None
+    while let Some(n) = nums.pop() {
+        println!("拿出 {}", n);
+    }
+    println!("{:?}", nums.pop()); // None
+}
+```
+
+`while let Some(x) = ...` 是非常常見的形狀：一直拿，直到沒有。
+
+### `flatten`：兩層變一層
+
+`Option` 裡面還有 `Option` 的時候，`flatten` 可以把它壓平：
+
+```rust,editable
+fn main() {
+    let nested: Option<Option<i32>> = Some(Some(5));
+    println!("{:?}", nested.flatten()); // Some(5)
+}
+```
+
+任何一層是 `None`，結果就是 `None`。
 
 ## 重點整理
 
-- `unwrap()`：取出 `Some` 的值，`None` 時 panic——小心使用。
-- `expect("訊息")`：和 `unwrap` 一樣，但 panic 時印出自訂訊息。
-- `unwrap_or(預設值)`：`None` 時回傳預設值，不會 panic。
-- `flatten()`：把 `Option<Option<T>>` 壓成 `Option<T>`。
-- 搭配 `if let Some(x) = ...`（第 3 章學的）也很方便。
+- `unwrap_or(預設值)` 提供備案，`is_some()`、`is_none()` 檢查有沒有。
+- `expect("訊息")`、`unwrap()` 遇到 `None` 會 panic。
+- `Vec` 的 `get(i)` 和 `pop()` 都會回傳 `Option`。
+- `flatten()` 把 `Option<Option<T>>` 變成 `Option<T>`。

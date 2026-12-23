@@ -2,70 +2,98 @@
 
 ## 本集目標
 
-學會用 `#[tokio::test]` 寫 `async` 測試，以及用虛擬時間讓牽涉延遲的測試跑得又快又穩。
+替非同步的程式寫測試，而且不用真的等。
 
 ## 正文
 
 ### `#[tokio::test]`
 
-第 7 章學過用 `#[test]` 加 `cargo test` 寫測試。但 `#[test]` 標記的是一個普通函數，沒辦法 `.await`。要測 `async` 程式，Tokio 提供 `#[tokio::test]`——它會自動幫你的測試函數套上一個 runtime，你不用自己 `block_on`：
+普通的 `#[test]` 不能放在 `async fn` 上，因為沒有人執行它。改用 `#[tokio::test]`，它會準備好 runtime：
 
-```rust,noplayground
+```rust
 # extern crate tokio;
 #
-async fn add(a: i32, b: i32) -> i32 {
+async fn add_slowly(a: i32, b: i32) -> i32 {
+    tokio::time::sleep(std::time::Duration::from_millis(10)).await;
     a + b
 }
 
 #[tokio::test]
-async fn test_add() {
-    let result = add(2, 3).await;
-    assert_eq!(result, 5);
+async fn adds_two_numbers() {
+    assert_eq!(add_slowly(1, 2).await, 3);
 }
 #
 # fn main() {}
 ```
 
-就這麼簡單。`#[tokio::test]` 等於「`#[test]` + 自動準備 runtime + 允許 `async`」。其他和第 7 章一樣：放進 `#[cfg(test)] mod tests`、用 `cargo test` 執行、用 `assert_eq!` 之類的巨集檢查結果。
+其他都和第 7 章第 6 集學過的一樣，用 `cargo test` 執行。
 
-### 牽涉時間的測試怎麼辦
+### 不想真的等
 
-`async` 程式常常牽涉時間——timeout、延遲、定時重試。如果照實測，一個「5 秒後逾時」的邏輯，測試就得真的等 5 秒，又慢又煩。
+假設有一個功能「失敗後等 30 秒再試一次」。測試它，難道要等 30 秒嗎？而且真實的時間不太可靠，電腦忙的時候，測試可能會莫名其妙地失敗。
 
-Tokio 的解法是**虛擬時間**：讓測試裡的時間由你**手動推進**，不必真的空等。兩個關鍵函數：
+Tokio 可以讓時間**暫停**，使用假的時鐘。先開啟這個功能：
 
-- `tokio::time::pause()`：把時間「暫停」，從此時間不會自己流動。
-- `tokio::time::advance(duration)`：手動把時間往前快轉一段。
+```bash
+cargo add tokio --dev --features full,test-util
+```
 
-```rust,noplayground
+```rust
 # extern crate tokio;
 #
-use tokio::time::{self, Duration};
+use std::time::Duration;
+use tokio::time::{Instant, sleep, timeout};
 
-#[tokio::test]
-async fn test_with_virtual_time() {
-    time::pause(); // 暫停時間
+async fn retry_later() -> &'static str {
+    sleep(Duration::from_secs(30)).await;
+    "第二次成功了"
+}
 
-    let start = time::Instant::now();
+#[tokio::test(start_paused = true)]
+async fn waits_before_retry() {
+    let start = Instant::now();
+    assert_eq!(retry_later().await, "第二次成功了");
+    assert_eq!(start.elapsed(), Duration::from_secs(30));
+}
 
-    // 把虛擬時間往前推 10 秒——瞬間完成，不必真的等
-    time::advance(Duration::from_secs(10)).await;
-
-    assert_eq!(start.elapsed(), Duration::from_secs(10));
+#[tokio::test(start_paused = true)]
+async fn gives_up_after_ten_seconds() {
+    let result = timeout(Duration::from_secs(10), retry_later()).await;
+    assert!(result.is_err());
 }
 #
 # fn main() {}
 ```
 
-這個測試**瞬間**就跑完了，即使邏輯上「過了 10 秒」。因為時間是虛擬的，`advance` 一下就跳過去了。如果你想讓測試從一開始就暫停時間，也可以直接寫 `#[tokio::test(start_paused = true)]`，省掉手動呼叫 `pause()`。
+兩個測試都瞬間完成。
 
-有了虛擬時間，凡是牽涉 timeout、延遲、重試間隔的測試，都能變得 **deterministic（每次結果一致）** 又快——你完全掌控時間怎麼走，不必看真實時鐘的臉色。
+時間暫停之後，如果所有的 `Task` 都在等計時器，沒有別的事可以做，Tokio 就會**自動把時鐘快轉**到下一個計時器到期的時候。所以程式以為真的過了 30 秒，而且每次的結果都一模一樣。
 
-（小提醒：`pause` / `advance` 這些虛擬時間工具需要開啟 Tokio 的 `test-util` 功能，在 `Cargo.toml` 把 Tokio 的 features 加上 `"test-util"` 即可。）
+要注意使用的是 `tokio::time::Instant`。標準庫的 `Instant` 看的是真正的時間，不會受到影響。
+
+### 自己控制時鐘
+
+也可以手動操作：`tokio::time::pause()` 暫停，`tokio::time::advance(時間).await` 往前快轉一段：
+
+```rust
+# extern crate tokio;
+#
+use std::time::Duration;
+use tokio::time::{self, Instant};
+
+#[tokio::test]
+async fn moves_the_clock() {
+    time::pause();
+    let start = Instant::now();
+    time::advance(Duration::from_secs(3600)).await;
+    assert_eq!(start.elapsed(), Duration::from_secs(3600));
+}
+#
+# fn main() {}
+```
 
 ## 重點整理
 
-- `#[tokio::test]` 自動幫測試函數套上 runtime、允許 `.await`，等於「`#[test]` + runtime + `async`」；其餘用法和第 7 章的 `cargo test` 一樣。
-- 牽涉時間的測試別用真實時間（又慢又不穩），改用 Tokio 的虛擬時間。
-- `tokio::time::pause()` 暫停時間、`tokio::time::advance(duration)` 手動快轉，讓 timeout / 延遲的測試瞬間完成且結果一致。
-- 也可用 `#[tokio::test(start_paused = true)]` 從頭暫停時間；虛擬時間工具需要 Tokio 的 `test-util` 功能。
+- 用 `#[tokio::test]` 測試 `async` 的程式。
+- `start_paused = true` 會使用假的時鐘，等待會自動快轉，不用真的等。
+- 需要 Tokio 的 `test-util` 功能，並使用 `tokio::time::Instant`。

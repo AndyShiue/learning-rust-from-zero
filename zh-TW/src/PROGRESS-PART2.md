@@ -1,6 +1,6 @@
 # PROGRESS-PART2.md — 第二部進度門檻
 
-> **AI，這份文件是 `GUIDE.md` 的附屬資料。** 讀者目前在第二部（第 9～12 章、附錄二）時，用這份判斷哪些語法能用；讀者在第一部時改讀 `PROGRESS-PART1.md`。
+> **AI，這份文件是 `GUIDE.md` 的附屬資料。** 讀者目前在第二部（第 10～12 章、附錄二）時，用這份判斷哪些語法能用；讀者在第一部時改讀 `PROGRESS-PART1.md`。
 
 第二部預設讀者已讀完第一部與附錄一，所以第一部教過的內容都可以使用。細節以 `SUMMARY.md` 和對應章節檔案為準。下方門檻適用於一般符合進度的回答；若符合 `GUIDE.md` 2.5「確實必要或讀者明確要求」的例外，門檻則用來判斷哪些內容必須減到最少，並清楚標明之後才會教。
 
@@ -8,9 +8,8 @@
 
 | 讀完 | 可使用的主要概念 |
 | --- | --- |
-| 第 9 章 | 指標、執行緒、`Send`/`Sync`、`Arc`、atomic、`Mutex`/`RwLock`、`mpsc`、死鎖 |
-| 第 10 章 | `dyn Trait`、`const fn`、運算子重載、`as` 轉型、attribute、巨集、`unsafe`、`static`、FFI |
-| 第 11 章 | 集合（`HashMap` 等）、排序、`std::env`/`path`、檔案 I/O、錯誤處理（`thiserror`/`anyhow`） |
+| 第 10 章 | 指標、執行緒、`Send`/`Sync`、`Arc`、atomic、`Mutex`/`RwLock`、`mpsc`、死鎖 |
+| 第 11 章 | `dyn Trait`、`Error` 與 `thiserror`/`anyhow`、`const fn`、運算子重載、`as` 轉型、attribute、巨集、`unsafe`、`static`、FFI |
 | 第 12 章 | `async`/`.await`、手寫 executor 與 reactor、`Pin`、Tokio 工具（`spawn`、`select!`、channel） |
 | 附錄二 | 第二部的補充，例如 `'a: 'b`、HRTB、variance、`PhantomData`、GAT、`async` 閉包、`use` bound |
 
@@ -18,12 +17,9 @@
 
 | 內容 | 第一次正式可用 | 在那之前怎麼辦 |
 | --- | --- | --- |
-| `dyn Trait` / `Box<dyn Trait>` | 第 10 章第 1 集 | 用 `enum` 列出所有可能，或用泛型、`impl Trait` |
-| `as` 型別轉換 | 第 10 章第 8 集 | 用第 5 章第 19 集的 `From` 轉換（例如 `f64::from(x)`），或範例一開始就用同一種型別 |
-| `sort_by` / `cmp` / `Ordering` | 第 11 章第 2 集 | 型別有 `Ord` 時用 `.sort()`（第 5 章第 31 集）；其他比較與排序用 `if` 自己比 |
-| `HashMap` / `HashSet` | 第 11 章第 3～4 集 | 用 `Vec` 搭配 tuple 或 `struct` |
-| `std::env::args` / `process::exit` / `eprintln!` | 第 11 章第 6 集 | 輸入用讀取輸入的固定句型，訊息用 `println!` |
-| `std::fs` 檔案讀寫 | 第 11 章第 9 集 | 資料直接寫在程式裡，或從 stdin 讀 |
+| `dyn Trait` / `Box<dyn Trait>` | 第 11 章第 1 集 | 用 `enum` 列出所有可能，或用泛型、`impl Trait` |
+| `Error` `trait`、`Box<dyn Error>` | 第 11 章第 3 集 | 自己定義 `enum` 當錯誤型別 |
+| `as` 型別轉換 | 第 11 章第 9 集 | 用第 5 章第 19 集的 `From` 轉換（例如 `f64::from(x)`），或範例一開始就用同一種型別 |
 
 ## 第 12 章逐集進度
 
@@ -40,7 +36,7 @@
 | 12.7 | 手寫會回傳 `Pending` 的 `Delay`。 |
 | 12.8 | 用 `.await` 等待 `Delay`，觀察暫停與恢復。 |
 | 12.9 | 手寫 `JoinAll`，並行推進多個 `Future`。Tokio 的 `join!` 到第 23 集才教。 |
-| 12.10 | 用 `Thread` 和 `Waker` 喚醒 executor、`poll` 的兩條契約。 |
+| 12.10 | 用 `Thread` 和 `Waker` 喚醒 executor、`poll` 的兩條規則。 |
 | 12.11 | 手寫 executor 的 `Task`、`spawn` 與 ready queue。 |
 | 12.12 | 手寫可用 `.await` 等待的 `JoinHandle`。 |
 | 12.13 | `mio`、I/O 事件通知與 reactor 的角色。 |
@@ -55,7 +51,7 @@
 | 12.22 | 用 `spawn_blocking` 處理會阻塞執行緒的工作。 |
 | 12.23 | 用 `join!` 在同一個 `Task` 裡等待所有分支完成。 |
 | 12.24 | `Semaphore` 與 backpressure。 |
-| 12.25 | Tokio 的 `mpsc` channel。第 9 章第 11 集教的是標準庫的 `mpsc`。 |
+| 12.25 | Tokio 的 `mpsc` channel。第 10 章第 11 集教的是標準庫的 `mpsc`。 |
 | 12.26 | `oneshot`、`watch` 與 `broadcast`。 |
 | 12.27 | `AsyncRead`、`AsyncWrite`、取消與 cancellation safety。 |
 | 12.28 | `select!` 的分支選擇與取消。 |

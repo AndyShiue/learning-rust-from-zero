@@ -2,135 +2,85 @@
 
 ## 本集目標
 
-學會使用 `Cow<'a, str>` 實現「能借就借，需要時才 `clone`」的彈性策略。
+需要時才複製，不需要就用借的。
 
-## 概念說明
+## 正文
 
-有些函數有時候可以直接回傳借用的資料，有時候又需要回傳擁有的資料。
+寫一個函數，把文字裡的空格換成底線。如果本來就沒有空格呢？
 
-### 舉個例子
+- 回傳 `String`：沒有空格也要複製一份，白費工夫。
+- 回傳 `&str`：有空格時需要新的文字，沒有東西可以借。
 
-假設你有一個函數，幫字串加上問候語。如果字串已經有「你好」開頭，直接回傳原字串就好（借用）。如果沒有，就要建一個新的字串（擁有）。
-
-回傳型別是 `&str` 還是 `String`？兩個都不完全對。
-
-### `Cow` 來拯救
-
-`Cow` 的全名是 **`Clone` on write**（寫入時才 `clone`）。它定義在 `std::borrow` 模組裡。來看一個教學用的簡化定義，先抓住核心結構；它省略了標準庫完整型別需要的部分，所以這段還不是可以直接拿來完整運作的實作：
-
-```rust,noplayground
-enum Cow<'a, B>
-where
-    B: 'a + ToOwned,
-{
-    Borrowed(&'a B),
-    Owned(B::Owned), // ToOwned 的 associated type
-}
-#
-# fn main() {}
-```
-
-一行一行看：
-
-- **`'a`**：生命週期參數，代表借用資料的壽命。
-- **`B: 'a`**：lifetime bound（前幾集學的），`B` 裡面的參考必須活得過 `'a`。
-- **`B: ToOwned`**：`trait` bound，`B` 必須實作 `ToOwned`。
-- **`Borrowed(&'a B)`**：借用的版本，存一個 `&'a B`。
-- **`Owned(...)`**：擁有所有權的版本，型別由 `ToOwned` 的 associated type `Owned` 決定。
-
-`ToOwned` 是一個 `trait`，它有一個 associated type `Owned`，代表「擁有所有權版本的型別」。
-
-對 `str` 來說：
-- `str` 實作了 `ToOwned`，`type Owned = String`。
-- 所以 `Cow<'a, str>` = `Borrowed(&'a str)` 或 `Owned(String)`。
-
-對 `[T]` 來說：
-- `T` 實作 `Clone` 時，`[T]` 才實作 `ToOwned`，`type Owned = Vec<T>`。
-- 所以 `Cow<'a, [T]>` = `Borrowed(&'a [T])` 或 `Owned(Vec<T>)`。
-
-### `Cow` 實作了 `Deref`
-
-這是使用 `Cow` 時最關鍵的一點：`Cow<'a, B>` 實作了 `Deref<Target = B>`。也就是說，不管裡面是 `Borrowed(&str)` 還是 `Owned(String)`，你都可以直接把 `&Cow<'_, str>` 當成 `&str` 來用——呼叫 `&str` 的方法或傳給接受 `&str` 的函數，完全不用管它實際上是借用還是擁有。
+兩種情況要的型別不同，而 `enum` 正好可以表達「不是這個，就是那個」。標準庫已經準備好了，叫做 `Cow`：
 
 ```rust,editable
 use std::borrow::Cow;
 
-fn main() {
-    let cow: Cow<'_, str> = Cow::Owned(String::from("hello"));
-    // 直接當 &str 用，Deref 自動處理
-    println!("長度：{}", cow.len());
-    println!("大寫：{}", cow.to_uppercase());
-}
-```
-
-因為有 `Deref`，呼叫端通常不需要在意裡面到底是借用還是擁有——直接當 `&str` 用就好。
-
-### 常用方法
-
-- **`.to_mut()`**：如果是 `Borrowed`，先 `clone` 成 `Owned`，然後回傳可變參考。如果已經是 `Owned`，直接回傳它的可變參考。這就是「寫入時才 `clone`」的核心。
-- **`.into_owned()`**：不管是 `Borrowed` 還是 `Owned`，都轉成擁有所有權的值。`Borrowed` 會 `clone` 一份，`Owned` 則直接拿走。
-
-## 範例程式碼
-
-```rust,editable
-use std::borrow::Cow;
-
-// 如果字串已經是「你好」開頭，直接借用回傳
-// 否則建立新的 String
-fn ensure_greeting(s: &str) -> Cow<'_, str> {
-    if s.starts_with("你好") {
-        // 不需要修改，直接借用
-        Cow::Borrowed(s)
+fn no_spaces(text: &str) -> Cow<'_, str> {
+    if text.contains(' ') {
+        Cow::Owned(text.replace(' ', "_"))
     } else {
-        // 需要修改，建立新字串
-        let mut greeting = String::from("你好，");
-        greeting.push_str(s);
-        Cow::Owned(greeting)
+        Cow::Borrowed(text)
     }
 }
 
 fn main() {
-    // 已經有「你好」開頭 → 借用，不花成本
-    let s1 = "你好世界";
-    let result1 = ensure_greeting(s1);
-    println!("{}", result1);
-
-    // 沒有「你好」開頭 → 建立新字串
-    let s2 = "Rust";
-    let result2 = ensure_greeting(s2);
-    println!("{}", result2);
-
-    // 可以判斷是借用還是擁有
-    match ensure_greeting(s1) {
-        Cow::Borrowed(s) => println!("借用的：{}", s),
-        Cow::Owned(s) => println!("擁有的：{}", s),
+    for text in ["hello world", "hello"] {
+        let result = no_spaces(text);
+        match &result {
+            Cow::Owned(_) => print!("新做的："),
+            Cow::Borrowed(_) => print!("借來的："),
+        }
+        println!("{}，長度 {}", result, result.len());
     }
+}
+```
 
-    match ensure_greeting(s2) {
-        Cow::Borrowed(s) => println!("借用的：{}", s),
-        Cow::Owned(s) => println!("擁有的：{}", s),
-    }
+（`contains` 檢查有沒有某個字，`replace` 產生一份替換過的新文字。）
 
-    // to_mut：寫入時才 clone
-    let mut cow: Cow<'_, str> = Cow::Borrowed("hello");
-    // 現在是 Borrowed，呼叫 to_mut 會先 clone 成 Owned
-    cow.to_mut().push_str(" world");
-    println!("{}", cow); // "hello world"
+`Cow` 是 clone on write（要改的時候才複製）的縮寫，定義大致是：
 
-    // into_owned：轉成擁有的 String
-    let cow2: Cow<'_, str> = Cow::Borrowed("bye");
-    let owned: String = cow2.into_owned();
+```rust,ignore
+enum Cow<'a, B> {
+    Borrowed(&'a B),
+    Owned(/* B 的擁有版本 */),
+}
+```
+
+`Cow<'a, str>` 的擁有版本是 `String`，`Cow<'a, [T]>` 的擁有版本是 `Vec<T>`。這個對應是由一個叫 `ToOwned` 的 `trait` 決定的，它用 associated type 記錄「擁有的版本是什麼型別」。
+
+### 用起來就像 `&str`
+
+`Cow` 有 `Deref`，所以不管裡面是哪一種，都能直接呼叫 `&str` 的方法，也能傳給需要 `&str` 的函數。大部分時候不必分辨它是借的還是自己的。
+
+需要的時候，有兩個常用的方法：
+
+```rust,editable
+use std::borrow::Cow;
+
+fn main() {
+    let mut text: Cow<'_, str> = Cow::Borrowed("你好");
+
+    text.to_mut().push('！'); // 要改了，這時候才複製
+    println!("{}", text);
+
+    let owned: String = text.into_owned(); // 我要自己擁有
     println!("{}", owned);
 }
 ```
 
+- `to_mut()`：我要修改。如果是借來的，就先複製一份，變成自己的。
+- `into_owned()`：我要擁有它。已經是自己的就直接交出來。
+
+### 把這一章串起來
+
+`Cow<'a, B>` 可以當作這一章的總複習：它是泛型 `enum`，有生命週期參數，用 `trait` 和 associated type 決定擁有的型別，再用 `Deref` 讓使用起來很自然。如果你看得懂它的定義，標準庫的大部分型別，你都有辦法讀了。
+
 ## 重點整理
 
-- `Cow<'a, str>` 可以是借用（`&str`）或擁有（`String`），視情況而定。
-- `Cow` 利用 `ToOwned` `trait` 的 associated type 來決定擁有版本的型別（`str` → `String`、`[T]` → `Vec<T>`）。
-- `Cow` 實作了 `Deref`，不管是 `Borrowed` 還是 `Owned`，`&Cow<'_, str>` 都能直接當 `&str` 用——這是它最大的優點。
-- `.to_mut()`：寫入時才 `clone`（`Borrowed` → `clone` 成 `Owned` → 回傳可變參考）。
-- `.into_owned()`：不管哪種都轉成擁有所有權的值。
-- 適合用在「大部分時候不修改，偶爾需要修改」的場景。
+- `Cow` 是「借來的」或「擁有的」其中一種。
+- 適合「大部分時候不用改，偶爾要產生新資料」的函數。
+- 它有 `Deref`，可以直接當成借來的資料使用。
+- `to_mut()` 在需要修改時才複製，`into_owned()` 取得擁有的版本。
 
-恭喜你完成了第 5 章！🎉 這一章的內容非常紮實——從泛型、`trait` bound、生命週期，到 `Box`、`Rc` 等智慧指標與 `Deref` 機制，再到 `Cell`、`RefCell` 的 interior mutability，以及 `Display`、associated type、`Cow`。這些是 Rust 型別系統最強大的武器，也是讀懂標準庫原始碼的基礎。下一章我們將進入閉包與迭代器——Rust 最優雅的函數式程式設計風格！
+恭喜你完成了第 5 章！🎉 這一章的內容非常多，如果覺得頭昏腦脹，完全正常。最重要的收穫是一種能力：看到 `fn f<'a, T: Display>(x: &'a T) -> Cow<'a, str>` 這樣的簽名時，不再覺得是亂碼，而是能一塊一塊拆開來讀。下一章會輕鬆一點，要學的是如何把「一段程式」當成值來傳遞。

@@ -2,124 +2,61 @@
 
 ## 本集目標
 
-學會用 `impl Trait` 作為 `trait` bound 的簡寫，理解它在參數和回傳值中的不同含義。
+用更短的方式寫「某個有這種能力的型別」。
 
-## 概念說明
+## 正文
 
-我們前面學了 `trait` bound：`fn foo<T: Display>(x: &T)`。Rust 還提供了一種更簡潔的寫法：`impl Trait`。
-
-### 參數位置的 `impl Trait`
-
-```rust,noplayground
-# use std::fmt::Display;
-#
-fn show(x: &impl Display) {
-    println!("{}", x);
-}
-#
-# fn main() {}
-```
-
-這和 `fn show<T: Display>(x: &T)` 幾乎完全等價——都是說「`x` 的型別必須實作 `Display`」，寫法也更簡潔。
-
-### 每個 `impl Trait` 是獨立的型別
-
-重要觀念：參數中的每個 `impl Trait` 代表一個**獨立的**型別。
-
-```rust,noplayground
-# use std::fmt::Display;
-#
-fn show_two(a: &impl Display, b: &impl Display) {
-    println!("{} {}", a, b);
-}
-#
-# fn main() {}
-```
-
-`a` 和 `b` 可以是**不同的型別**——只要它們都實作了 `Display`。比如 `a` 可以是 `i32`，`b` 可以是 `String`。
-
-如果你要求 `a` 和 `b` **必須是同一個型別**，就要用具名的型別參數：
-
-```rust,noplayground
-# use std::fmt::Display;
-#
-fn show_same<T: Display>(a: &T, b: &T) {
-    println!("{} {}", a, b);
-}
-#
-# fn main() {}
-```
-
-### 回傳位置的 `impl Trait`
-
-`impl Trait` 也可以用在回傳值：
-
-```rust,noplayground
-# use std::fmt::Display;
-#
-fn greeting() -> impl Display {
-    String::from("你好")
-}
-#
-# fn main() {}
-```
-
-這表示「我會回傳一個實作了 `Display` 的型別，但不告訴你具體是什麼型別」。呼叫者只知道回傳值可以用 `Display` 的方法（像 `println!("{}", greeting())`），不知道具體是 `String` 還是其他什麼。
-
-## 範例程式碼
+### 放在參數
 
 ```rust,editable
 use std::fmt::Display;
 
-// 參數位置的 impl Trait
-fn show(x: &impl Display) {
-    println!("顯示：{}", x);
-}
-
-// 每個 impl Trait 是獨立型別，a 和 b 可以不同型別
-fn show_pair(a: &impl Display, b: &impl Display) {
-    println!("{} 和 {}", a, b);
-}
-
-// 要求同一型別，用泛型
-fn show_same<T: Display>(a: &T, b: &T) {
-    println!("{} 和 {}", a, b);
-}
-
-// 回傳位置的 impl Trait
-fn make_greeting(name: &str) -> impl Display {
-    let mut s = String::from("你好，");
-    s.push_str(name);
-    s.push_str("！");
-    s
+fn show(x: impl Display) {
+    println!("【{}】", x);
 }
 
 fn main() {
-    // 參數位置
-    show(&42);
-    show(&String::from("hello"));
-
-    // 兩個參數可以不同型別
-    show_pair(&42, &"hello");
-
-    // 要求同型別
-    show_same(&10, &20);
-    // show_same(&10, &"hello"); // 編譯錯誤！i32 和 &str 不同型別
-
-    // 回傳 impl Trait
-    let greeting = make_greeting("世界");
-    println!("{}", greeting);
-
-    // greeting 的型別是 `impl Display`，不是 `String`
-    // 所以你不能把它當 String 用：
-    // greeting.push_str("!!!"); // 編譯錯誤！impl Display 沒有 push_str 方法
-    // 我們知道裡面其實是 String，但編譯器只看到 Display
+    show(42);
+    show("你好");
 }
 ```
 
+`x: impl Display` 就是「某個有 `Display` 的型別」。它幾乎等於 `fn show<T: Display>(x: T)`，只是不替型別取名字。
+
+因為沒有名字，兩個 `impl Display` 之間就沒有關係：
+
+- `fn f(a: impl Display, b: impl Display)`：兩個可以是**不同**的型別。
+- `fn f<T: Display>(a: T, b: T)`：兩個必須是**相同**的型別。
+
+需要說「這兩個一樣」時，還是得取名字。
+
+### 放在回傳值
+
+意思就不太一樣了：
+
+```rust,editable
+use std::fmt::Display;
+
+fn today() -> impl Display {
+    format!("{} 月 {} 日", 12, 25)
+}
+
+fn main() {
+    println!("今天是{}", today());
+}
+```
+
+「我會給你一個可以印出來的東西，但不告訴你實際上是什麼。」呼叫的人只能使用 `Display` 的能力，不能把它當成 `String`。
+
+這有兩個用途：
+
+- **保留修改的空間**：以後改成回傳別的型別，呼叫的人不受影響。
+- **名字太長或寫不出來**：第 6 章的閉包和迭代器會遇到。
+
+誰決定型別也不同。放在參數時，由**呼叫的人**決定；放在回傳值時，由**函數**決定，而且只能是同一種型別，不能有時候回傳 `i32`，有時候回傳 `String`。
+
 ## 重點整理
 
-- `fn foo(x: &impl Display)` 是 `fn foo<T: Display>(x: &T)` 的簡寫。
-- 每個 `impl Trait` 參數代表獨立的型別——兩個 `impl Display` 可以是不同型別。
-- 要求同型別，用具名的型別參數 `<T: Display>`。
-- 回傳位置的 `-> impl Trait` 隱藏具體型別，呼叫者只知道它實作了什麼 `trait`。
+- 參數寫 `impl 某trait`，是泛型的簡寫，每一個都是獨立的型別。
+- 回傳值寫 `impl 某trait`，會隱藏實際的型別，只承諾能力。
+- 回傳的實際型別只能有一種。

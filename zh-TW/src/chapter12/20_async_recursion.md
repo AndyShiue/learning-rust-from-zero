@@ -2,98 +2,78 @@
 
 ## 本集目標
 
-理解為什麼 `async fn` 不能直接呼叫自己，以及怎麼用 `Box::pin` 解決。
+讓 `async fn` 可以呼叫自己。
 
 ## 正文
 
-### 直接遞迴會編譯失敗
-
-來試著寫一個 `async` 版的階乘——一個 `async fn` 在裡面 `.await` 自己：
+普通的函數可以遞迴，`async fn` 直接寫卻會失敗：
 
 ```rust,compile_fail
-async fn factorial(n: u64) -> u64 {
-    if n == 0 {
-        1
-    } else {
-        n * factorial(n - 1).await // 編譯錯誤
+async fn countdown(n: u32) {
+    if n > 0 {
+        println!("{}", n);
+        countdown(n - 1).await; // 錯誤
     }
 }
 
 fn main() {}
 ```
 
-編譯器會直接拒絕：
+### 大小算不出來
 
-```text
-error[E0733]: recursion in an async fn requires boxing
-```
+學過狀態機，就能看出原因。`countdown` 停在 `.await` 的時候，要把裡面的 `Future` 存起來：
 
-### 為什麼？因為 `Future` 型別的大小無法決定
-
-回想第 15 集：`async fn` 會被改寫成一個狀態機，而跨 `.await` 用到的東西都要存進這個狀態機。
-
-這裡的關鍵不是遞迴執行時會不會停。`n == 0` 當然是 base case，真的跑起來時會停；但在程式開始跑之前，編譯器就要先決定 `factorial` 回傳的 `Future` 型別有多大。
-
-粗略想像一下，它可能需要長得像這樣：
-
-```rust,compile_fail
-enum FactorialFuture {
-    Start { n: u64 },
-    Waiting {
-        n: u64,
-        child: FactorialFuture,
-    },
+```rust,ignore
+enum Countdown {
+    Start { n: u32 },
+    Waiting { inner: Countdown }, // 自己裡面有一個自己
     Done,
 }
-#
-# fn main() {}
 ```
 
-`Waiting` 狀態要保存正在 `.await` 的 `factorial(n - 1)`；而 `factorial(n - 1)` 回傳的又是同一種 `FactorialFuture`。於是這個型別直接包含自己，編譯器在算 `child` 欄位要占多少空間時，永遠算不出固定答案。
+自己裡面有自己，裡面又有自己……編譯器算不出它有多大。
 
-這個情境你其實見過。第 5 章講遞迴型別時就碰過一模一樣的問題：一個 `struct` 直接包含自己，大小會無限大。當時的解法是用 `Box` 把遞迴的部分放到 heap 上——`Box<T>` 不管 `T` 多大，它本身永遠只是一個指標大小。
+就算程式執行時一定會停下來，也沒有用。型別的大小在編譯時期就要決定，那時候還不知道會遞迴幾層。
 
-### 解法：用 `Box::pin` 包住遞迴呼叫
+這個問題，我們在第 5 章第 28 集就見過了，解法也一樣：放一個 `Box`，讓裡面只存指標。
 
-`async` 遞迴的解法一樣：把遞迴呼叫產生的 `Future` 用 `Box::pin` 包起來。這樣狀態機裡存的就只是一個固定大小的指標，而不是直接存另一個同型別的狀態機：
-
-```rust,editable
-use std::future::Future;
-use std::task::{Context, Poll, Waker};
-
-async fn factorial(n: u64) -> u64 {
-    if n == 0 {
-        1
-    } else {
-        n * Box::pin(factorial(n - 1)).await
-    }
-}
-
-fn block_on<F: Future>(future: F) -> F::Output {
-    let mut future = Box::pin(future);
-    let mut cx = Context::from_waker(Waker::noop());
-    loop {
-        match future.as_mut().poll(&mut cx) {
-            Poll::Ready(v) => return v,
-            Poll::Pending => {}
-        }
+```rust
+# use std::task::{Context, Poll, Waker};
+#
+# fn block_on<F: Future>(future: F) -> F::Output {
+#     let mut future = Box::pin(future);
+#     let mut cx = Context::from_waker(Waker::noop());
+#
+#     loop {
+#         if let Poll::Ready(value) = future.as_mut().poll(&mut cx) {
+#             return value;
+#         }
+#     }
+# }
+#
+async fn countdown(n: u32) {
+    if n > 0 {
+        println!("{}", n);
+        Box::pin(countdown(n - 1)).await;
     }
 }
 
 fn main() {
-    let result = block_on(factorial(5));
-    println!("5! = {}", result);
+    block_on(countdown(3));
 }
 ```
 
-> 上面一併附上前面寫的最陽春的 `block_on`（這個 `factorial` 其實沒有真的需要等的 `.await`，所以用這種版本就夠了）。
+### 為什麼是 `Box::pin`，不是 `Box::new`？
 
-這裡的 `Box` 和 `Pin` 各自負責不同的事：`Box` 讓狀態機只需要保存固定大小的指標，`Pin` 則讓裡面的 `Future` 可以被安全地 `poll`。只寫 `Box::new(factorial(n - 1)).await` 不夠，因為 `async fn` 回傳的 `Future` 不保證實作 `Unpin`，而 `Box<F>` 只有在 `F: Unpin` 時才實作 `Future`。所以我們用 `Box::pin` 得到 `Pin<Box<F>>`；只要 `F: Future`，`Pin<Box<F>>` 本身也實作 `Future`，可以直接被 `.await`。
+`.await` 需要一個固定好的 `Future`。`Box::new` 得到的 `Box<F>`，只有在 `F` 是 `Unpin` 時才能 `.await`，而 `async fn` 的 `Future` 不是。`Pin<Box<F>>` 就沒有這個問題。
 
-到這裡，我們把 `async` 底層的機制——`Future`、executor、reactor、狀態機、`Pin`——從頭到尾走過一遍了。下一集起，我們要回到 Tokio，看看一個真正成熟的 runtime 提供了哪些好用的工具方便使用者撰寫 `async` 程式碼。
+每一層遞迴都會申請一塊記憶體。如果能改成迴圈，通常會更好。
+
+---
+
+底層的部分到這裡結束了。你已經看過 `Future`、executor、`Waker`、`Task`、reactor、狀態機和 `Pin`。接下來回到 Tokio，學習真正會每天使用的工具，會輕鬆很多。
 
 ## 重點整理
 
-- `async fn` 直接呼叫自己會編譯失敗，因為編譯器無法決定狀態機型別的大小。
-- base case 只能決定執行時期會不會停，不能決定編譯時期的型別大小；問題和第 5 章的遞迴型別一樣：自己包含自己，大小無限。
-- 解法是把遞迴呼叫用 `Box::pin` 包起來，讓狀態機裡只存一個固定大小的指標。
+- `async fn` 直接遞迴會編譯失敗，因為狀態機的大小算不出來。
+- 用 `Box::pin(自己(...)).await` 解決。

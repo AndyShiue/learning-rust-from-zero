@@ -2,194 +2,89 @@
 
 ## 本集目標
 
-理解 Rust 的 orphan rule（孤兒規則），以及當你想為外部型別實作外部 `trait` 時該怎麼辦。
+了解什麼時候可以替型別實作 `trait`。
 
-## 概念說明
+## 正文
 
-在第 5 章我們學過 `trait`——你可以為自己的型別實作任何 `trait`。但你有沒有試過這樣：
+想讓 `Vec<i32>` 可以用 `{}` 印出來：
 
 ```rust,compile_fail
 use std::fmt;
 
-impl fmt::Display for Vec<i32> {
+impl fmt::Display for Vec<i32> { // 錯誤：兩個都不是你的
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "my vec")
+        write!(f, "{} 個數字", self.len())
     }
 }
 #
 # fn main() {}
 ```
 
-編譯器會直接拒絕你。為什麼？
+規則是：`impl 某trait for 某型別` 的時候，**`trait` 和型別至少要有一個是自己的 `crate` 定義的**。這叫做 **orphan rule**（孤兒規則）。`Display` 和 `Vec` 都是標準庫的，所以不行。
 
-### orphan rule（孤兒規則）
+### 為什麼要有這條規則？
 
-Rust 有一條規則：
+假設沒有這個限制，而你用了兩個別人的 `crate`，一個讓 `Vec<i32>` 印成「3 個數字」，另一個印成「1, 2, 3」。你寫 `println!("{}", v)`，該用哪一個？兩個 `crate` 各自都沒錯，放在一起卻不能用了。
 
-> **要 `impl` 一個 `trait`，`trait` 或型別至少有一個必須是你這個 `crate` 定義的。**
+規定「至少一個是自己的」，就不會有兩個互不相識的人，替同一組 `trait` 和型別寫出不同的版本。
 
-換句話說：**`trait` 是你的，或型別是你的**，至少要符合一個。
+### 可以做的事
 
-上面的例子裡，`Display` 是標準庫定義的，`Vec<i32>` 也是——兩個都不是你的，所以不行。
+**自己的型別 + 別人的 `trait`**，一直都在做：`impl Display for Point`。
 
-### 為什麼要有這個限制
-
-想像一下如果沒有 orphan rule：
-
-- `crate` `A` 為 `Vec<i32>` 實作了 `Display`，印出 `[1, 2, 3]`。
-- `crate` `B` 也為 `Vec<i32>` 實作了 `Display`，印出 `1 | 2 | 3`。
-- 你的程式同時用了 `A` 和 `B`……編譯器要用哪一個？
-
-這就是衝突。orphan rule 從根本上避免了這個問題。
-
-### 合法的情況
-
-以下這些都是合法的：
-
-```rust,noplayground
-// 情況 1：你的型別 + 外部 trait
-struct MyPoint {
-    x: f64,
-    y: f64,
-}
-
-impl std::fmt::Display for MyPoint {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "({}, {})", self.x, self.y)
-    }
-}
-
-// 情況 2：外部型別 + 你的 trait
-trait Describable {
-    fn describe(&self) -> String;
-}
-
-impl Describable for Vec<i32> {
-    fn describe(&self) -> String {
-        format!("一個有 {} 個元素的 Vec", self.len())
-    }
-}
-#
-# fn main() {}
-```
-
-### 用自己的 `trait` 為外部型別增加 method
-
-上面的情況 2 很實用。雖然 `Vec<i32>` 是標準庫的型別，但 `Describable` 是我們在目前 `crate` 定義的 `trait`，所以 orphan rule 允許我們寫 `impl Describable for Vec<i32>`。實作之後，`Vec<i32>` 的值就能用 method 語法呼叫 `.describe()`。
-
-### 為什麼不能直接寫 `impl Vec<i32>`？
-
-既然目標只是增加 method，你可能會想跳過 `trait`，直接這樣寫：
-
-```rust,compile_fail
-impl Vec<i32> {
-    fn describe(&self) -> String {
-        format!("一個有 {} 個元素的 Vec", self.len())
-    }
-}
-#
-# fn main() {}
-```
-
-Rust 也不允許這樣做。**`impl Type { ... }` 裡的 `Type` 必須是在目前 `crate` 定義的型別。** `Vec` 是標準庫定義的，就算用 `use` 把它帶入作用域，也不會變成你的型別。
-
-理由和 orphan rule 一樣是怕兩個 `crate` 撞在一起，差別在於 `trait` 的版本撞了還分得出來。`trait` method 要能呼叫，那個 `trait` 得先在作用域裡；所以 `crate` `A` 和 `crate` `B` 就算各自定義 `trait`、都替 `Vec<i32>` 實作 `describe`，決定權還在你手上——你 `use` 進哪一個 `trait`，`.describe()` 就是哪一個。
-
-`impl Vec<i32> { ... }` 裡的 method 沒有這一層。它不屬於任何 `trait`，呼叫前也不必 `use` 任何東西：只要你依賴那個 `crate`，`v.describe()` 就存在了。兩個 `crate` 各加一個，你連「我要哪一個」都說不出口。所以這種直接掛在型別上的 method，只有定義那個型別的 `crate` 能加。
-
-這裡限制的是同一個 `crate`，不是同一個檔案或 `mod`。只要型別是在目前 `crate` 定義的，`impl Type { ... }` 可以放在同一個 `crate` 的其他 `mod` 裡。
-
-因此，當你不想包裝外部型別、又想替它增加 method 時，可以像上面一樣先定義自己的 `trait`，再為外部型別實作它。
-
-### newtype pattern（繞過限制的方法）
-
-如果你真的需要為外部型別實作外部 `trait`，可以用 **newtype pattern**——建立一個 tuple `struct` 把外部型別包起來：
-
-```rust,noplayground
-use std::fmt;
-
-struct MyVec(Vec<i32>);
-
-impl fmt::Display for MyVec {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let items: Vec<String> = self.0.iter()
-            .map(|x| x.to_string())
-            .collect();
-        write!(f, "[{}]", items.join(", "))
-    }
-}
-#
-# fn main() {}
-```
-
-`MyVec` 是你定義的型別，所以可以為它實作 `Display`。`self.0` 存取內部的 `Vec<i32>`。
-
-## 範例程式碼
+**別人的型別 + 自己的 `trait`**，也可以。這能替別人的型別加上新方法：
 
 ```rust,editable
-use std::fmt;
-
-// newtype pattern：用自己的 struct 包住外部型別
-struct Scores(Vec<i32>);
-
-impl Scores {
-    fn new() -> Scores {
-        Scores(Vec::new())
-    }
-
-    fn add(&mut self, score: i32) {
-        self.0.push(score);
-    }
-
-    fn total(&self) -> i32 {
-        self.0.iter().sum()
-    }
+// 最大的和最小的差多少
+trait Spread {
+    fn spread(&self) -> Option<i32>;
 }
 
-// 現在可以為「你的型別」實作 Display
-impl fmt::Display for Scores {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let items: Vec<String> = self.0.iter()
-            .map(|x| x.to_string())
-            .collect();
-        write!(f, "成績：[{}]，總分：{}", items.join(", "), self.total())
+impl Spread for Vec<i32> {
+    fn spread(&self) -> Option<i32> {
+        let max = self.iter().max()?;
+        let min = self.iter().min()?;
+        Some(*max - *min)
     }
 }
 
 fn main() {
-    let mut scores = Scores::new();
-    scores.add(85);
-    scores.add(92);
-    scores.add(78);
-    scores.add(95);
-
-    // 因為實作了 Display，可以直接 println
-    println!("{}", scores);
+    println!("{:?}", vec![1, 2, 4].spread());
 }
 ```
 
-## 多參數 `trait` 的情況
+直接寫 `impl Vec<i32> { fn spread... }` 則不行，沒有透過 `trait` 的方法，只能加在自己的型別上。因為透過 `trait` 加的方法，要 `use` 那個 `trait` 才會出現，就算撞名也分得開。
 
-上面講的規則是最簡單的版本。對於多參數 `trait`（像第 5 章學的 `From<T>`），規則其實更複雜。簡單來說：
+這個技巧很常見，`crate` 叫你 `use 某某Ext;` 的時候，就是這麼一回事。
 
-```rust,ignore
-// OK：你的型別出現在參數裡
-impl From<MyType> for String { ... }
+### 兩個都是別人的，怎麼辦？
 
-// 不行：兩邊都是外部的
-impl From<String> for Vec<i32> { ... }
+用 newtype 包一層，它就是你的型別了：
+
+```rust,editable
+use std::fmt;
+
+struct Scores(Vec<i32>);
+
+impl fmt::Display for Scores {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let texts: Vec<String> = self.0.iter().map(|n| n.to_string()).collect();
+        write!(f, "{}", texts.join("、"))
+    }
+}
+
+fn main() {
+    println!("{}", Scores(vec![85, 92, 78])); // 85、92、78
+}
 ```
 
-完整的規則涉及「covered type parameter」等概念，超出本教學的範圍。有興趣可以參考[官方文件](https://doc.rust-lang.org/reference/items/implementations.html#orphan-rules)。
+（`join` 把很多段文字用指定的符號接起來。）
+
+帶有型別參數的 `trait` 規則更細一點，例如 `impl From<自己的型別> for String` 是可以的。不用背，不行的話編譯器會說。
 
 ## 重點整理
 
-- **orphan rule**：寫 `impl Trait for Type` 時，`trait` 或型別至少有一個必須是你的 `crate` 定義的。
-- 「你的型別 + 外部 `trait`」✅ 合法。
-- 「外部型別 + 你的 `trait`」✅ 合法。
-- 「外部型別 + 外部 `trait`」❌ 不合法。
-- 自己定義 `trait` 並為外部型別實作，可以替外部型別增加 method。
-- `impl Type { ... }` 裡的 `Type` 必須由目前 `crate` 定義，但 `impl` 和型別不必位於同一個檔案或 `mod`。
-- orphan rule 是為了防止不同 `crate` 之間的 `impl` 衝突。
-- **newtype pattern**：用 `struct MyWrapper(OriginalType)` 把外部型別包起來，就變成你的型別了。
-- 多參數 `trait` 的 orphan rule 遠比上面講的更複雜，詳見官方文件。
+- 實作 `trait` 時，`trait` 或型別至少一個要是自己定義的。
+- 這是為了避免不同的 `crate` 互相衝突。
+- 可以用自己的 `trait`，替別人的型別加上方法。
+- 兩個都不是自己的時候，用 newtype 包起來。

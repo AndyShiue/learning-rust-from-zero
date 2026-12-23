@@ -2,167 +2,118 @@
 
 ## 本集目標
 
-自己寫一個 `Future`，把好幾個 `Future` 包成一個，讓它們**並行**推進。
+讓很多個 `Future` 一起前進。
 
 ## 正文
 
-### 目標：一起等好幾個 `Future`
+既然每個 `Future` 被 `poll` 時都會立刻回來，那就可以輪流 `poll` 每一個。我們寫一個 `JoinAll`，它自己也是 `Future`，裡面裝著很多個 `Future`：
 
-上一集結尾留下一個問題：連續兩個 `.await` 會依序等待。如果我想讓好幾個工作**同時**進行、一起等它們全部完成，該怎麼辦？
-
-辦法是自己寫一個 `Future`，我們叫它 `JoinAll`。它把一整個 `Vec` 的 `Future` 收進來，每次被 `poll` 的時候，就用 `for` 迴圈把裡面**每一個**還沒完成的 `Future` 各用 `poll` 試著推進一次。等到全部都完成了，自己才回 `Ready`。
-
-### 寫出 `JoinAll`
-
-```rust,editable
-use std::future::Future;
-use std::pin::Pin;
-use std::task::{Context, Poll, Waker};
-use std::time::{Duration, Instant};
-
-struct Delay {
-    when: Instant,
-}
-
-impl Delay {
-    fn new(duration: Duration) -> Delay {
-        Delay {
-            when: Instant::now() + duration
-        }
-    }
-}
-
-impl Future for Delay {
-    type Output = ();
-
-    fn poll(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<()> {
-        if Instant::now() >= self.when {
-            Poll::Ready(())
-        } else {
-            Poll::Pending
-        }
-    }
-}
-
-fn block_on<F: Future>(future: F) -> F::Output {
-    let mut future = Box::pin(future);
-    let mut cx = Context::from_waker(Waker::noop());
-    loop {
-        match future.as_mut().poll(&mut cx) {
-            Poll::Ready(value) => return value,
-            Poll::Pending => {}
-        }
-    }
-}
-
+```rust
+# use std::pin::Pin;
+# use std::task::{Context, Poll, Waker};
+# use std::time::{Duration, Instant};
+#
+# struct Delay {
+#     when: Instant,
+# }
+#
+# impl Delay {
+#     fn new(duration: Duration) -> Self {
+#         Self { when: Instant::now() + duration }
+#     }
+# }
+#
+# impl Future for Delay {
+#     type Output = ();
+#
+#     fn poll(self: Pin<&mut Self>, _cx: &mut Context) -> Poll<()> {
+#         if Instant::now() >= self.when {
+#             Poll::Ready(())
+#         } else {
+#             Poll::Pending
+#         }
+#     }
+# }
+#
+# fn block_on<F: Future>(future: F) -> F::Output {
+#     let mut future = Box::pin(future);
+#     let mut cx = Context::from_waker(Waker::noop());
+#
+#     loop {
+#         if let Poll::Ready(value) = future.as_mut().poll(&mut cx) {
+#             return value;
+#         }
+#     }
+# }
+#
 type BoxFuture = Pin<Box<dyn Future<Output = ()>>>;
 
-// 把一個 Vec 的 Future 包起來，每個都用 Some 裝著（完成後換成 None）
 struct JoinAll {
-    futures: Vec<Option<BoxFuture>>,
-}
-
-fn boxed<F>(future: F) -> BoxFuture
-where
-    F: Future<Output = ()> + 'static,
-{
-    Box::pin(future)
-}
-
-fn join_all(futures: Vec<BoxFuture>) -> JoinAll {
-    JoinAll {
-        futures: futures.into_iter().map(Some).collect(),
-    }
+    futures: Vec<Option<BoxFuture>>, // 完成的會變成 None
 }
 
 impl Future for JoinAll {
     type Output = ();
 
-    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
-        let this = self.get_mut(); // JoinAll 是 Unpin，可以拿回普通的 &mut
+    fn poll(mut self: Pin<&mut Self>, cx: &mut Context) -> Poll<()> {
         let mut all_done = true;
 
-        for slot in &mut this.futures {
-            // 把 Future 暫時取出來（slot 變成 None），poll 一次
-            if let Some(mut fut) = slot.take() {
-                match fut.as_mut().poll(cx) {
-                    Poll::Ready(_) => {
-                        // 完成了，就不放回去，slot 維持 None
-                    }
-                    Poll::Pending => {
-                        *slot = Some(fut); // 還沒好，放回去下次再 poll
-                        all_done = false;
-                    }
+        for slot in &mut self.futures {
+            if let Some(future) = slot {
+                if future.as_mut().poll(cx).is_ready() {
+                    *slot = None; // 完成了，不能再 poll
+                } else {
+                    all_done = false;
                 }
             }
         }
 
-        if all_done {
-            Poll::Ready(()) // 全部都完成了
-        } else {
-            Poll::Pending // 還有沒完成的
-        }
+        if all_done { Poll::Ready(()) } else { Poll::Pending }
     }
 }
 
-// 一個有「兩個 .await」的工作，所以要 poll 複數次才會完成
-async fn worker(id: u32) {
-    println!("worker {} 開始", id);
-    Delay::new(Duration::from_secs(1)).await;
-    println!("worker {} 過了第一秒", id);
-    Delay::new(Duration::from_secs(1)).await;
-    println!("worker {} 完成", id);
+async fn cook(name: &str, millis: u64) {
+    println!("{}：開始", name);
+    Delay::new(Duration::from_millis(millis)).await;
+    println!("{}：一半", name);
+    Delay::new(Duration::from_millis(millis)).await;
+    println!("{}：完成", name);
 }
 
 fn main() {
-    block_on(async {
-        let workers = vec![
-            boxed(worker(1)),
-            boxed(worker(2)),
-            boxed(worker(3)),
-        ];
-        join_all(workers).await;
-        println!("全部 worker 都完成了");
+    let start = Instant::now();
+
+    block_on(JoinAll {
+        futures: vec![
+            Some(Box::pin(cook("煮飯", 300))),
+            Some(Box::pin(cook("煎蛋", 100))),
+            Some(Box::pin(cook("燙青菜", 200))),
+        ],
     });
+
+    println!("總共花了 {} 毫秒", start.elapsed().as_millis());
 }
 ```
 
-這裡我們用 `type BoxFuture = Pin<Box<dyn Future<Output = ()>>>` 幫型別取了個短名字；`BoxFuture` 只是型別別名，並沒有多包一層。`dyn Future<Output = ()>` 的意思是：「我不管裡面具體是哪一種 `Future`，只要它完成時回傳 `()` 就好。」`boxed(...)` 呼叫 `Box::pin`，產生 `Pin<Box<F>>`；它宣告的回傳型別再把具體的 `F` 擦除在 `dyn Future<Output = ()>` 後面。這樣每個結果都有相同的 `BoxFuture` 型別，`JoinAll` 裡的 `Vec` 才能裝下它們。
+一個一個等，要 600 + 200 + 400 = 1200 毫秒。現在大約 600 毫秒就完成了，也就是最慢的那一個。而且全部都在**同一條執行緒**上。
 
-你可能會注意到這行：
+（`is_ready()` 檢查 `Poll` 是不是 `Ready`，`is_pending()` 則相反。`start.elapsed()` 是從 `start` 到現在過了多久。）
 
-```rust,ignore
-let this = self.get_mut(); // JoinAll 是 Unpin，可以拿回普通的 &mut
-```
+### 看懂型別
 
-`poll` 收到的 `self` 型別是 `Pin<&mut JoinAll>`，不是普通的 `&mut JoinAll`。但有些時候，Rust 允許我們把外面這層 `Pin` 拿掉，還原成裡面原本的可變參考。`get_mut()` 做的就是這件事：把 `Pin<&mut JoinAll>` 變回 `&mut JoinAll`。後面會解釋可以這麼做的正式原因；現在只要知道：拿到普通的 `&mut JoinAll` 之後，我們才能用熟悉的方式修改裡面的 `Vec`。
+- 每個 `async fn` 產生的 `Future` 都是不同的型別，要放進同一個 `Vec`，就用第 11 章第 1 集的 `dyn`。
+- `Pin<Box<dyn Future<Output = ()>>>` 看起來很長，由內往外讀：某個完成時給出 `()` 的 `Future`，放在 `Box` 裡，並且用 `Pin` 固定住。這是非同步的程式裡很常見的型別。
 
-另一個值得注意的是這行：
+### 為什麼要用 `Option`？
 
-```rust,ignore
-if let Some(mut fut) = slot.take() { ... }
-```
+`Future` 有一條規則：**回傳 `Ready` 之後，就不能再 `poll` 它**。就像已經交出去的東西，不能再交一次，有些 `Future` 會直接 panic。所以完成的就換成 `None`，順便把它清理掉。
 
-`slot` 的型別是 `&mut Option<BoxFuture>`。`Option::take` 會把 `Option` 裡的值**拿出來**（取得所有權），並且在原本的位置留下 `None`。所以如果 `slot` 原本是 `Some(fut)`，呼叫 `take()` 之後，我們會拿到那個 `Some(fut)`，而 `slot` 會暫時變成 `None`。
+### 組合的力量
 
-這正好符合我們要做的事：先把子 `Future` 拿出來 `poll` 一次。如果它完成了，就不放回去，讓 `slot` 維持 `None`；如果它還沒完成，就用 `*slot = Some(fut)` 放回去，下一輪再繼續 `poll`。
-
-### 它為什麼是並行的
-
-跑起來你會發現：三個 `worker` 幾乎同時開始、同時結束，總共只花**兩秒**，而不是六秒。
-
-原因是 `JoinAll` 的 `poll` 在一輪裡就把三個 `worker` 各推進一次。三個 `Delay` 同時在計時，所以兩秒後三個 `worker` 全部到期。這就是並行——同一段時間裡，三件「都在等」的事一起被推著走。對照上一集，如果你寫成 `worker(1).await; worker(2).await; worker(3).await;`，那會是一個跑完才換下一個，總共六秒。
-
-### 連「要 `poll` 很多次」的 `Future` 也照樣推得動
-
-特別注意我們故意挑了 `worker` 這個有**兩個 `.await`** 的工作放進去。這種 `Future` 不是 `poll` 一次就好，得 `poll` 很多很多次（兩個 `Delay` 各要等一秒，期間 executor 會狂 `poll`）才會走完。
-
-而 `JoinAll` 完全不用為這件事操心——它只管「對每個還沒完成的 `Future` 各 `poll` 一次」，至於某個 `Future` 內部卡在第幾個 `.await`、還要 `poll` 幾次才完成，那是那個 `Future` 自己記著的（記得嗎？`Future` 會記住自己的進度）。`JoinAll` 只要重複地一輪一輪 `poll`，每個 `Future` 自然會一步步往前，直到全部回 `Ready`。`poll` 這套設計正有這樣的威力：單純組合 `Future` 的人不必理解被組合者的內部實作細節。
-
-不過，我們的 executor 還是那個瘋狂空轉的笨版本。下一集就來解決這件事——讓 executor 在沒事做的時候去睡覺，等該醒了再被叫醒。
+`JoinAll` 完全不知道裡面在等什麼，也不知道會等幾次。它只會問：「好了沒？」而 `JoinAll` 自己也是 `Future`，所以可以再放進別的 `Future` 裡，或是直接 `.await`。所有非同步的工具，都是這樣一層一層組合起來的。
 
 ## 重點整理
 
-- 把多個 `Future` 並行推進的辦法，是自己寫一個 `Future`（`JoinAll`），在 `poll` 裡用 `for` 迴圈把每個子 `Future` 各 `poll` 一次。
-- 完成的子 `Future` 換成 `None`，全部都 `None`（完成）時 `JoinAll` 才回 `Ready`。
-- `JoinAll` 不必處理「某個 `Future` 要 `poll` 很多次」的情況——子 `Future` 自己記得進度，只管一輪一輪 `poll` 即可。
+- 輪流 `poll` 很多個 `Future`，就能讓它們一起前進，一條執行緒也可以。
+- `Pin<Box<dyn Future<Output = T>>>` 可以裝下任何產生 `T` 的 `Future`。
+- 回傳 `Ready` 之後不能再 `poll`。

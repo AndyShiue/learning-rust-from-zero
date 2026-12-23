@@ -2,104 +2,92 @@
 
 ## 本集目標
 
-用 `.await` 等待上一集的 `Delay`，並透過 `println!` 親眼看到 `Future` 是怎麼「暫停又恢復」的。
+觀察 `async` 的程式怎麼暫停，又怎麼從原地繼續。
 
 ## 正文
 
-### 在 `.await` 前後印訊息
+自己寫的 `Delay`，也可以直接 `.await`：
 
-我們已經有了 `Delay`，也有了 `block_on`。現在把 `Delay` 放進一個 `async` block 裡，用 `.await` 等它，而且在每個 `.await` 的前後都加上 `println!`，看看執行的順序：
-
-```rust,editable
-use std::future::Future;
-use std::pin::Pin;
-use std::task::{Context, Poll, Waker};
-use std::time::{Duration, Instant};
-
-struct Delay {
-    when: Instant,
-}
-
-impl Delay {
-    fn new(duration: Duration) -> Delay {
-        Delay {
-            when: Instant::now() + duration
-        }
-    }
-}
-
-impl Future for Delay {
-    type Output = ();
-
-    fn poll(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<()> {
-        if Instant::now() >= self.when {
-            Poll::Ready(())
-        } else {
-            Poll::Pending
-        }
-    }
-}
-
-fn block_on<F: Future>(future: F) -> F::Output {
-    let mut future = Box::pin(future);
-    let mut cx = Context::from_waker(Waker::noop());
-    loop {
-        match future.as_mut().poll(&mut cx) {
-            Poll::Ready(value) => return value,
-            Poll::Pending => {}
-        }
-    }
+```rust
+# use std::pin::Pin;
+# use std::task::{Context, Poll, Waker};
+# use std::time::{Duration, Instant};
+#
+# struct Delay {
+#     when: Instant,
+# }
+#
+# impl Delay {
+#     fn new(duration: Duration) -> Self {
+#         Self { when: Instant::now() + duration }
+#     }
+# }
+#
+# impl Future for Delay {
+#     type Output = ();
+#
+#     fn poll(self: Pin<&mut Self>, _cx: &mut Context) -> Poll<()> {
+#         if Instant::now() >= self.when {
+#             Poll::Ready(())
+#         } else {
+#             Poll::Pending
+#         }
+#     }
+# }
+#
+# fn block_on<F: Future>(future: F) -> F::Output {
+#     let mut future = Box::pin(future);
+#     let mut cx = Context::from_waker(Waker::noop());
+#
+#     loop {
+#         if let Poll::Ready(value) = future.as_mut().poll(&mut cx) {
+#             return value;
+#         }
+#     }
+# }
+#
+async fn cook() {
+    println!("放水");
+    Delay::new(Duration::from_millis(500)).await;
+    println!("水滾了，下麵");
+    Delay::new(Duration::from_millis(500)).await;
+    println!("麵好了");
 }
 
 fn main() {
-    block_on(async {
-        println!("開始");
-
-        println!("等第一個 delay...");
-        Delay::new(Duration::from_secs(1)).await;
-        println!("第一個 delay 完成，繼續往下");
-
-        println!("等第二個 delay...");
-        Delay::new(Duration::from_secs(1)).await;
-        println!("第二個 delay 完成，繼續往下");
-    });
+    block_on(cook());
 }
 ```
 
-跑起來，輸出會像這樣一步一步出現：
+（`Delay` 和 `block_on` 與上一集相同，只是藏起來了。）
 
-```text
-開始
-等第一個 delay...
-（停頓一秒）
-第一個 delay 完成，繼續往下
-等第二個 delay...
-（停頓一秒）
-第二個 delay 完成，繼續往下
+### 發生了什麼事？
+
+`block_on` 不斷地 `poll` 這個 `cook()`：
+
+1. **第一次 `poll`**：從頭開始，印出「放水」，遇到第一個 `.await`。`Delay` 說 `Pending`，所以 `cook` 也回傳 `Pending`。
+2. **之後很多次 `poll`**：直接回到第一個 `.await`，再問一次 `Delay`。還是 `Pending`。**「放水」不會再印一次。**
+3. **半秒後的某次 `poll`**：`Delay` 說 `Ready`，於是繼續往下，印出「水滾了」，走到第二個 `.await`，又是 `Pending`。
+4. 以此類推，直到最後一行，`cook` 回傳 `Ready(())`。
+
+所以 `.await` 大約是這個意思：
+
+```ignore
+問問看裡面的 Future 好了沒
+    好了 → 拿到值，繼續往下
+    還沒 → 我也回傳 Pending，下次從這裡繼續
 ```
 
-### 它是怎麼「暫停又恢復」的
+普通的函數，一呼叫就會跑到結束。`async fn` 可以**跑到一半先離開，下次再從離開的地方繼續**，而且變數都還在。這是怎麼做到的？第 15 集會把它拆開來看。
 
-這個輸出順序揭露了 `Future` 的運作方式。記得整個 `async` block 本身就是一個 `Future`，`block_on` 不斷在 `poll` 它：
+### 一個等完，才等下一個
 
-1. 第一次 `poll`：從頭開始跑，印出「開始」「等第一個 delay...」，然後遇到第一個 `.await`。這時 `Delay` 還沒到期，回 `Pending`——於是整個 `async` block 也跟著回 `Pending`，**從這裡暫停**。
-2. 接下來 executor 一次又一次 `poll`，但 `Delay` 還沒到期，每次都卡在第一個 `.await` 那裡回 `Pending`，沒能往下走。
-3. 一秒後 `Delay` 如期回傳 `Ready(())`，這次 `poll` 越過第一個 `.await`，印出「第一個 delay 完成」「等第二個 delay...」，遇到第二個 `.await` 又回 `Pending`，**在新的地方暫停**。
-4. 再一秒，第二個 `Delay` 如期回傳 `Ready(())`，越過第二個 `.await`，印完最後一句，整個 `async` block 回 `Ready`，`block_on` 結束。
+上面總共花了 1 秒：先等 0.5 秒，再等 0.5 秒。`.await` 照著順序執行，**不會自動同時進行**。這是新手很容易誤會的地方：用了 `async`，不代表所有東西都會一起跑。
 
-關鍵在於：**每次被 `poll`，`Future` 都從上次暫停的地方接著跑**，一路跑到下一個還沒好的 `.await` 才可能停下。這種「能記住進度、暫停後又從原地恢復」的能力，正是由前面所說的「狀態機」完成——但這集先看現象就好。
-
-### `.await` 不會自動幫你並行
-
-注意一個重點：上面兩個 `Delay` 是**一個接一個**等的，總共花了兩秒。第二個 `Delay` 是等第一個完成後才開始計時的。
-
-這常讓新手誤會。`.await` 的意思是「等這件事好」，它**不會**自動把你的程式變成並行。連續寫兩個 `.await`，就是老老實實地依序等待，不會聰明地「兩個一起等」。
-
-那如果我就是想讓兩個 `Delay` 同時計時、總共只花一秒，該怎麼辦？這就是下一集的主題——我們要自己動手寫一個能把多個 `Future` 並行推進的工具。
+想要一起等，要特別說明。下一集就來做這件事。
 
 ## 重點整理
 
-- 在 `async` 裡用 `.await` 等待 `Delay`，搭配 `println!` 可以看到執行的步進過程。
-- 每次被 `poll`，`Future` 都從上次暫停處接著跑，直到遇到下一個沒完成的 `.await` 才回 `Pending`。
-- `Future` 能記住進度、暫停後從原地恢復，這是背後狀態機的功勞。
-- `.await` **不會**自動並行：連續兩個 `.await` 會依序等待，想要並行得用別的工具（下一集會講一種）。
+- 遇到還沒好的 `.await`，整個 `Future` 會回傳 `Pending`，下次從同一個地方繼續。
+- 變數和進度都會保留下來。
+- 連續的 `.await` 是一個一個等，不會自動並行。

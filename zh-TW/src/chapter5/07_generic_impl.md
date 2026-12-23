@@ -2,106 +2,9 @@
 
 ## 本集目標
 
-學會為泛型 `struct` 實作方法，理解 `impl<T>` 語法中兩個 `T` 的含義。
+替泛型型別加上方法。
 
-## 概念說明
-
-第 2 集我們定義了泛型 `struct` `Pair<T>`。這集要幫它 `impl`。
-
-回想第 3 章，`impl` `struct` 是這樣寫的：
-
-```rust,noplayground
-# struct Point {
-#     x: i32,
-#     y: i32,
-# }
-#
-impl Point {
-    fn sum(&self) -> i32 {
-        self.x + self.y
-    }
-}
-#
-# fn main() {}
-```
-
-那泛型 `struct` 呢？
-
-### `impl<T>` 的語法
-
-```rust,noplayground
-# #[derive(Debug)]
-# struct Pair<T> {
-#     first: T,
-#     second: T,
-# }
-#
-impl<T> Pair<T> {
-    fn new(first: T, second: T) -> Pair<T> {
-        Pair { first, second }
-    }
-}
-#
-# fn main() {}
-```
-
-注意這裡有**兩個** `T` 出現在不同位置，它們的角色不一樣：
-
-1. `impl<T>` 的 `<T>`：**宣告**一個型別參數 `T`。告訴 Rust「接下來我要用一個叫 `T` 的型別參數」。
-2. `Pair<T>` 的 `<T>`：**使用**剛才宣告的 `T`。告訴 Rust「我要幫的是 `Pair<T>` 這個型別」。
-
-換句話說：`impl<T>` 宣告 `T`，然後把 `T` 傳給 `Pair<T>`——「對於任何型別 `T`，幫 `Pair<T>` 實作以下方法」。
-
-如果你只寫 `impl Pair<T>` 而不加 `impl<T>`，Rust 會以為 `T` 是一個具體的型別名稱（就像 `i32` 或 `String` 一樣），然後找不到叫 `T` 的型別就報錯。
-
-反過來，如果你寫 `impl Pair<i32>`（不需要 `impl<T>`），那就是只幫 `Pair<i32>` 這一種加方法，`Pair<String>` 或其他的都不會有。
-
-### 方法裡使用 `T`
-
-宣告了 `T` 之後，在整個 `impl` 區塊裡都可以使用它：
-
-```rust,noplayground
-# #[derive(Debug)]
-# struct Pair<T> {
-#     first: T,
-#     second: T,
-# }
-#
-impl<T> Pair<T> {
-    fn new(first: T, second: T) -> Pair<T> {
-        Pair { first, second }
-    }
-
-    fn first(&self) -> &T {
-        &self.first
-    }
-}
-#
-# fn main() {}
-```
-
-### 實作 `trait` 也是一樣
-
-第 4 章教 `trait` 的時候，我們幫具體型別實作了 `trait`，像 `impl Greet for Cat`。如果你想幫一個泛型型別實作 `trait`，語法也是一樣——在 `impl` 後面加上 `<T>` 來宣告型別參數：
-
-```rust,noplayground
-# trait SomeTrait {}
-#
-# struct Pair<T> {
-#     first: T,
-#     second: T,
-# }
-#
-impl<T> SomeTrait for Pair<T> {
-    // ...
-}
-#
-# fn main() {}
-```
-
-一樣是「對於任何型別 `T`，幫 `Pair<T>` 實作這個 `trait`」。
-
-## 範例程式碼
+## 正文
 
 ```rust,editable
 #[derive(Debug)]
@@ -111,38 +14,61 @@ struct Pair<T> {
 }
 
 impl<T> Pair<T> {
-    // associated function
-    fn new(first: T, second: T) -> Pair<T> {
-        Pair { first, second }
+    fn new(first: T, second: T) -> Self {
+        Self { first, second }
     }
 
-    // method：回傳 first 的參考
     fn first(&self) -> &T {
         &self.first
     }
 
-    // method：回傳 second 的參考
-    fn second(&self) -> &T {
-        &self.second
+    fn swap(self) -> Self {
+        Self { first: self.second, second: self.first }
     }
 }
 
 fn main() {
-    let p = Pair::new(10, 20);
-    println!("first = {}", p.first());
-    println!("second = {}", p.second());
-    println!("{:?}", p);
-
-    let q = Pair::new("hello", "world");
-    println!("first = {}", q.first());
-    println!("second = {}", q.second());
+    let p = Pair::new("左", "右").swap();
+    println!("{:?} {}", p, p.first());
 }
 ```
 
+第一次看到 `impl<T> Pair<T>`，會覺得 `<T>` 寫了兩次很奇怪。它們的工作不同：
+
+- `impl<T>`：**宣告**。「接下來有一個型別參數叫 `T`。」
+- `Pair<T>`：**使用**。「我要替 `Pair<T>` 加上方法。」
+
+合起來讀：「對於任何型別 `T`，替 `Pair<T>` 加上這些方法。」
+
+### 為什麼一定要宣告？
+
+因為也可以只替某一種 `Pair` 加方法：
+
+```rust,editable
+struct Pair<T> {
+    first: T,
+    second: T,
+}
+
+impl Pair<i32> {
+    fn sum(&self) -> i32 {
+        self.first + self.second
+    }
+}
+
+fn main() {
+    println!("{}", Pair { first: 3, second: 4 }.sum()); // 7
+}
+```
+
+`impl Pair<i32>` 沒有宣告任何參數，因為 `i32` 是真實存在的型別。這樣只有 `Pair<i32>` 有 `sum`，`Pair<&str>` 沒有。
+
+如果寫成 `impl Pair<T>` 卻沒有宣告，Rust 會以為 `T` 是某個真的叫做 `T` 的型別，然後說找不到。
+
+替泛型型別實作 `trait` 也一樣：`impl<T> 某trait for Pair<T> { ... }`。
+
 ## 重點整理
 
-- 為泛型 `struct` 實作方法時，寫 `impl<T> Pair<T> { ... }`。
-- `impl<T>` 的 `<T>` 是**宣告** `T`，`Pair<T>` 的 `<T>` 是**使用** `T`。
-- 結論：`impl<T>` 宣告 `T`，然後把 `T` 傳給 `Pair<T>`。
-- 宣告之後，整個 `impl` 區塊裡的方法都可以使用 `T`。
-- 幫泛型型別實作 `trait` 語法類似：`impl<T> SomeTrait for Pair<T> { ... }`。
+- `impl<T> Pair<T>`：前面的 `<T>` 是宣告，後面的是使用。
+- `impl Pair<i32>` 只替這一種型別加方法。
+- 實作 `trait` 時寫 `impl<T> 某trait for Pair<T>`。
