@@ -2,7 +2,7 @@ name: deployment
 on:
   push:
     branches: [main]
-  # Run on main to refresh /beta/ without a new production commit.
+  # Run on main to refresh /beta/ and /next-gen/ without a new production commit.
   workflow_dispatch:
 
 permissions:
@@ -77,8 +77,83 @@ jobs:
           retention-days: 1
           overwrite: true
 
+  next_gen:
+    # Build the next-gen branch as a separate preview. Running this workflow by
+    # hand on next-gen itself only checks that branch and deploys nothing.
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/next-gen'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.build.outcome == 'success' && steps.ref.outputs.sha || '' }}
+    steps:
+      - name: Resolve the optional next-gen branch
+        id: ref
+        run: |
+          refs=$(git ls-remote --heads "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/next-gen)
+          echo "sha=$(awk '{print $1}' <<< "$refs")" >> "$GITHUB_OUTPUT"
+
+      - name: Check out next-gen
+        if: steps.ref.outputs.sha != ''
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.ref.outputs.sha }}
+          persist-credentials: false
+
+      - name: Restore mdBook for the preview
+        if: steps.ref.outputs.sha != ''
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cargo/bin/mdbook
+          key: mdbook-${{ runner.os }}-${{ runner.arch }}-${{ env.MDBOOK_VERSION }}
+
+      # A broken preview must not hold back the production site.
+      - name: Build both next-gen editions, PDFs, and tutor files
+        id: build
+        if: steps.ref.outputs.sha != ''
+        continue-on-error: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          if [ "$(mdbook --version || true)" != "mdbook v${MDBOOK_VERSION}" ]; then
+            cargo install mdbook --version "$MDBOOK_VERSION" --locked --force
+          fi
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pandoc \
+            texlive-xetex \
+            texlive-fonts-recommended \
+            texlive-lang-chinese \
+            lmodern \
+            fonts-jetbrains-mono \
+            fonts-noto-core \
+            fonts-symbola
+          bash scripts/fetch_print_fonts.sh
+          python3 -B scripts/build_preview.py --pdf
+
+      - name: Report a failed preview build
+        if: steps.build.outcome == 'failure'
+        run: echo "::warning title=next-gen preview skipped::The next-gen branch could not be built, so this deployment has no /next-gen/."
+
+      - name: Test every example in both editions
+        if: github.ref == 'refs/heads/next-gen'
+        run: |
+          bash scripts/build_test_deps.sh
+          for lang in zh-TW en; do
+            (cd "$lang" && mdbook test -L ../test-deps/target/mdbook-deps)
+          done
+
+      - name: Pass only the static subtree to the deployment job
+        if: steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: next-gen-${{ steps.ref.outputs.sha }}
+          path: build/next-gen-site/
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
   deploy:
-    needs: preview
+    needs: [preview, next_gen]
     runs-on: ubuntu-26.04
     environment:
       name: github-pages
@@ -201,6 +276,22 @@ jobs:
             test -s "public/beta/$lang/reading-paths.html"
             test -s "public/beta/$lang/rust-book-src.zip"
             cp "public/$lang/book.pdf" "public/beta/$lang/book.pdf"
+          done
+
+      - name: Mount the preview under /next-gen/
+        if: needs.next_gen.outputs.sha != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: next-gen-${{ needs.next_gen.outputs.sha }}
+          path: public/next-gen
+
+      - name: Check the next-gen entry points
+        if: needs.next_gen.outputs.sha != ''
+        run: |
+          for lang in zh-TW en; do
+            for file in index.html ai-tutor.html book.pdf rust-book-src.zip md/GUIDE.md; do
+              test -s "public/next-gen/$lang/$file"
+            done
           done
 
       - name: Add IndexNow verification file
