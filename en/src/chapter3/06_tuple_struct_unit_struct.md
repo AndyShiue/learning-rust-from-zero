@@ -2,7 +2,7 @@
 
 ## Goal of This Episode
 
-Meet two other kinds of `struct` that have no field names.
+Meet two other kinds of `struct`: one whose fields have no names, and one with no fields at all.
 
 ## Main Text
 
