@@ -12,8 +12,8 @@ preferred-dark-theme = "ayu"
 git-repository-url = "https://github.com/AndyShiue/learning-rust-from-zero"
 edit-url-template = "https://github.com/AndyShiue/learning-rust-from-zero/edit/main/zh-TW/{path}"
 site-url = "https://andyshiue.github.io/learning-rust-from-zero/zh-TW/"
-additional-css = ["theme/code-fix.css", "theme/share.css"]
-additional-js = ["theme/share.js"]
+additional-css = ["theme/code-fix.css", "theme/share.css", "theme/tutor.css"]
+additional-js = ["theme/share.js", "theme/tutor.js"]
 
 [output.html.playground]
 editable = true

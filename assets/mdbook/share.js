@@ -40,6 +40,12 @@
             pathname = pathname.slice(GITHUB_PROJECT_PATH.length);
         }
 
+        // The short domain only knows the published editions, so a preview in its
+        // own subdirectory (such as /next-gen/) is shared by its full address.
+        if (/^\/[^/]+\/(?:en|zh-TW)(?:\/|$)/.test(pathname)) {
+            return `${source.origin}${source.pathname}${window.location.hash}`;
+        }
+
         const language = isTraditionalChinese ? "zh-TW" : "en";
         if (!pathname.match(/^\/(?:en|zh-TW)(?:\/|$)/)) {
             pathname = `/${language}${pathname.startsWith("/") ? "" : "/"}${pathname}`;

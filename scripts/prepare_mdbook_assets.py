@@ -15,6 +15,8 @@ SHARED_ASSETS = {
     REPOSITORY_ROOT / "assets" / "mdbook" / "code-fix.css": "code-fix.css",
     REPOSITORY_ROOT / "assets" / "mdbook" / "share.css": "share.css",
     REPOSITORY_ROOT / "assets" / "mdbook" / "share.js": "share.js",
+    REPOSITORY_ROOT / "assets" / "mdbook" / "tutor.css": "tutor.css",
+    REPOSITORY_ROOT / "assets" / "mdbook" / "tutor.js": "tutor.js",
 }
 
 

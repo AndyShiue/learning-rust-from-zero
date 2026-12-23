@@ -35,7 +35,8 @@ fn total(price: i32, discounts: &[Box<dyn Discount>]) -> i32 {
 }
 
 fn main() {
-    let mut discounts: Vec<Box<dyn Discount>> = vec![Box::new(Percent(80)), Box::new(Minus(100))];
+    let mut discounts: Vec<Box<dyn Discount>> =
+        vec![Box::new(Percent(80)), Box::new(Minus(100))];
     println!("{}", total(1000, &discounts));
 
     discounts.reverse();
@@ -131,7 +132,8 @@ impl Monster for Dragon {
 }
 
 fn main() {
-    let all: Vec<Box<dyn Monster>> = vec![Box::new(Slime::new(10)), Box::new(Dragon::new(500))];
+    let all: Vec<Box<dyn Monster>> =
+        vec![Box::new(Slime::new(10)), Box::new(Dragon::new(500))];
     for m in &all {
         println!("{}", m.describe());
     }
@@ -189,7 +191,8 @@ impl Monster for Dragon {
 }
 
 fn main() {
-    let all: Vec<Box<dyn Monster>> = vec![Box::new(Slime::new(10)), Box::new(Dragon::new(500))];
+    let all: Vec<Box<dyn Monster>> =
+        vec![Box::new(Slime::new(10)), Box::new(Dragon::new(500))];
     for m in &all {
         println!("{}", m.describe());
     }
@@ -270,7 +273,8 @@ fn transfer(name: &str, balance: i32, input: &str) -> Result<i32, Box<dyn Error>
 }
 
 fn main() {
-    for (name, input) in [("小華", "300"), ("小花", "300"), ("小華", "9999"), ("小華", "三百")] {
+    let tests = [("小華", "300"), ("小花", "300"), ("小華", "9999"), ("小華", "三百")];
+    for (name, input) in tests {
         match transfer(name, 1000, input) {
             Ok(left) => println!("成功，剩下 {} 元", left),
             Err(e) => println!("失敗：{}", e),
@@ -573,7 +577,8 @@ enum TransferError {
 # }
 #
 # fn main() {
-#     for (name, input) in [("小華", "300"), ("小花", "300"), ("小華", "9999"), ("小華", "三百")] {
+#     let tests = [("小華", "300"), ("小花", "300"), ("小華", "9999"), ("小華", "三百")];
+#     for (name, input) in tests {
 #         match transfer(name, 1000, input) {
 #             Ok(left) => println!("成功，剩下 {} 元", left),
 #             Err(e) => println!("失敗：{}", e),

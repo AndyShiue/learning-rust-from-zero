@@ -112,7 +112,7 @@ impl<T> Future for JoinHandle<T> {
         match shared.result.take() {
             Some(value) => Poll::Ready(value),
             None => {
-                shared.waker = Some(cx.waker().clone()); // Replace it with the latest one each time
+                shared.waker = Some(cx.waker().clone()); // Always keep the latest one
                 Poll::Pending
             }
         }
@@ -169,7 +169,9 @@ impl Executor {
             while let Some(task) = self.next_task() {
                 Task::run(task);
             }
-            if let Some(value) = handle.shared.lock().expect("The lock is broken").result.take() {
+            if let Some(value) =
+                handle.shared.lock().expect("The lock is broken").result.take()
+            {
                 return value;
             }
             thread::park();

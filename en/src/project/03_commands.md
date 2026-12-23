@@ -82,7 +82,9 @@ fn parse_entry<'a>(
 }
 
 fn main() {
-    for line in ["expense food 120 lunch with coworkers", "expense food lots", "expense", "hello", "balance"] {
+    let lines =
+        ["expense food 120 lunch with An", "expense food lots", "expense", "hello", "balance"];
+    for line in lines {
         match parse(line) {
             Ok(command) => println!("{:?}", command),
             Err(e) => println!("Error: {}", e),

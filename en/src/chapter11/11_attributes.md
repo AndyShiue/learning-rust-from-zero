@@ -11,7 +11,7 @@ Sort out the `#[...]` notation, and meet some common ones.
 ### Two Positions
 
 ```rust,editable
-#![allow(unused_variables)] // With an exclamation mark: applies to "what contains it", here the whole file
+#![allow(unused_variables)] // With a "!": applies to what contains it, here the file
 
 #[derive(Debug)] // Without one: applies to "the next thing"
 struct Point {

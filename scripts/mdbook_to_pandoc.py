@@ -19,6 +19,14 @@ FENCE_RE = re.compile(r"^(?P<fence>`{3,}|~{3,})(?P<info>.*)$")
 HEADING_RE = re.compile(r"^(?P<marks>#{1,6})(?P<space>\s+)(?P<title>.*)$")
 
 
+# Hints and answers on the exercise pages are collapsed on the web. Print has
+# nothing to unfold, so their summaries become bold labels.
+DETAILS_TAG_RE = re.compile(r"^</?details>\s*$")
+SUMMARY_TAG_RE = re.compile(r"^<summary>(?P<label>.*)</summary>\s*$")
+
+UNNUMBERED_MATTER = {"foreword.md", "ai-tutor.md", "afterword.md"}
+
+
 RUST_CODE_CLASSES = {
     "rust",
     "rs",
@@ -84,6 +92,7 @@ def rewrite_markdown(
     source: Path,
     heading_shift: int,
     first_heading_attrs: str | None,
+    other_heading_attrs: str | None = None,
     code_line_limit: int,
     code_report: list[str],
 ) -> str:
@@ -125,6 +134,13 @@ def rewrite_markdown(
             rewritten.append(line)
             continue
 
+        if DETAILS_TAG_RE.match(line):
+            continue
+        summary_match = SUMMARY_TAG_RE.match(line)
+        if summary_match:
+            rewritten.append(f"**{summary_match.group('label')}**")
+            continue
+
         line = apply_print_markdown_fixes(line)
 
         heading_match = HEADING_RE.match(line)
@@ -132,8 +148,11 @@ def rewrite_markdown(
             level = len(heading_match.group("marks"))
             shifted_level = min(level + heading_shift, 6)
             attrs = ""
-            if not first_heading_seen and first_heading_attrs:
-                attrs = f" {first_heading_attrs}"
+            heading_attrs = (
+                other_heading_attrs if first_heading_seen else first_heading_attrs
+            )
+            if heading_attrs:
+                attrs = f" {heading_attrs}"
             first_heading_seen = True
             rewritten.append(
                 f"{'#' * shifted_level}{heading_match.group('space')}{heading_match.group('title')}{attrs}"
@@ -295,7 +314,9 @@ def main() -> None:
         if not source.exists():
             raise FileNotFoundError(source)
 
-        is_unnumbered_matter = value in {"foreword.md", "afterword.md"}
+        is_unnumbered_matter = value in UNNUMBERED_MATTER
+        # Exercises already carry their own numbers.
+        is_exercises = value.endswith("/exercises.md")
         is_chapter = indent == 0
         if is_chapter:
             # Appendix chapters show only their title (defined in print/header.tex).
@@ -308,6 +329,9 @@ def main() -> None:
                 appendix_active = False
         heading_shift = 0 if is_chapter or is_unnumbered_matter else 1
         first_heading_attrs = "{.unnumbered}" if is_unnumbered_matter else None
+        other_heading_attrs = (
+            "{.unnumbered .unlisted}" if is_unnumbered_matter or is_exercises else None
+        )
         if value == "afterword.md":
             chunks.append(r"\pagestyle{afterword}" + "\n" + r"\markboth{}{}")
         chunks.append(
@@ -316,6 +340,7 @@ def main() -> None:
                 source=source,
                 heading_shift=heading_shift,
                 first_heading_attrs=first_heading_attrs,
+                other_heading_attrs=other_heading_attrs,
                 code_line_limit=code_line_limit,
                 code_report=code_report,
             )

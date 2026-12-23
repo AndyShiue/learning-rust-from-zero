@@ -173,7 +173,8 @@ impl Reactor {
             loop {
                 poll.poll(&mut events, None).expect("mio failed");
                 for event in &events {
-                    let waker = shared.wakers.lock().expect("The lock is broken").remove(&event.token());
+                    let key = event.token();
+                    let waker = shared.wakers.lock().expect("The lock is broken").remove(&key);
                     if let Some(waker) = waker {
                         waker.wake();
                     }
@@ -257,7 +258,7 @@ async fn serve(reactor: Arc<Reactor>, mut listener: TcpListener) -> io::Result<(
             println!("The other side left");
             return Ok(());
         }
-        println!("Received: {}", String::from_utf8_lossy(&buf[..n])); // Turn the bytes back into text
+        println!("Received: {}", String::from_utf8_lossy(&buf[..n])); // Bytes back into text
     }
 }
 

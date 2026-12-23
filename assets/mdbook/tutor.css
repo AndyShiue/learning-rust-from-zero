@@ -1,0 +1,123 @@
+/* Shared by the English and Traditional Chinese mdBook editions. */
+#ai-tutor {
+    position: relative;
+}
+
+#ai-tutor-button {
+    font-size: inherit;
+}
+
+#ai-tutor-button .fa-svg {
+    padding-inline: 0;
+}
+
+#ai-tutor-menu,
+#ai-tutor-button .ai-tutor-status {
+    border: 1px solid var(--theme-popup-border);
+    color: var(--fg);
+    background-color: var(--theme-popup-bg);
+    line-height: 1.5;
+    cursor: default;
+}
+
+#ai-tutor-button .ai-tutor-status {
+    top: calc(var(--menu-bar-height) - 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    font-size: 0.8em;
+    white-space: nowrap;
+}
+
+#ai-tutor-menu {
+    position: absolute;
+    top: calc(var(--menu-bar-height) - 14px);
+    right: 0;
+    z-index: 1000;
+    box-sizing: border-box;
+    width: 27rem;
+    max-width: calc(100vw - 2rem);
+    padding: 0.8rem 0;
+    border-radius: 6px;
+    font-size: 1.5rem;
+    text-align: start;
+}
+
+#ai-tutor-menu[hidden] {
+    display: none;
+}
+
+#ai-tutor-menu p {
+    margin: 0;
+    padding: 0.2rem 1.4rem 0.8rem;
+    font-size: 1.3rem;
+    opacity: 0.8;
+}
+
+#ai-tutor-menu .ai-tutor-action,
+#ai-tutor-menu a {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0.7rem 1.4rem;
+    border: 0;
+    color: inherit;
+    background: none;
+    font: inherit;
+    line-height: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+#ai-tutor-menu .ai-tutor-action:hover,
+#ai-tutor-menu .ai-tutor-action:focus-visible,
+#ai-tutor-menu a:hover,
+#ai-tutor-menu a:focus-visible {
+    background-color: var(--theme-hover);
+}
+
+#ai-tutor-menu small {
+    display: block;
+    font-size: 1.2rem;
+    opacity: 0.7;
+}
+
+#ai-tutor-menu a {
+    margin-top: 0.6rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--theme-popup-border);
+    font-size: 1.3rem;
+}
+
+#ai-tutor-menu textarea {
+    display: block;
+    box-sizing: border-box;
+    width: calc(100% - 2.8rem);
+    margin: 0 1.4rem 0.6rem;
+    font: inherit;
+    font-size: 1.2rem;
+}
+
+/* On narrow screens the button is far from the right edge, so pin the menu. */
+@media (max-width: 620px) {
+    #ai-tutor-menu {
+        position: fixed;
+        top: var(--menu-bar-height);
+        right: 1rem;
+    }
+}
+
+/* Hints and answers on the exercise pages. */
+main details {
+    margin: 1.2rem 0;
+    padding: 0.4rem 1.4rem;
+    border-inline-start: 3px solid var(--theme-popup-border);
+}
+
+main details > summary {
+    padding: 0.5rem 0;
+    font-weight: 600;
+    cursor: pointer;
+}

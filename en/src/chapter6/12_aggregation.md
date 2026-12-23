@@ -31,7 +31,7 @@ fn main() {
     let scores = vec![85, 92, 78];
     println!("{}", scores.iter().any(|s| *s > 90));     // true: does any one of them qualify?
     println!("{}", scores.iter().all(|s| *s > 80));     // false: do all of them qualify?
-    println!("{:?}", scores.iter().find(|s| **s < 80)); // Some(78): the first one that qualifies
+    println!("{:?}", scores.iter().find(|s| **s < 80)); // Some(78): the first that qualifies
 }
 ```
 

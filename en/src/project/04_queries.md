@@ -84,7 +84,8 @@ fn execute(ledger: &mut Ledger, command: Command) -> String {
 
 fn main() {
     let mut ledger = Ledger { entries: Vec::new() };
-    for (category, amount) in [("food", 120), ("transport", 30), ("food", 80), ("books", 450)] {
+    let expenses = [("food", 120), ("transport", 30), ("food", 80), ("books", 450)];
+    for (category, amount) in expenses {
         let entry = Entry {
             kind: Kind::Expense,
             category: category.to_string(),

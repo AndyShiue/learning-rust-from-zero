@@ -18,7 +18,7 @@ At the top right of the page, there's an **AI tutor** button (a graduation cap).
 | Look at what I wrote | You've written a program, and want to know how it is |
 | My program doesn't work | The compiler complains, or the result isn't what you expected |
 
-The copied text includes the episode you're reading, so you don't have to explain how far you've got. The last two options leave a blank, so remember to paste your code there.
+The copied text includes the episode you're reading, so you don't have to explain how far you've got. The last two options include the code you changed on the page and what happened when you ran it. If you wrote the program on your own computer, paste it into the blank they leave.
 
 ## If Your AI Can't Go Online
 

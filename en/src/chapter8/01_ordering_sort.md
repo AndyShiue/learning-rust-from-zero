@@ -93,7 +93,7 @@ use std::cmp::Reverse;
 
 fn main() {
     let mut v = vec![("Ming", 85), ("Hua", 92), ("An", 85)];
-    v.sort_by_key(|(name, score)| (Reverse(*score), *name)); // Highest score first; ties go by name
+    v.sort_by_key(|(name, score)| (Reverse(*score), *name)); // Highest first, then by name
     println!("{:?}", v);
 }
 ```

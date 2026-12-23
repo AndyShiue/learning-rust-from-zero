@@ -51,7 +51,7 @@ impl Wake for ThreadWaker {
 
 fn block_on<F: Future>(future: F) -> F::Output {
     let mut future = Box::pin(future);
-    let waker = Waker::from(Arc::new(ThreadWaker(thread::current()))); // The one to wake up is the current thread
+    let waker = Waker::from(Arc::new(ThreadWaker(thread::current()))); // Wakes this thread
     let mut cx = Context::from_waker(&waker);
 
     loop {

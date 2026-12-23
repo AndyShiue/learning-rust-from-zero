@@ -12,8 +12,8 @@ the generated books. Install the same versions and select the pinned Rust
 toolchain for the current shell:
 
 ```bash
-rustup toolchain install 1.100.0 --profile minimal --no-self-update
-export RUSTUP_TOOLCHAIN=1.100.0
+rustup toolchain install 1.100.1 --profile minimal --no-self-update
+export RUSTUP_TOOLCHAIN=1.100.1
 cargo install mdbook --version 0.5.4 --locked
 ```
 
@@ -96,7 +96,8 @@ same meaning; those still require human review.
 
 ## Shared mdBook theme assets
 
-Both editions use the same favicon, code-block fixes, and sharing interface.
+Both editions use the same favicon, code-block fixes, share button, and AI
+tutor button (`tutor.js`, described under "AI tutor and exercises").
 Their single source of truth is the root `favicon.svg` plus `assets/mdbook/`.
 Populate the generated, Git-ignored edition `theme/` directories after a fresh
 checkout or whenever one of those shared files changes:
@@ -113,17 +114,11 @@ it automatically.
 Both editions share the external crates declared in the root `test-deps/`
 crate. The committed `test-deps/Cargo.lock` keeps CI dependency resolution
 reproducible. Build the locked dependencies once before running the mdBook
-tests. Cargo keeps each compiled library in its own directory under
-`test-deps/target/debug/build/`, so collect them into one directory that
+tests. The script also collects the compiled libraries into one directory that
 `mdbook test -L` can search:
 
 ```bash
-cargo build --locked --manifest-path test-deps/Cargo.toml
-rm -rf test-deps/target/mdbook-deps
-mkdir -p test-deps/target/mdbook-deps
-find test-deps/target/debug/build -type f \
-  \( -name '*.rlib' -o -name '*.rmeta' -o -name '*.so' \) \
-  -exec cp -t test-deps/target/mdbook-deps {} +
+bash scripts/build_test_deps.sh
 ```
 
 Then test both editions against the same compiled dependencies:
@@ -154,9 +149,8 @@ root `build/fonts/` directory:
 - `NotoSansCJKtc-Bold.otf`
 - `NotoSansMonoCJKtc-Regular.otf`
 
-The workflow pins these files to Noto CJK revision
-`f8d157532fbfaeda587e826d4cd5b21a49186f7c` and verifies their SHA-256 checksums
-before building either PDF.
+`scripts/fetch_print_fonts.sh` pins these files to one Noto CJK revision and
+verifies their SHA-256 checksums before either PDF is built.
 
 The shared `print/header.tex` loads these files when present; each edition keeps
 a tiny wrapper that supplies its localized chapter label. This prevents Ubuntu
@@ -164,8 +158,13 @@ from resolving the Pan-CJK Noto collection to Japanese faces such as
 `NotoSansCJKjp-*`.
 
 Installed Noto CJK fonts are usually sufficient for local builds. To reproduce
-the GitHub Actions font selection exactly, download the same three files into
-`build/fonts/`. The root `build/` directory is ignored by Git.
+the GitHub Actions font selection exactly, download the same three files:
+
+```bash
+bash scripts/fetch_print_fonts.sh
+```
+
+The root `build/` directory is ignored by Git.
 
 ## A4 PDFs
 
@@ -187,7 +186,9 @@ The print pipeline uses that edition's `src/SUMMARY.md` as its source of truth:
 
 - first-level summary items become chapters and start on a new page;
 - nested lesson files become sections and do not force page breaks;
-- `Part I` and `Part II` (or `第一部` and `第二部`) become centered part pages.
+- top-level headings such as `Part I` (or `第一部`) become centered part pages;
+- on exercise pages, the collapsed hints and answers are printed in full, right
+  below each exercise.
 
 The localized table-of-contents label and cover date format come from the
 edition's `edition.toml`. English month names are listed explicitly there so PDF
@@ -214,18 +215,37 @@ gate:
 (cd en && python3 scripts/check_pdf_code_lines.py)
 ```
 
+## AI tutor and exercises
+
+Every chapter ends with an optional `exercises.md` page. Each exercise names the
+kind of task and the episode it comes after, and keeps its hint and answer in
+two `<details>` blocks. The main text never refers to the exercises, so they can
+be added or changed without touching the episodes.
+
+The AI tutor is a set of instructions for whichever AI the reader already uses:
+
+- `src/GUIDE.md` tells the AI how to help;
+- `src/PROGRESS.md` lists from which episode each piece of syntax may be used;
+- `src/ANALOGIES.md` lists the analogies used in the book;
+- `src/ai-tutor.md` is the page for readers;
+- `assets/mdbook/tutor.js` adds the button that copies a ready-made prompt.
+
+The first three are not in `SUMMARY.md`. They only reach readers through the
+archive and the `md/` directory described below. When an episode is added,
+moved, or renumbered, update `PROGRESS.md` and `ANALOGIES.md` in both languages.
+
 ## Reader downloads
 
-Each edition's `foreword.md` points readers at a `book.pdf` and a
-`rust-book-src.zip`. Neither name is produced by the commands above: the
-deployment workflow creates them after the print pipeline runs, by copying the
-A4 PDF to a stable name and zipping that edition's `src/`.
+Each edition links to a `book.pdf` (in `foreword.md`) and a `rust-book-src.zip`
+(in `ai-tutor.md`), and its AI tutor button links to the Markdown files under
+`md/`. The commands above produce none of these: the deployment workflow creates
+them after the print pipeline runs.
 
 ```bash
 (cd zh-TW && cp book/rust-book-a4.pdf book/book.pdf)
-(cd zh-TW/src && zip -r ../book/rust-book-src.zip .)
 (cd en && cp book/rust-book-a4.pdf book/book.pdf)
-(cd en/src && zip -r ../book/rust-book-src.zip .)
+python3 -B scripts/package_reader_files.py zh-TW
+python3 -B scripts/package_reader_files.py en
 ```
 
 Run these locally when reproducing the complete published artifact or checking
@@ -270,6 +290,24 @@ been copied into `public/`; the normalizer requires both editions.
 
 The resulting `public/` directory is the artifact uploaded to GitHub Pages.
 It is generated output and can be removed and rebuilt at any time.
+
+## Preview below the production site
+
+`scripts/build_preview.py` builds this branch as a complete copy of the site
+under `/next-gen/`. The sources always keep the production URLs. The script
+copies them to a temporary directory, points them at the preview address, and
+marks every page `noindex`:
+
+```bash
+python3 -B scripts/build_preview.py
+python3 -B scripts/build_preview.py --pdf
+```
+
+The result is written to `build/next-gen-site/`. The workflow on `main` builds
+this branch in a separate job and mounts the result, so pushing to `next-gen`
+does not publish anything until the workflow runs again on `main`. Running the
+workflow by hand on `next-gen` builds the preview and tests every example
+without deploying.
 
 ## IndexNow notifications
 

@@ -37,7 +37,7 @@ fn find_phone(name: String) -> Option<String> {
 
 fn main() {
     println!("{:?}", find_user(1).and_then(|name| find_phone(name)));
-    println!("{:?}", find_user(2).and_then(find_phone)); // Passing a function directly works too
+    println!("{:?}", find_user(2).and_then(find_phone)); // Passing a function works too
 }
 ```
 

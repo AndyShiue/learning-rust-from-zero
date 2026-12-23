@@ -50,7 +50,8 @@ fn main() {
     let good: Result<Vec<i32>, _> = ["1", "2", "3"].iter().map(|s| s.parse::<i32>()).collect();
     println!("{:?}", good); // Ok([1, 2, 3])
 
-    let bad: Result<Vec<i32>, _> = ["1", "two", "3"].iter().map(|s| s.parse::<i32>()).collect();
+    let bad: Result<Vec<i32>, _> =
+        ["1", "two", "3"].iter().map(|s| s.parse::<i32>()).collect();
     println!("{:?}", bad.is_err()); // true
 }
 ```

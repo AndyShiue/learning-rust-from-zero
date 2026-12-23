@@ -35,7 +35,8 @@ fn total(price: i32, discounts: &[Box<dyn Discount>]) -> i32 {
 }
 
 fn main() {
-    let mut discounts: Vec<Box<dyn Discount>> = vec![Box::new(Percent(80)), Box::new(Minus(100))];
+    let mut discounts: Vec<Box<dyn Discount>> =
+        vec![Box::new(Percent(80)), Box::new(Minus(100))];
     println!("{}", total(1000, &discounts));
 
     discounts.reverse();
@@ -131,7 +132,8 @@ impl Monster for Dragon {
 }
 
 fn main() {
-    let all: Vec<Box<dyn Monster>> = vec![Box::new(Slime::new(10)), Box::new(Dragon::new(500))];
+    let all: Vec<Box<dyn Monster>> =
+        vec![Box::new(Slime::new(10)), Box::new(Dragon::new(500))];
     for m in &all {
         println!("{}", m.describe());
     }
@@ -189,7 +191,8 @@ impl Monster for Dragon {
 }
 
 fn main() {
-    let all: Vec<Box<dyn Monster>> = vec![Box::new(Slime::new(10)), Box::new(Dragon::new(500))];
+    let all: Vec<Box<dyn Monster>> =
+        vec![Box::new(Slime::new(10)), Box::new(Dragon::new(500))];
     for m in &all {
         println!("{}", m.describe());
     }
@@ -251,7 +254,9 @@ impl fmt::Display for TransferError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TransferError::NoAccount(name) => write!(f, "no account named \"{}\"", name),
-            TransferError::NotEnough { short } => write!(f, "not enough money, {} dollars short", short),
+            TransferError::NotEnough { short } => {
+                write!(f, "not enough money, {} dollars short", short)
+            }
         }
     }
 }
